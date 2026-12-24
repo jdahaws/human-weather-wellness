@@ -1,0 +1,219 @@
+export type RiskTier = "Low" | "Moderate" | "High" | "Extreme";
+export type DataCoverage = "full" | "met_only";
+export type FeedHealth = "ok" | "degraded" | "unavailable" | "disabled" | "mock";
+export type RegionStatus = "active" | "planned";
+export type TrendDirection = "rising" | "falling" | "steady";
+
+export interface AttributionSource {
+  name: string;
+  license: string;
+  notice: string;
+  url: string;
+}
+
+export interface AttributionBlock {
+  license: string;
+  non_commercial: boolean;
+  open_meteo: string;
+  sources: AttributionSource[];
+}
+
+export interface FeedStatusEntry {
+  status: FeedHealth;
+  checked_at_utc: string;
+  detail?: string;
+}
+
+export interface CityCatalogEntry {
+  slug: string;
+  name: string;
+  country: string;
+  country_code?: string;
+  lat: number;
+  lon: number;
+}
+
+export interface RegionCatalogEntry {
+  id: string;
+  name: string;
+  short_name: string;
+  subtitle?: string;
+  status: RegionStatus;
+  index_module: string;
+  index_name: string;
+  latest_archive_date?: string | null;
+  available_archives?: string[];
+  cities: CityCatalogEntry[];
+}
+
+export interface ManifestPayload {
+  schema_version: string;
+  generated_at_utc: string;
+  last_updated_utc: string;
+  run_mode: "live" | "mock";
+  freshness_thresholds_hours: {
+    fresh_max: number;
+    stale_max: number;
+  };
+  sources_used: string[];
+  feed_status: Record<string, FeedStatusEntry>;
+  attribution: AttributionBlock;
+  regions: RegionCatalogEntry[];
+}
+
+export interface ComponentScore {
+  key: string;
+  label: string;
+  weight_pct: number;
+  score: number | null;
+}
+
+export interface DailyMetrics {
+  rh_min_pct: number | null;
+  rh_mean_pct: number | null;
+  temp_min_c: number | null;
+  temp_max_c: number | null;
+  temp_mean_c?: number | null;
+  diurnal_swing_c: number | null;
+  wet_bulb_max_c?: number | null;
+  wet_bulb_mean_c?: number | null;
+  precip_sum_mm?: number | null;
+  precip_14d_mm?: number | null;
+  wind_speed_mean_kmh: number | null;
+  wind_dir_dominant_deg: number | null;
+  harmattan_wind_hours: number | null;
+  consecutive_harmattan_days: number | null;
+  streak_days?: number | null;
+  pm10_mean_ugm3: number | null;
+  pm10_max_ugm3: number | null;
+  pm25_mean_ugm3: number | null;
+  dust_mean_ugm3: number | null;
+  dust_max_ugm3: number | null;
+  co_mean_ugm3?: number | null;
+  uv_index_max: number | null;
+}
+
+export interface OutlookDay {
+  date: string;
+  day_offset: number;
+  risk_score: number;
+  tier: RiskTier;
+  data_coverage: DataCoverage;
+  rh_min_pct: number | null;
+  pm10_mean_ugm3: number | null;
+  pm25_mean_ugm3?: number | null;
+  dust_mean_ugm3: number | null;
+  wet_bulb_max_c?: number | null;
+  precip_sum_mm?: number | null;
+}
+
+export interface EnsembleExceedance {
+  source: string;
+  available: boolean;
+  primary_label?: string;
+  prob_primary_7d?: number | null;
+  prob_primary_10d?: number | null;
+  prob_primary_14d?: number | null;
+  prob_rh_below_20_7d: number | null;
+  prob_rh_below_20_10d: number | null;
+  prob_rh_below_20_14d: number | null;
+  prob_harmattan_wind_7d: number | null;
+  prob_harmattan_wind_14d: number | null;
+  note?: string;
+}
+
+export interface CitySummary {
+  slug: string;
+  name: string;
+  country: string;
+  country_code?: string;
+  lat: number;
+  lon: number;
+  current: {
+    date: string;
+    risk_score: number;
+    tier: RiskTier;
+    data_coverage: DataCoverage;
+    primary_driver: string;
+    drivers: string[];
+    sub_scores: Record<string, number | null>;
+    components: ComponentScore[];
+    metrics: DailyMetrics;
+  };
+  trend_10d: {
+    direction: TrendDirection;
+    delta_points: number;
+    peak_score: number;
+    peak_date: string;
+  };
+  climatology_anomaly: {
+    baseline_period: string;
+    rh_zscore: number | null;
+    temp_zscore: number | null;
+    wind_zscore: number | null;
+    risk_p50_baseline: number | null;
+    risk_p90_baseline: number | null;
+  };
+  ensemble_exceedance: EnsembleExceedance | null;
+  outlook_14d: OutlookDay[];
+}
+
+export interface RegionalSummaryPayload {
+  schema_version: string;
+  region_id: string;
+  region_name: string;
+  index_module: string;
+  index_name: string;
+  generated_at_utc: string;
+  reference_date_utc: string;
+  latest_archive_date?: string | null;
+  disclaimer: string;
+  attribution: AttributionBlock;
+  regional_overview: {
+    mean_score: number;
+    max_score: number;
+    highest_risk_city: string;
+    dominant_tier: RiskTier;
+    active_alerts_count: number;
+  };
+  cities: CitySummary[];
+}
+
+export interface SeriesPoint {
+  date: string;
+  kind: "observed" | "forecast";
+  data_coverage: DataCoverage;
+  risk_score: number;
+  tier: RiskTier;
+  clim_p10: number;
+  clim_p50: number;
+  clim_p90: number;
+  rh_min_pct: number | null;
+  rh_mean_pct: number | null;
+  temp_min_c: number | null;
+  temp_max_c: number | null;
+  temp_mean_c?: number | null;
+  diurnal_swing_c: number | null;
+  wet_bulb_max_c?: number | null;
+  wet_bulb_mean_c?: number | null;
+  precip_sum_mm?: number | null;
+  precip_14d_mm?: number | null;
+  wind_speed_mean_kmh: number | null;
+  wind_dir_dominant_deg: number | null;
+  pm10_mean_ugm3: number | null;
+  pm25_mean_ugm3: number | null;
+  dust_mean_ugm3: number | null;
+  co_mean_ugm3?: number | null;
+  uv_index_max: number | null;
+}
+
+export interface CitySeriesPayload {
+  schema_version: string;
+  region_id: string;
+  index_module: string;
+  generated_at_utc: string;
+  reference_date_utc: string;
+  attribution: AttributionBlock;
+  city: CityCatalogEntry;
+  points: SeriesPoint[];
+}

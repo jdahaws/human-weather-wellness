@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://humanweatherwellness.org/schemas/v1/city_series.schema.json",
+  "title": "City 90-Day Exposure Time Series",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "region_id",
+    "city",
+    "index_module",
+    "generated_at_utc",
+    "reference_date_utc",
+    "attribution",
+    "points"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "region_id": { "type": "string" },
+    "index_module": { "type": "string" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "reference_date_utc": { "type": "string" },
+    "attribution": { "type": "object" },
+    "city": {
+      "type": "object",
+      "required": ["slug", "name", "country", "lat", "lon"],
+      "properties": {
+        "slug": { "type": "string" },
+        "name": { "type": "string" },
+        "country": { "type": "string" },
+        "country_code": { "type": "string" },
+        "lat": { "type": "number" },
+        "lon": { "type": "number" }
+      }
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "kind",
+          "data_coverage",
+          "risk_score",
+          "tier",
+          "clim_p10",
+          "clim_p50",
+          "clim_p90"
+        ],
+        "properties": {
+          "date": { "type": "string" },
+          "kind": { "type": "string", "enum": ["observed", "forecast"] },
+          "data_coverage": { "type": "string", "enum": ["full", "met_only"] },
+          "risk_score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
+          "clim_p10": { "type": "number" },
+          "clim_p50": { "type": "number" },
+          "clim_p90": { "type": "number" },
+          "rh_min_pct": { "type": ["number", "null"] },
+          "rh_mean_pct": { "type": ["number", "null"] },
+          "temp_min_c": { "type": ["number", "null"] },
+          "temp_max_c": { "type": ["number", "null"] },
+          "temp_mean_c": { "type": ["number", "null"] },
+          "diurnal_swing_c": { "type": ["number", "null"] },
+          "wet_bulb_max_c": { "type": ["number", "null"] },
+          "wet_bulb_mean_c": { "type": ["number", "null"] },
+          "precip_sum_mm": { "type": ["number", "null"] },
+          "precip_14d_mm": { "type": ["number", "null"] },
+          "wind_speed_mean_kmh": { "type": ["number", "null"] },
+          "wind_dir_dominant_deg": { "type": ["number", "null"] },
+          "pm10_mean_ugm3": { "type": ["number", "null"] },
+          "pm25_mean_ugm3": { "type": ["number", "null"] },
+          "dust_mean_ugm3": { "type": ["number", "null"] },
+          "co_mean_ugm3": { "type": ["number", "null"] },
+          "uv_index_max": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}

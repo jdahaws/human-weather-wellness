@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*service-account*.json
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local ETL data & state caches
+dist-data/
+.hww-state/
+
+# Node / Wrangler / Vite
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+*.tsbuildinfo
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://humanweatherwellness.org/schemas/v1/manifest.schema.json",
+  "title": "Human Weather Wellness Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at_utc",
+    "last_updated_utc",
+    "run_mode",
+    "freshness_thresholds_hours",
+    "sources_used",
+    "feed_status",
+    "attribution",
+    "regions"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "last_updated_utc": { "type": "string", "format": "date-time" },
+    "run_mode": { "type": "string", "enum": ["live", "mock"] },
+    "freshness_thresholds_hours": {
+      "type": "object",
+      "required": ["fresh_max", "stale_max"],
+      "properties": {
+        "fresh_max": { "type": "number" },
+        "stale_max": { "type": "number" }
+      }
+    },
+    "sources_used": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "feed_status": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status", "checked_at_utc"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok", "degraded", "unavailable", "disabled", "mock"]
+          },
+          "checked_at_utc": { "type": "string", "format": "date-time" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "required": ["license", "non_commercial", "open_meteo", "sources"],
+      "properties": {
+        "license": { "type": "string" },
+        "non_commercial": { "type": "boolean" },
+        "open_meteo": { "type": "string" },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "license", "notice", "url"],
+            "properties": {
+              "name": { "type": "string" },
+              "license": { "type": "string" },
+              "notice": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "short_name", "status", "index_module", "index_name", "cities"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "short_name": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "status": { "type": "string", "enum": ["active", "planned"] },
+          "index_module": { "type": "string" },
+          "index_name": { "type": "string" },
+          "latest_archive_date": { "type": ["string", "null"] },
+          "available_archives": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "cities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slug", "name", "country", "lat", "lon"],
+              "properties": {
+                "slug": { "type": "string" },
+                "name": { "type": "string" },
+                "country": { "type": "string" },
+                "country_code": { "type": "string" },
+                "lat": { "type": "number" },
+                "lon": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

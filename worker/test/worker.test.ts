@@ -1,0 +1,192 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import worker from "../src/index";
+import type { Env } from "../src/r2";
+
+const DIST_DATA_DIR = path.resolve(__dirname, "..", "..", "dist-data");
+
+function createMockR2Bucket(baseDir: string): R2Bucket {
+  return {
+    async get(key: string) {
+      const fullPath = path.join(baseDir, key);
+      if (!fs.existsSync(fullPath)) return null;
+      const buf = fs.readFileSync(fullPath);
+      return {
+        key,
+        body: new ReadableStream({
+          start(controller) {
+            controller.enqueue(new Uint8Array(buf));
+            controller.close();
+          },
+        }),
+        httpEtag: `"mock-etag-${buf.length}"`,
+        async json() {
+          return JSON.parse(buf.toString("utf-8"));
+        },
+        async text() {
+          return buf.toString("utf-8");
+        },
+      } as unknown as R2ObjectBody;
+    },
+  } as unknown as R2Bucket;
+}
+
+const env: Env = {
+  DATA_BUCKET: createMockR2Bucket(DIST_DATA_DIR),
+};
+
+describe("Human Weather Wellness Cloudflare Worker", () => {
+  it("serves GET /api/v1/manifest with all 4 active regions, CORS, Cache-Control, and CC BY 4.0 headers", async () => {
+    const res = await worker.fetch(new Request("https://example.org/api/v1/manifest"), env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(res.headers.get("X-Data-License")).toBe("CC-BY-4.0");
+    expect(res.headers.get("Cache-Control")).toContain("max-age=300");
+
+    const data = (await res.json()) as {
+      regions: Array<{ id: string; status: string }>;
+      attribution: { non_commercial: boolean };
+    };
+    expect(data.attribution.non_commercial).toBe(true);
+    expect(data.regions.map((r) => r.id)).toEqual([
+      "sahel",
+      "south-asia-heat",
+      "tropical-arbovirus",
+      "urban-smoke-basins",
+    ]);
+    expect(data.regions.every((r) => r.status === "active")).toBe(true);
+  });
+
+  it("serves regional summaries, city series, and CSV archives across all 4 regions", async () => {
+    for (const [region, city] of [
+      ["sahel", "niamey"],
+      ["south-asia-heat", "jacobabad"],
+      ["tropical-arbovirus", "manaus"],
+      ["urban-smoke-basins", "chiang-mai"],
+    ]) {
+      const summaryRes = await worker.fetch(
+        new Request(`https://example.org/api/v1/regions/${region}/summary`),
+        env
+      );
+      expect(summaryRes.status).toBe(200);
+      expect(summaryRes.headers.get("Cache-Control")).toContain("max-age=3600");
+      const summary = (await summaryRes.json()) as { latest_archive_date: string; cities: unknown[] };
+      expect(summary.cities).toHaveLength(5);
+
+      const seriesRes = await worker.fetch(
+        new Request(`https://example.org/api/v1/regions/${region}/series/${city}`),
+        env
+      );
+      expect(seriesRes.status).toBe(200);
+      const series = (await seriesRes.json()) as { points: unknown[] };
+      expect(series.points).toHaveLength(90);
+
+      const csvRes = await worker.fetch(
+        new Request(`https://example.org/api/v1/regions/${region}/archive/${summary.latest_archive_date}.csv`),
+        env
+      );
+      expect(csvRes.status).toBe(200);
+      expect(csvRes.headers.get("Content-Type")).toContain("text/csv");
+      expect(csvRes.headers.get("Cache-Control")).toContain("immutable");
+      const csvText = await csvRes.text();
+      expect(csvText).toContain(city);
+    }
+  });
+
+  it("serves SEO & GEO endpoints (/robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt, /.well-known/mcp.json)", async () => {
+    const robotsRes = await worker.fetch(new Request("https://example.org/robots.txt"), env);
+    expect(robotsRes.status).toBe(200);
+    const robots = await robotsRes.text();
+    expect(robots).toContain("Sitemap: https://example.org/sitemap.xml");
+    expect(robots).toContain("PerplexityBot");
+
+    const sitemapRes = await worker.fetch(new Request("https://example.org/sitemap.xml"), env);
+    expect(sitemapRes.status).toBe(200);
+    expect(sitemapRes.headers.get("Content-Type")).toContain("application/xml");
+    const xml = await sitemapRes.text();
+    expect(xml).toContain("https://example.org/privacy-policy");
+    expect(xml).toContain("https://example.org/regions/south-asia-heat/jacobabad");
+    expect(xml).toContain("https://example.org/regions/urban-smoke-basins/chiang-mai");
+
+    const llmsRes = await worker.fetch(new Request("https://example.org/llms.txt"), env);
+    expect(llmsRes.status).toBe(200);
+    const llms = await llmsRes.text();
+    expect(llms).toContain("Human Weather Wellness Monitor");
+    expect(llms).toContain("https://example.org/mcp");
+    expect(llms).toContain("South Asia Wet-Bulb Heat");
+
+    const fullRes = await worker.fetch(new Request("https://example.org/llms-full.txt"), env);
+    expect(fullRes.status).toBe(200);
+    const full = await fullRes.text();
+    expect(full).toContain("Jacobabad");
+    expect(full).toContain("Manaus");
+    expect(full).toContain("Kathmandu");
+    expect(full).toContain("CC BY 4.0");
+
+    const wellKnownRes = await worker.fetch(
+      new Request("https://example.org/.well-known/mcp.json"),
+      env
+    );
+    expect(wellKnownRes.status).toBe(200);
+    const wk = (await wellKnownRes.json()) as { endpoint: string; tools: string[] };
+    expect(wk.endpoint).toBe("https://example.org/mcp");
+    expect(wk.tools).toContain("get_regional_health_summary");
+  });
+
+  it("rejects path traversal and invalid slugs", async () => {
+    const badRegion = await worker.fetch(
+      new Request("https://example.org/api/v1/regions/..%2Fsecret/summary"),
+      env
+    );
+    expect(badRegion.status).toBe(400);
+
+    const badDate = await worker.fetch(
+      new Request("https://example.org/api/v1/regions/sahel/archive/not-a-date.csv"),
+      env
+    );
+    expect(badDate.status).toBe(400);
+  });
+
+  it("handles Streamable HTTP MCP initialize, tools/list, and tools/call across regions", async () => {
+    const initRes = await worker.fetch(
+      new Request("https://example.org/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }),
+      }),
+      env
+    );
+    expect(initRes.status).toBe(200);
+
+    const callRes = await worker.fetch(
+      new Request("https://example.org/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 3,
+          method: "tools/call",
+          params: {
+            name: "get_city_exposure_series",
+            arguments: { region: "south-asia-heat", city: "jacobabad", days: 21 },
+          },
+        }),
+      }),
+      env
+    );
+    const callJson = (await callRes.json()) as {
+      result: {
+        isError: boolean;
+        structuredContent: {
+          returned_points: number;
+          _meta: { license: string; non_commercial: boolean };
+        };
+      };
+    };
+    expect(callJson.result.isError).toBe(false);
+    expect(callJson.result.structuredContent.returned_points).toBe(21);
+    expect(callJson.result.structuredContent._meta.license).toBe("CC BY 4.0");
+    expect(callJson.result.structuredContent._meta.non_commercial).toBe(true);
+  });
+});

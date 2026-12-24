@@ -1,0 +1,6 @@
+date_utc,region_id,index_module,city_slug,city_name,country,lat,lon,risk_score,tier,data_coverage,primary_driver,rh_min_pct,rh_mean_pct,temp_min_c,temp_max_c,diurnal_swing_c,wet_bulb_max_c,precip_sum_mm,precip_14d_mm,wind_speed_mean_kmh,wind_dir_dominant_deg,streak_days,pm10_mean_ugm3,pm25_mean_ugm3,dust_mean_ugm3,co_mean_ugm3,uv_index_max,trend_10d_direction,trend_10d_delta
+2026-12-24,south-asia-heat,wet_bulb_v1,jacobabad,Jacobabad,Pakistan,28.2819,68.4376,88.6,Extreme,full,Heat Streak (7d) + Tw 29.9°C,22.4,36.4,28.8,42.7,13.9,29.89,0.0,,10.3,193.9,7,,,,,9.6,rising,9.1
+2026-12-24,south-asia-heat,wet_bulb_v1,new-delhi,New Delhi,India,28.6139,77.209,74.2,High,full,Tmax 42°C + Tw 28.5°C,20.7,34.7,26.7,41.5,14.8,28.52,0.0,,10.3,254.2,3,,,,,9.9,steady,0.4
+2026-12-24,south-asia-heat,wet_bulb_v1,lahore,Lahore,Pakistan,31.5204,74.3587,41.3,Moderate,full,Tmax 36°C + Tw 25.7°C,28.1,42.1,23.4,36.1,12.7,25.73,0.0,,10.3,250.9,0,,,,,8.5,falling,-15.0
+2026-12-24,south-asia-heat,wet_bulb_v1,kolkata,Kolkata,India,22.5726,88.3639,88.9,Extreme,full,Tw 31.6°C + Heat Streak (7d),53.0,67.0,28.3,37.4,9.1,31.59,0.0,,10.3,215.0,7,,,,,9.3,steady,2.4
+2026-12-24,south-asia-heat,wet_bulb_v1,dhaka,Dhaka,Bangladesh,23.8103,90.4125,86.6,Extreme,full,Heat Streak (7d) + Tw 31.0°C,51.9,65.9,27.9,37.1,9.2,31.03,0.0,,10.3,241.4,7,,,,,9.4,falling,-9.7

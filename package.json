@@ -1,0 +1,14 @@
+{
+  "name": "human-weather-wellness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Non-commercial, zero-cost Human Weather Wellness Monitor (ETL + Cloudflare Worker REST/MCP + React Dashboard)",
+  "scripts": {
+    "dev:worker": "npm --prefix worker run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "typecheck": "npm --prefix worker run typecheck && npm --prefix web run typecheck",
+    "test:worker": "npm --prefix worker run test",
+    "deploy": "npm --prefix web run build && npm --prefix worker run deploy"
+  }
+}

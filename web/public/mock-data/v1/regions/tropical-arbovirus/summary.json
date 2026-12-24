@@ -1,0 +1,1490 @@
+{
+  "schema_version": "1.1.0",
+  "region_id": "tropical-arbovirus",
+  "region_name": "Tropical Arbovirus Windows",
+  "index_module": "arbovirus_v1",
+  "index_name": "Vector Climate Suitability Index",
+  "generated_at_utc": "2026-12-24T22:01:44Z",
+  "reference_date_utc": "2026-12-24",
+  "latest_archive_date": "2026-12-24",
+  "disclaimer": "Tracks meteorological climate suitability windows (optimal Aedes temperature band 25–32°C, 14-day lagged breeding rainfall, ambient humidity, and multi-day persistence). Does NOT measure mosquito density or dengue/Zika/chikungunya clinical case counts.",
+  "attribution": {
+    "license": "CC BY 4.0",
+    "non_commercial": true,
+    "open_meteo": "Weather & air quality data by Open-Meteo.com (CC BY 4.0 — strictly non-commercial).",
+    "sources": [
+      {
+        "name": "Open-Meteo",
+        "license": "CC BY 4.0 (Non-Commercial Free Tier)",
+        "notice": "Weather and air quality forecast data by Open-Meteo.com, licensed under CC BY 4.0.",
+        "url": "https://open-meteo.com/en/terms"
+      },
+      {
+        "name": "Copernicus Atmosphere Monitoring Service (CAMS)",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
+        "url": "https://atmosphere.copernicus.eu/"
+      },
+      {
+        "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Climate Change Service information 2026 (1991-2020 climatology baselines via Google Earth Engine).",
+        "url": "https://cds.climate.copernicus.eu/"
+      },
+      {
+        "name": "Google DeepMind WeatherNext 2",
+        "license": "WeatherNext Data Terms",
+        "notice": "Probabilistic meteorological ensemble exceedance guidance incorporates WeatherNext 2 forecasts.",
+        "url": "https://deepmind.google/science/weathernext/"
+      }
+    ]
+  },
+  "regional_overview": {
+    "mean_score": 70.5,
+    "max_score": 93.5,
+    "highest_risk_city": "Manaus",
+    "dominant_tier": "High",
+    "active_alerts_count": 4
+  },
+  "cities": [
+    {
+      "slug": "manaus",
+      "name": "Manaus",
+      "country": "Brazil",
+      "country_code": "BR",
+      "lat": -3.119,
+      "lon": -60.0217,
+      "current": {
+        "date": "2026-12-24",
+        "risk_score": 93.5,
+        "tier": "Extreme",
+        "data_coverage": "full",
+        "primary_driver": "Window (14d) + RH 87%",
+        "drivers": [
+          "14 consecutive warm-humid suitability days",
+          "Mean relative humidity 87% favoring adult vector survival",
+          "14-day accumulated rainfall 84 mm supporting breeding habitat pools"
+        ],
+        "sub_scores": {
+          "thermal_suitability": 89.2,
+          "lagged_rainfall": 92.5,
+          "vector_humidity": 97.5,
+          "window_persistence": 100.0
+        },
+        "components": [
+          {
+            "key": "thermal_suitability",
+            "label": "Aedes Thermal Curve",
+            "weight_pct": 35,
+            "score": 89.2
+          },
+          {
+            "key": "lagged_rainfall",
+            "label": "14d Lagged Rainfall",
+            "weight_pct": 30,
+            "score": 92.5
+          },
+          {
+            "key": "vector_humidity",
+            "label": "Vector Humidity (RH)",
+            "weight_pct": 20,
+            "score": 97.5
+          },
+          {
+            "key": "window_persistence",
+            "label": "Window Persistence",
+            "weight_pct": 15,
+            "score": 100.0
+          }
+        ],
+        "metrics": {
+          "rh_min_pct": 74.0,
+          "rh_mean_pct": 87.0,
+          "temp_min_c": 23.1,
+          "temp_max_c": 30.7,
+          "temp_mean_c": 26.7,
+          "diurnal_swing_c": 7.6,
+          "wet_bulb_max_c": 27.86,
+          "wet_bulb_mean_c": 24.93,
+          "precip_sum_mm": 0.0,
+          "precip_14d_mm": 83.7,
+          "wind_speed_mean_kmh": 11.0,
+          "wind_dir_dominant_deg": 66.5,
+          "harmattan_wind_hours": null,
+          "consecutive_harmattan_days": null,
+          "streak_days": 14,
+          "pm10_mean_ugm3": null,
+          "pm10_max_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "dust_max_ugm3": null,
+          "co_mean_ugm3": null,
+          "uv_index_max": 9.2
+        }
+      },
+      "trend_10d": {
+        "direction": "steady",
+        "delta_points": -0.6,
+        "peak_score": 96.1,
+        "peak_date": "2027-01-02"
+      },
+      "climatology_anomaly": {
+        "baseline_period": "1991-2020",
+        "rh_zscore": 0.51,
+        "temp_zscore": -0.1,
+        "wind_zscore": 3.15,
+        "risk_p50_baseline": 74.0,
+        "risk_p90_baseline": 88.0
+      },
+      "ensemble_exceedance": {
+        "source": "WeatherNext 2 (mock)",
+        "available": true,
+        "primary_label": "14d Aedes Window Odds",
+        "prob_primary_7d": 0.98,
+        "prob_primary_10d": 0.98,
+        "prob_primary_14d": 0.98,
+        "prob_rh_below_20_7d": null,
+        "prob_rh_below_20_10d": null,
+        "prob_rh_below_20_14d": null,
+        "prob_harmattan_wind_7d": null,
+        "prob_harmattan_wind_14d": null,
+        "note": "Ensemble probability of sustained 25–32°C + RH ≥ 68% vector suitability window."
+      },
+      "outlook_14d": [
+        {
+          "date": "2026-12-25",
+          "day_offset": 1,
+          "risk_score": 92.4,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 73.4,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.21,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-26",
+          "day_offset": 2,
+          "risk_score": 91.2,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 72.8,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.8,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-27",
+          "day_offset": 3,
+          "risk_score": 90.7,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 72.3,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 29.49,
+          "precip_sum_mm": 0.5
+        },
+        {
+          "date": "2026-12-28",
+          "day_offset": 4,
+          "risk_score": 90.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 71.7,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 30.11,
+          "precip_sum_mm": 7.7
+        },
+        {
+          "date": "2026-12-29",
+          "day_offset": 5,
+          "risk_score": 91.7,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 71.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 30.5,
+          "precip_sum_mm": 15.2
+        },
+        {
+          "date": "2026-12-30",
+          "day_offset": 6,
+          "risk_score": 93.6,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 70.6,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 30.57,
+          "precip_sum_mm": 14.8
+        },
+        {
+          "date": "2026-12-31",
+          "day_offset": 7,
+          "risk_score": 95.0,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 70.1,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 30.29,
+          "precip_sum_mm": 6.9
+        },
+        {
+          "date": "2027-01-01",
+          "day_offset": 8,
+          "risk_score": 95.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 69.7,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 29.71,
+          "precip_sum_mm": 0.2
+        },
+        {
+          "date": "2027-01-02",
+          "day_offset": 9,
+          "risk_score": 96.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 69.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.97,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-03",
+          "day_offset": 10,
+          "risk_score": 92.5,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 68.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.22,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-04",
+          "day_offset": 11,
+          "risk_score": 88.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 68.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.62,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-05",
+          "day_offset": 12,
+          "risk_score": 86.9,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 68.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.32,
+          "precip_sum_mm": 2.1
+        },
+        {
+          "date": "2027-01-06",
+          "day_offset": 13,
+          "risk_score": 88.7,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 68.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.38,
+          "precip_sum_mm": 11.0
+        },
+        {
+          "date": "2027-01-07",
+          "day_offset": 14,
+          "risk_score": 92.3,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 67.8,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.78,
+          "precip_sum_mm": 17.3
+        }
+      ]
+    },
+    {
+      "slug": "guayaquil",
+      "name": "Guayaquil",
+      "country": "Ecuador",
+      "country_code": "EC",
+      "lat": -2.1894,
+      "lon": -79.8891,
+      "current": {
+        "date": "2026-12-24",
+        "risk_score": 86.5,
+        "tier": "Extreme",
+        "data_coverage": "full",
+        "primary_driver": "Window (14d) + Temp 27.1°C",
+        "drivers": [
+          "14 consecutive warm-humid suitability days",
+          "Mean temperature 27.1°C within Aedes optimal thermal band (25–32°C)",
+          "Mean relative humidity 78% favoring adult vector survival"
+        ],
+        "sub_scores": {
+          "thermal_suitability": 91.6,
+          "lagged_rainfall": 75.3,
+          "vector_humidity": 84.5,
+          "window_persistence": 100.0
+        },
+        "components": [
+          {
+            "key": "thermal_suitability",
+            "label": "Aedes Thermal Curve",
+            "weight_pct": 35,
+            "score": 91.6
+          },
+          {
+            "key": "lagged_rainfall",
+            "label": "14d Lagged Rainfall",
+            "weight_pct": 30,
+            "score": 75.3
+          },
+          {
+            "key": "vector_humidity",
+            "label": "Vector Humidity (RH)",
+            "weight_pct": 20,
+            "score": 84.5
+          },
+          {
+            "key": "window_persistence",
+            "label": "Window Persistence",
+            "weight_pct": 15,
+            "score": 100.0
+          }
+        ],
+        "metrics": {
+          "rh_min_pct": 64.6,
+          "rh_mean_pct": 77.6,
+          "temp_min_c": 23.5,
+          "temp_max_c": 31.1,
+          "temp_mean_c": 27.1,
+          "diurnal_swing_c": 7.6,
+          "wet_bulb_max_c": 26.81,
+          "wet_bulb_mean_c": 23.95,
+          "precip_sum_mm": 0.0,
+          "precip_14d_mm": 53.1,
+          "wind_speed_mean_kmh": 11.0,
+          "wind_dir_dominant_deg": 84.7,
+          "harmattan_wind_hours": null,
+          "consecutive_harmattan_days": null,
+          "streak_days": 14,
+          "pm10_mean_ugm3": null,
+          "pm10_max_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "dust_max_ugm3": null,
+          "co_mean_ugm3": null,
+          "uv_index_max": 9.2
+        }
+      },
+      "trend_10d": {
+        "direction": "steady",
+        "delta_points": 1.5,
+        "peak_score": 92.1,
+        "peak_date": "2026-12-31"
+      },
+      "climatology_anomaly": {
+        "baseline_period": "1991-2020",
+        "rh_zscore": -0.26,
+        "temp_zscore": 0.18,
+        "wind_zscore": 0.51,
+        "risk_p50_baseline": 62.7,
+        "risk_p90_baseline": 79.4
+      },
+      "ensemble_exceedance": {
+        "source": "WeatherNext 2 (mock)",
+        "available": true,
+        "primary_label": "14d Aedes Window Odds",
+        "prob_primary_7d": 0.94,
+        "prob_primary_10d": 0.94,
+        "prob_primary_14d": 0.94,
+        "prob_rh_below_20_7d": null,
+        "prob_rh_below_20_10d": null,
+        "prob_rh_below_20_14d": null,
+        "prob_harmattan_wind_7d": null,
+        "prob_harmattan_wind_14d": null,
+        "note": "Ensemble probability of sustained 25–32°C + RH ≥ 68% vector suitability window."
+      },
+      "outlook_14d": [
+        {
+          "date": "2026-12-25",
+          "day_offset": 1,
+          "risk_score": 86.2,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.3,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.59,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-26",
+          "day_offset": 2,
+          "risk_score": 84.6,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.33,
+          "precip_sum_mm": 1.4
+        },
+        {
+          "date": "2026-12-27",
+          "day_offset": 3,
+          "risk_score": 86.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.88,
+          "precip_sum_mm": 8.1
+        },
+        {
+          "date": "2026-12-28",
+          "day_offset": 4,
+          "risk_score": 87.7,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 63.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 29.13,
+          "precip_sum_mm": 13.2
+        },
+        {
+          "date": "2026-12-29",
+          "day_offset": 5,
+          "risk_score": 89.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 63.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 29.03,
+          "precip_sum_mm": 11.2
+        },
+        {
+          "date": "2026-12-30",
+          "day_offset": 6,
+          "risk_score": 91.2,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.64,
+          "precip_sum_mm": 4.0
+        },
+        {
+          "date": "2026-12-31",
+          "day_offset": 7,
+          "risk_score": 92.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.1,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.06,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-01",
+          "day_offset": 8,
+          "risk_score": 90.0,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.45,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-02",
+          "day_offset": 9,
+          "risk_score": 87.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.99,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-03",
+          "day_offset": 10,
+          "risk_score": 84.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.8,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.79,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-04",
+          "day_offset": 11,
+          "risk_score": 84.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 65.1,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.95,
+          "precip_sum_mm": 3.6
+        },
+        {
+          "date": "2027-01-05",
+          "day_offset": 12,
+          "risk_score": 88.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 65.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.45,
+          "precip_sum_mm": 12.4
+        },
+        {
+          "date": "2027-01-06",
+          "day_offset": 13,
+          "risk_score": 92.5,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 66.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.23,
+          "precip_sum_mm": 16.6
+        },
+        {
+          "date": "2027-01-07",
+          "day_offset": 14,
+          "risk_score": 93.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 66.6,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 29.13,
+          "precip_sum_mm": 11.6
+        }
+      ]
+    },
+    {
+      "slug": "rio-de-janeiro",
+      "name": "Rio de Janeiro",
+      "country": "Brazil",
+      "country_code": "BR",
+      "lat": -22.9068,
+      "lon": -43.1729,
+      "current": {
+        "date": "2026-12-24",
+        "risk_score": 75.0,
+        "tier": "Extreme",
+        "data_coverage": "full",
+        "primary_driver": "Window (14d) + Temp 27.3°C",
+        "drivers": [
+          "14 consecutive warm-humid suitability days",
+          "Mean temperature 27.3°C within Aedes optimal thermal band (25–32°C)",
+          "Mean relative humidity 70% favoring adult vector survival"
+        ],
+        "sub_scores": {
+          "thermal_suitability": 92.8,
+          "lagged_rainfall": 47.3,
+          "vector_humidity": 66.8,
+          "window_persistence": 100.0
+        },
+        "components": [
+          {
+            "key": "thermal_suitability",
+            "label": "Aedes Thermal Curve",
+            "weight_pct": 35,
+            "score": 92.8
+          },
+          {
+            "key": "lagged_rainfall",
+            "label": "14d Lagged Rainfall",
+            "weight_pct": 30,
+            "score": 47.3
+          },
+          {
+            "key": "vector_humidity",
+            "label": "Vector Humidity (RH)",
+            "weight_pct": 20,
+            "score": 66.8
+          },
+          {
+            "key": "window_persistence",
+            "label": "Window Persistence",
+            "weight_pct": 15,
+            "score": 100.0
+          }
+        ],
+        "metrics": {
+          "rh_min_pct": 56.5,
+          "rh_mean_pct": 69.5,
+          "temp_min_c": 23.7,
+          "temp_max_c": 31.3,
+          "temp_mean_c": 27.3,
+          "diurnal_swing_c": 7.6,
+          "wet_bulb_max_c": 25.83,
+          "wet_bulb_mean_c": 23.04,
+          "precip_sum_mm": 0.0,
+          "precip_14d_mm": 27.7,
+          "wind_speed_mean_kmh": 11.0,
+          "wind_dir_dominant_deg": 110.7,
+          "harmattan_wind_hours": null,
+          "consecutive_harmattan_days": null,
+          "streak_days": 14,
+          "pm10_mean_ugm3": null,
+          "pm10_max_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "dust_max_ugm3": null,
+          "co_mean_ugm3": null,
+          "uv_index_max": 9.2
+        }
+      },
+      "trend_10d": {
+        "direction": "rising",
+        "delta_points": 5.3,
+        "peak_score": 84.7,
+        "peak_date": "2026-12-28"
+      },
+      "climatology_anomaly": {
+        "baseline_period": "1991-2020",
+        "rh_zscore": -1.58,
+        "temp_zscore": 0.37,
+        "wind_zscore": -0.21,
+        "risk_p50_baseline": 68.2,
+        "risk_p90_baseline": 84.2
+      },
+      "ensemble_exceedance": {
+        "source": "WeatherNext 2 (mock)",
+        "available": true,
+        "primary_label": "14d Aedes Window Odds",
+        "prob_primary_7d": 0.9,
+        "prob_primary_10d": 0.9,
+        "prob_primary_14d": 0.9,
+        "prob_rh_below_20_7d": null,
+        "prob_rh_below_20_10d": null,
+        "prob_rh_below_20_14d": null,
+        "prob_harmattan_wind_7d": null,
+        "prob_harmattan_wind_14d": null,
+        "note": "Ensemble probability of sustained 25–32°C + RH ≥ 68% vector suitability window."
+      },
+      "outlook_14d": [
+        {
+          "date": "2026-12-25",
+          "day_offset": 1,
+          "risk_score": 75.7,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 56.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.49,
+          "precip_sum_mm": 1.9
+        },
+        {
+          "date": "2026-12-26",
+          "day_offset": 2,
+          "risk_score": 79.8,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 57.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.87,
+          "precip_sum_mm": 6.7
+        },
+        {
+          "date": "2026-12-27",
+          "day_offset": 3,
+          "risk_score": 84.2,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 57.7,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.91,
+          "precip_sum_mm": 9.3
+        },
+        {
+          "date": "2026-12-28",
+          "day_offset": 4,
+          "risk_score": 84.7,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 58.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.65,
+          "precip_sum_mm": 6.6
+        },
+        {
+          "date": "2026-12-29",
+          "day_offset": 5,
+          "risk_score": 84.0,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 58.8,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.19,
+          "precip_sum_mm": 1.6
+        },
+        {
+          "date": "2026-12-30",
+          "day_offset": 6,
+          "risk_score": 82.9,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 59.4,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.68,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-31",
+          "day_offset": 7,
+          "risk_score": 81.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 60.1,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.28,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-01",
+          "day_offset": 8,
+          "risk_score": 78.2,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 60.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.12,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-02",
+          "day_offset": 9,
+          "risk_score": 75.0,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 61.6,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.31,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-03",
+          "day_offset": 10,
+          "risk_score": 77.1,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 62.4,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.84,
+          "precip_sum_mm": 4.1
+        },
+        {
+          "date": "2027-01-04",
+          "day_offset": 11,
+          "risk_score": 83.9,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 63.3,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 26.64,
+          "precip_sum_mm": 10.1
+        },
+        {
+          "date": "2027-01-05",
+          "day_offset": 12,
+          "risk_score": 88.0,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 64.1,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 27.6,
+          "precip_sum_mm": 11.5
+        },
+        {
+          "date": "2027-01-06",
+          "day_offset": 13,
+          "risk_score": 90.0,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 65.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 28.54,
+          "precip_sum_mm": 6.7
+        },
+        {
+          "date": "2027-01-07",
+          "day_offset": 14,
+          "risk_score": 89.3,
+          "tier": "Extreme",
+          "data_coverage": "full",
+          "rh_min_pct": 65.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 29.3,
+          "precip_sum_mm": 0.8
+        }
+      ]
+    },
+    {
+      "slug": "san-juan",
+      "name": "San Juan",
+      "country": "Puerto Rico",
+      "country_code": "PR",
+      "lat": 18.4655,
+      "lon": -66.1057,
+      "current": {
+        "date": "2026-12-24",
+        "risk_score": 66.7,
+        "tier": "High",
+        "data_coverage": "full",
+        "primary_driver": "Window (14d) + Temp 27.0°C",
+        "drivers": [
+          "14 consecutive warm-humid suitability days",
+          "Mean temperature 27.0°C within Aedes optimal thermal band (25–32°C)",
+          "Mean relative humidity 67% favoring adult vector survival"
+        ],
+        "sub_scores": {
+          "thermal_suitability": 91.0,
+          "lagged_rainfall": 26.0,
+          "vector_humidity": 60.0,
+          "window_persistence": 100.0
+        },
+        "components": [
+          {
+            "key": "thermal_suitability",
+            "label": "Aedes Thermal Curve",
+            "weight_pct": 35,
+            "score": 91.0
+          },
+          {
+            "key": "lagged_rainfall",
+            "label": "14d Lagged Rainfall",
+            "weight_pct": 30,
+            "score": 26.0
+          },
+          {
+            "key": "vector_humidity",
+            "label": "Vector Humidity (RH)",
+            "weight_pct": 20,
+            "score": 60.0
+          },
+          {
+            "key": "window_persistence",
+            "label": "Window Persistence",
+            "weight_pct": 15,
+            "score": 100.0
+          }
+        ],
+        "metrics": {
+          "rh_min_pct": 53.8,
+          "rh_mean_pct": 66.8,
+          "temp_min_c": 23.4,
+          "temp_max_c": 31.0,
+          "temp_mean_c": 27.0,
+          "diurnal_swing_c": 7.6,
+          "wet_bulb_max_c": 25.06,
+          "wet_bulb_mean_c": 22.3,
+          "precip_sum_mm": 1.3,
+          "precip_14d_mm": 15.0,
+          "wind_speed_mean_kmh": 11.0,
+          "wind_dir_dominant_deg": 124.3,
+          "harmattan_wind_hours": null,
+          "consecutive_harmattan_days": null,
+          "streak_days": 14,
+          "pm10_mean_ugm3": null,
+          "pm10_max_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "dust_max_ugm3": null,
+          "co_mean_ugm3": null,
+          "uv_index_max": 9.0
+        }
+      },
+      "trend_10d": {
+        "direction": "steady",
+        "delta_points": -2.2,
+        "peak_score": 70.5,
+        "peak_date": "2026-12-27"
+      },
+      "climatology_anomaly": {
+        "baseline_period": "1991-2020",
+        "rh_zscore": -1.68,
+        "temp_zscore": 1.28,
+        "wind_zscore": -1.03,
+        "risk_p50_baseline": 55.9,
+        "risk_p90_baseline": 72.2
+      },
+      "ensemble_exceedance": {
+        "source": "WeatherNext 2 (mock)",
+        "available": true,
+        "primary_label": "14d Aedes Window Odds",
+        "prob_primary_7d": 0.26,
+        "prob_primary_10d": 0.26,
+        "prob_primary_14d": 0.7,
+        "prob_rh_below_20_7d": null,
+        "prob_rh_below_20_10d": null,
+        "prob_rh_below_20_14d": null,
+        "prob_harmattan_wind_7d": null,
+        "prob_harmattan_wind_14d": null,
+        "note": "Ensemble probability of sustained 25–32°C + RH ≥ 68% vector suitability window."
+      },
+      "outlook_14d": [
+        {
+          "date": "2026-12-25",
+          "day_offset": 1,
+          "risk_score": 68.6,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 54.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.05,
+          "precip_sum_mm": 3.9
+        },
+        {
+          "date": "2026-12-26",
+          "day_offset": 2,
+          "risk_score": 70.2,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 54.6,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 24.71,
+          "precip_sum_mm": 4.8
+        },
+        {
+          "date": "2026-12-27",
+          "day_offset": 3,
+          "risk_score": 70.5,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 55.1,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 24.13,
+          "precip_sum_mm": 3.1
+        },
+        {
+          "date": "2026-12-28",
+          "day_offset": 4,
+          "risk_score": 68.2,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 55.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 23.44,
+          "precip_sum_mm": 0.6
+        },
+        {
+          "date": "2026-12-29",
+          "day_offset": 5,
+          "risk_score": 64.9,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 56.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 22.79,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-30",
+          "day_offset": 6,
+          "risk_score": 61.6,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 56.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 22.34,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-31",
+          "day_offset": 7,
+          "risk_score": 58.6,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 57.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 22.2,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-01",
+          "day_offset": 8,
+          "risk_score": 57.4,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 57.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 22.4,
+          "precip_sum_mm": 0.1
+        },
+        {
+          "date": "2027-01-02",
+          "day_offset": 9,
+          "risk_score": 59.7,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 58.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 22.9,
+          "precip_sum_mm": 2.0
+        },
+        {
+          "date": "2027-01-03",
+          "day_offset": 10,
+          "risk_score": 64.9,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 58.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 23.58,
+          "precip_sum_mm": 4.4
+        },
+        {
+          "date": "2027-01-04",
+          "day_offset": 11,
+          "risk_score": 70.2,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 59.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 24.3,
+          "precip_sum_mm": 4.6
+        },
+        {
+          "date": "2027-01-05",
+          "day_offset": 12,
+          "risk_score": 73.3,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 59.4,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 24.89,
+          "precip_sum_mm": 2.4
+        },
+        {
+          "date": "2027-01-06",
+          "day_offset": 13,
+          "risk_score": 74.0,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 59.8,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.22,
+          "precip_sum_mm": 0.2
+        },
+        {
+          "date": "2027-01-07",
+          "day_offset": 14,
+          "risk_score": 73.3,
+          "tier": "High",
+          "data_coverage": "full",
+          "rh_min_pct": 60.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 25.2,
+          "precip_sum_mm": 0.0
+        }
+      ]
+    },
+    {
+      "slug": "medellin",
+      "name": "Medellín",
+      "country": "Colombia",
+      "country_code": "CO",
+      "lat": 6.2476,
+      "lon": -75.5658,
+      "current": {
+        "date": "2026-12-24",
+        "risk_score": 30.9,
+        "tier": "Moderate",
+        "data_coverage": "full",
+        "primary_driver": "RH 63% + Temp 21.9°C",
+        "drivers": [
+          "Mean relative humidity 63% favoring adult vector survival",
+          "Mean temperature 21.9°C within Aedes optimal thermal band (25–32°C)"
+        ],
+        "sub_scores": {
+          "thermal_suitability": 42.9,
+          "lagged_rainfall": 17.1,
+          "vector_humidity": 49.8,
+          "window_persistence": 5.0
+        },
+        "components": [
+          {
+            "key": "thermal_suitability",
+            "label": "Aedes Thermal Curve",
+            "weight_pct": 35,
+            "score": 42.9
+          },
+          {
+            "key": "lagged_rainfall",
+            "label": "14d Lagged Rainfall",
+            "weight_pct": 30,
+            "score": 17.1
+          },
+          {
+            "key": "vector_humidity",
+            "label": "Vector Humidity (RH)",
+            "weight_pct": 20,
+            "score": 49.8
+          },
+          {
+            "key": "window_persistence",
+            "label": "Window Persistence",
+            "weight_pct": 15,
+            "score": 5.0
+          }
+        ],
+        "metrics": {
+          "rh_min_pct": 49.7,
+          "rh_mean_pct": 62.7,
+          "temp_min_c": 18.3,
+          "temp_max_c": 25.9,
+          "temp_mean_c": 21.9,
+          "diurnal_swing_c": 7.6,
+          "wet_bulb_max_c": 19.84,
+          "wet_bulb_mean_c": 17.11,
+          "precip_sum_mm": 1.9,
+          "precip_14d_mm": 8.9,
+          "wind_speed_mean_kmh": 11.0,
+          "wind_dir_dominant_deg": 120.1,
+          "harmattan_wind_hours": null,
+          "consecutive_harmattan_days": null,
+          "streak_days": 0,
+          "pm10_mean_ugm3": null,
+          "pm10_max_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "dust_max_ugm3": null,
+          "co_mean_ugm3": null,
+          "uv_index_max": 9.0
+        }
+      },
+      "trend_10d": {
+        "direction": "steady",
+        "delta_points": -2.0,
+        "peak_score": 36.1,
+        "peak_date": "2027-01-03"
+      },
+      "climatology_anomaly": {
+        "baseline_period": "1991-2020",
+        "rh_zscore": -1.22,
+        "temp_zscore": -0.17,
+        "wind_zscore": 2.46,
+        "risk_p50_baseline": 41.8,
+        "risk_p90_baseline": 57.8
+      },
+      "ensemble_exceedance": {
+        "source": "WeatherNext 2 (mock)",
+        "available": true,
+        "primary_label": "14d Aedes Window Odds",
+        "prob_primary_7d": 0.16,
+        "prob_primary_10d": 0.16,
+        "prob_primary_14d": 0.16,
+        "prob_rh_below_20_7d": null,
+        "prob_rh_below_20_10d": null,
+        "prob_rh_below_20_14d": null,
+        "prob_harmattan_wind_7d": null,
+        "prob_harmattan_wind_14d": null,
+        "note": "Ensemble probability of sustained 25–32°C + RH ≥ 68% vector suitability window."
+      },
+      "outlook_14d": [
+        {
+          "date": "2026-12-25",
+          "day_offset": 1,
+          "risk_score": 30.7,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 50.4,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 19.48,
+          "precip_sum_mm": 2.2
+        },
+        {
+          "date": "2026-12-26",
+          "day_offset": 2,
+          "risk_score": 29.5,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 51.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 18.95,
+          "precip_sum_mm": 1.3
+        },
+        {
+          "date": "2026-12-27",
+          "day_offset": 3,
+          "risk_score": 27.9,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 51.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 18.41,
+          "precip_sum_mm": 0.2
+        },
+        {
+          "date": "2026-12-28",
+          "day_offset": 4,
+          "risk_score": 26.5,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 52.6,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 18.01,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-29",
+          "day_offset": 5,
+          "risk_score": 25.5,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 53.2,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 17.88,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-30",
+          "day_offset": 6,
+          "risk_score": 25.2,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 53.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 18.08,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2026-12-31",
+          "day_offset": 7,
+          "risk_score": 26.0,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 54.4,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 18.59,
+          "precip_sum_mm": 0.1
+        },
+        {
+          "date": "2027-01-01",
+          "day_offset": 8,
+          "risk_score": 29.0,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 55.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 19.32,
+          "precip_sum_mm": 1.2
+        },
+        {
+          "date": "2027-01-02",
+          "day_offset": 9,
+          "risk_score": 32.7,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 55.5,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 20.14,
+          "precip_sum_mm": 2.4
+        },
+        {
+          "date": "2027-01-03",
+          "day_offset": 10,
+          "risk_score": 36.1,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 55.9,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 20.88,
+          "precip_sum_mm": 2.4
+        },
+        {
+          "date": "2027-01-04",
+          "day_offset": 11,
+          "risk_score": 38.3,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 56.3,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 21.4,
+          "precip_sum_mm": 1.1
+        },
+        {
+          "date": "2027-01-05",
+          "day_offset": 12,
+          "risk_score": 39.3,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 56.6,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 21.59,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-06",
+          "day_offset": 13,
+          "risk_score": 38.3,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 56.8,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 21.44,
+          "precip_sum_mm": 0.0
+        },
+        {
+          "date": "2027-01-07",
+          "day_offset": 14,
+          "risk_score": 36.0,
+          "tier": "Moderate",
+          "data_coverage": "full",
+          "rh_min_pct": 57.0,
+          "pm10_mean_ugm3": null,
+          "pm25_mean_ugm3": null,
+          "dust_mean_ugm3": null,
+          "wet_bulb_max_c": 20.98,
+          "precip_sum_mm": 0.0
+        }
+      ]
+    }
+  ]
+}

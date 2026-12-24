@@ -1,0 +1,171 @@
+# Human Weather Wellness Monitor
+
+An open-source, strictly **non-commercial**, zero-cost atmospheric exposure platform tracking physiological weather stress in climate-vulnerable regions.
+
+- **4 Active Climate-Health Modules (20 Cities):**
+  1. **West Africa / Sahel (`sahel`, `harmattan_v1`):** Niamey, Ouagadougou, Bamako, Kano, N'Djamena
+  2. **South Asia Wet-Bulb Heat (`south-asia-heat`, `wet_bulb_v1`):** Jacobabad, New Delhi, Lahore, Kolkata, Dhaka
+  3. **Tropical Arbovirus Windows (`tropical-arbovirus`, `arbovirus_v1`):** Manaus, Rio de Janeiro, Medellín, Guayaquil, San Juan
+  4. **Urban Smoke & Inversion Basins (`urban-smoke-basins`, `smoke_basin_v1`):** Chiang Mai, Chiang Rai, Vientiane, Kathmandu, Hanoi
+- **Important Disclaimer:** This platform tracks **atmospheric exposure risk** (wind regimes, aridity/RH, Stull wet-bulb heat, Aedes thermal-rainfall suitability windows, and mineral dust/smoke PM loading). It does **not** report or forecast clinical case counts or medical advice.
+
+---
+
+## Architecture (\$0/month Serving Stack)
+
+```text
+Ubuntu Desktop (Daily systemd timer / cron)
+  └─ etl/ (Python + uv)
+       ├─ Open-Meteo Forecast (16d) & CAMS Air Quality (5d)  [CC BY 4.0, no key]
+       ├─ GEE ECMWF/ERA5_LAND/DAILY_AGGR (precomputed 1991–2020 baselines)
+       ├─ WeatherNext 2 (optional pluggable 15d meteorological ensemble adapter)
+       ├─ Local rolling state cache (.hww-state/) so 90d history survives outages
+       └─ Schema-validated JSON + archive CSV ─▶ Cloudflare R2 (hww-data, manifest uploaded last)
+
+Cloudflare Free Tier (Single Worker + Static Assets)
+  ├─ Static Assets (web/dist)         ── Free & unlimited (served BEFORE Worker)
+  ├─ GET /api/v1/manifest             ── Edge cached (5m) + CC BY 4.0 headers
+  ├─ GET /api/v1/regions/:r/summary   ── Edge cached (1h)
+  ├─ GET /api/v1/regions/:r/series/:c ── Edge cached (1h)
+  ├─ GET /api/v1/regions/:r/archive/:date.csv ── Immutable cached (24h)
+  ├─ POST /mcp                        ── Authless Streamable HTTP MCP (JSON-RPC 2.0)
+  └─ SEO & GEO Endpoints              ── /robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt, /.well-known/mcp.json
+```
+
+---
+
+## Monorepo Layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `config/regions.json` | Declarative regions (active & planned), city coordinates/buffers, and index thresholds |
+| `config/baselines/` | Precomputed 1991–2020 ERA5-Land climatology JSON baselines |
+| `schemas/` | Draft 2020-12 JSON Schemas + shared TypeScript definitions (`types.ts`) |
+| `etl/` | Python 3.12 (`uv`) daily ETL pipeline, `harmattan_v1` scorer, R2 uploader, and Ubuntu `systemd` units |
+| `worker/` | Unified Cloudflare Worker serving REST API v1, Remote `/mcp`, and Static Assets |
+| `web/` | React + TypeScript + Vite + Tailwind CSS + Recharts dashboard |
+
+---
+
+## 1. Local Development Quickstart (No Credentials Required)
+
+### Generate & Validate Mock Data
+```bash
+cd etl
+uv sync --extra dev
+uv run pytest
+uv run hww-etl run --mock --local-only
+uv run hww-etl validate
+```
+Outputs are written to `dist-data/v1/` (regional summary, 5× 90-day city series, daily CSV archive, and `manifest.json`).
+
+### Run the Cloudflare Worker Locally (REST + `/mcp`)
+```bash
+cd worker
+npm install
+npm run test
+npm run seed:local-r2     # Loads dist-data/v1/ into local Wrangler R2 emulation
+npm run dev               # Starts Worker on http://127.0.0.1:8787
+```
+
+Verify REST & MCP locally:
+```bash
+curl -s http://127.0.0.1:8787/api/v1/manifest | jq '.last_updated_utc, .attribution.open_meteo'
+curl -s http://127.0.0.1:8787/api/v1/regions/sahel/summary | jq '.regional_overview'
+curl -s -X POST http://127.0.0.1:8787/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq '.result.tools[].name'
+```
+
+### Run the React Dashboard Locally
+```bash
+cd web
+npm install
+npm run dev               # http://127.0.0.1:5173 (proxies /api and /mcp to :8787)
+```
+In dev mode, if `wrangler dev` isn't running, the UI automatically falls back to `web/public/mock-data/v1/`.
+
+---
+
+## 2. Ubuntu Desktop Setup (Daily Data Maintenance)
+
+### Step A — Configure `.env`
+```bash
+cp .env.example .env
+```
+Fill in your **Cloudflare R2** API token values (`R2_ENDPOINT_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`).
+
+Optional keys:
+- **GEE 1991–2020 Baselines (one-time / on-demand):** Install the optional extra (`cd etl && uv sync --extra gee`), authenticate with `earthengine authenticate` (or set `GEE_SERVICE_ACCOUNT_KEY_PATH` + `GEE_PROJECT_ID`), and run:
+  ```bash
+  uv run hww-etl compute-baselines --region sahel
+  ```
+- **WeatherNext 2 (optional):** Set `WEATHERNEXT2_ENABLED=true` and `WEATHERNEXT2_GEE_COLLECTION=...` when provisioned.
+- **Dead-man's-switch alert (recommended):** Create a free check at [healthchecks.io](https://healthchecks.io/) and paste its ping URL into `HEALTHCHECK_PING_URL`.
+
+Test a live fetch locally before enabling uploads:
+```bash
+cd etl
+uv run hww-etl run --local-only   # Fetches live Open-Meteo Forecast + CAMS Air Quality
+uv run hww-etl run                # Fetches live data and uploads to Cloudflare R2
+```
+
+### Step B — Schedule Daily Runs (Recommended: `systemd` User Timer)
+A `systemd` user timer with `Persistent=true` is preferred over plain `cron` on a desktop because missed runs catch up automatically when the Ubuntu machine wakes up.
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp etl/scripts/hww-etl.service ~/.config/systemd/user/
+cp etl/scripts/hww-etl.timer ~/.config/systemd/user/
+
+# Edit WorkingDirectory / ExecStart if your clone is not at ~/human-weather-wellness
+systemctl --user daemon-reload
+systemctl --user enable --now hww-etl.timer
+systemctl --user list-timers hww-etl.timer
+```
+
+#### Alternative: Standard `crontab`
+```cron
+# Run daily at 06:15 UTC with flock overlap guard
+15 6 * * * /home/<user>/human-weather-wellness/etl/scripts/run-daily.sh >> /home/<user>/hww-etl.log 2>&1
+```
+
+---
+
+## 3. Deploying to Cloudflare (Free Tier)
+
+1. **Authenticate Wrangler & create the R2 bucket:**
+   ```bash
+   cd worker
+   npx wrangler login
+   npx wrangler r2 bucket create hww-data
+   ```
+2. **Push your first live dataset from Ubuntu:**
+   ```bash
+   cd etl
+   uv run hww-etl run
+   ```
+3. **Build the static frontend and deploy the unified Worker:**
+   ```bash
+   npm run deploy    # Runs `web` production build then `worker` wrangler deploy
+   ```
+4. **Attach your custom domain** in Cloudflare Dashboard → Workers & Pages → `human-weather-wellness` → Settings → Domains & Routes.
+5. **Protect your free tier with a free Cloudflare WAF Rate Limit rule:**
+   In Cloudflare Dashboard → Security → WAF → Rate limiting rules, add one free rule matching URI Path starts with `/api/` OR equals `/mcp` (e.g., 60 requests / 10 seconds per IP → Block for 60s). Static assets are served ahead of the Worker (`run_worker_first = ["/api/*", "/mcp"]`) and remain free and unlimited.
+
+---
+
+## 4. Extending to Additional Regions
+
+To activate **South Asia Wet-Bulb Heat**, **Tropical Arbovirus Windows**, or **Urban Smoke Basins**:
+1. Implement the region's scorer in `etl/src/hww_etl/indices/<module>.py` and register it in `etl/src/hww_etl/indices/registry.py`.
+2. Precompute its 1991–2020 ERA5-Land baseline with `uv run hww-etl compute-baselines --region <id>`.
+3. Flip `"status": "active"` in `config/regions.json`. R2 keys (`v1/regions/<id>/...`), Worker routes, MCP tools, and the React Region Selector automatically pick up the new region.
+
+---
+
+## Data Attribution & License
+
+- **Code:** MIT License (`LICENSE`).
+- **Open-Meteo (CC BY 4.0):** Weather & air quality forecast data provided by [Open-Meteo.com](https://open-meteo.com/en/terms) under **CC BY 4.0** (strictly non-commercial).
+- **Copernicus CAMS & C3S:** Contains modified Copernicus Atmosphere Monitoring Service (CAMS) and Copernicus Climate Change Service (C3S / ECMWF ERA5-Land) information.

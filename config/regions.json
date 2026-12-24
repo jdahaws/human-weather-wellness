@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.1.0",
+  "defaults": {
+    "history_days": 76,
+    "forecast_days": 14,
+    "air_quality_forecast_days": 5,
+    "timezone": "UTC",
+    "freshness_thresholds_hours": {
+      "fresh_max": 30,
+      "stale_max": 72
+    }
+  },
+  "regions": [
+    {
+      "id": "sahel",
+      "name": "West Africa / Sahel",
+      "short_name": "Sahel Harmattan",
+      "subtitle": "Harmattan Wind, Mineral Dust & Meningitis Belt Atmospheric Stress",
+      "status": "active",
+      "index_module": "harmattan_v1",
+      "index_name": "Harmattan Health Risk Index",
+      "baseline_file": "config/baselines/sahel_era5_1991_2020.json",
+      "disclaimer": "Tracks atmospheric exposure conditions (dry Harmattan winds, low relative humidity, diurnal temperature swing, and mineral dust/PM loading) associated with elevated respiratory and meningitis-belt environmental stress. This is NOT a clinical surveillance system or case-count forecast.",
+      "bbox": {
+        "west": -11.0,
+        "south": 9.5,
+        "east": 18.0,
+        "north": 16.5
+      },
+      "polygon": [
+        [-11.0, 9.5],
+        [18.0, 9.5],
+        [18.0, 16.5],
+        [-11.0, 16.5],
+        [-11.0, 9.5]
+      ],
+      "thresholds": {
+        "tiers": [
+          { "tier": "Low", "min": 0, "max": 24 },
+          { "tier": "Moderate", "min": 25, "max": 49 },
+          { "tier": "High", "min": 50, "max": 74 },
+          { "tier": "Extreme", "min": 75, "max": 100 }
+        ],
+        "weights_full": {
+          "dust_pm": 0.35,
+          "aridity_rh": 0.30,
+          "wind_persistence": 0.20,
+          "diurnal_swing": 0.15
+        },
+        "weights_met_only": {
+          "aridity_rh": 0.46,
+          "wind_persistence": 0.31,
+          "diurnal_swing": 0.23
+        },
+        "harmattan_bearing_deg": {
+          "min_cw": 345,
+          "max_cw": 75
+        },
+        "rh_alert_pct": 20.0,
+        "rh_severe_pct": 10.0,
+        "pm10_high_ugm3": 150.0,
+        "pm10_extreme_ugm3": 300.0,
+        "pm25_high_ugm3": 55.0,
+        "pm25_extreme_ugm3": 120.0,
+        "dust_high_ugm3": 200.0,
+        "diurnal_swing_high_c": 16.0,
+        "persistence_window_days": 3
+      },
+      "cities": [
+        { "slug": "niamey", "name": "Niamey", "country": "Niger", "country_code": "NE", "lat": 13.5116, "lon": 2.1254, "elevation_m": 207, "buffer_km": 25, "population_approx": 1400000 },
+        { "slug": "ouagadougou", "name": "Ouagadougou", "country": "Burkina Faso", "country_code": "BF", "lat": 12.3714, "lon": -1.5197, "elevation_m": 305, "buffer_km": 25, "population_approx": 2800000 },
+        { "slug": "bamako", "name": "Bamako", "country": "Mali", "country_code": "ML", "lat": 12.6392, "lon": -8.0029, "elevation_m": 350, "buffer_km": 25, "population_approx": 2900000 },
+        { "slug": "kano", "name": "Kano", "country": "Nigeria", "country_code": "NG", "lat": 12.0022, "lon": 8.5920, "elevation_m": 488, "buffer_km": 25, "population_approx": 4300000 },
+        { "slug": "ndjamena", "name": "N'Djamena", "country": "Chad", "country_code": "TD", "lat": 12.1348, "lon": 15.0557, "elevation_m": 298, "buffer_km": 25, "population_approx": 1600000 }
+      ]
+    },
+    {
+      "id": "south-asia-heat",
+      "name": "South Asia Wet-Bulb Heat",
+      "short_name": "South Asia Heat",
+      "subtitle": "Stull Wet-Bulb Temperature, Tropical Night Recovery Deficits & Multi-Day Heatwaves",
+      "status": "active",
+      "index_module": "wet_bulb_v1",
+      "index_name": "Humid Heat Stress Index",
+      "baseline_file": "config/baselines/south_asia_heat_era5_1991_2020.json",
+      "disclaimer": "Tracks outdoor atmospheric humid-heat stress (Stull wet-bulb temperature, overnight thermal recovery deficit, multi-day heatwave persistence, and peak solar/thermal load). This is NOT a clinical heat-stroke surveillance system or medical guidance.",
+      "bbox": {
+        "west": 66.0,
+        "south": 20.5,
+        "east": 92.5,
+        "north": 33.5
+      },
+      "polygon": [
+        [66.0, 20.5],
+        [92.5, 20.5],
+        [92.5, 33.5],
+        [66.0, 33.5],
+        [66.0, 20.5]
+      ],
+      "thresholds": {
+        "tiers": [
+          { "tier": "Low", "min": 0, "max": 24 },
+          { "tier": "Moderate", "min": 25, "max": 49 },
+          { "tier": "High", "min": 50, "max": 74 },
+          { "tier": "Extreme", "min": 75, "max": 100 }
+        ],
+        "weights_full": {
+          "wet_bulb_peak": 0.40,
+          "overnight_recovery": 0.25,
+          "heat_persistence": 0.20,
+          "thermal_solar_load": 0.15
+        },
+        "wet_bulb_high_c": 27.0,
+        "wet_bulb_extreme_c": 30.5,
+        "tmin_recovery_alert_c": 26.0,
+        "tmax_alert_c": 40.0
+      },
+      "cities": [
+        { "slug": "jacobabad", "name": "Jacobabad", "country": "Pakistan", "country_code": "PK", "lat": 28.2819, "lon": 68.4376, "elevation_m": 56, "buffer_km": 25, "population_approx": 220000 },
+        { "slug": "new-delhi", "name": "New Delhi", "country": "India", "country_code": "IN", "lat": 28.6139, "lon": 77.2090, "elevation_m": 216, "buffer_km": 25, "population_approx": 32000000 },
+        { "slug": "lahore", "name": "Lahore", "country": "Pakistan", "country_code": "PK", "lat": 31.5204, "lon": 74.3587, "elevation_m": 217, "buffer_km": 25, "population_approx": 14000000 },
+        { "slug": "kolkata", "name": "Kolkata", "country": "India", "country_code": "IN", "lat": 22.5726, "lon": 88.3639, "elevation_m": 9, "buffer_km": 25, "population_approx": 15500000 },
+        { "slug": "dhaka", "name": "Dhaka", "country": "Bangladesh", "country_code": "BD", "lat": 23.8103, "lon": 90.4125, "elevation_m": 8, "buffer_km": 25, "population_approx": 23000000 }
+      ]
+    },
+    {
+      "id": "tropical-arbovirus",
+      "name": "Tropical Arbovirus Windows",
+      "short_name": "Arbovirus Windows",
+      "subtitle": "Aedes Thermal Suitability Curves, 14-Day Lagged Rainfall & Humidity Windows",
+      "status": "active",
+      "index_module": "arbovirus_v1",
+      "index_name": "Vector Climate Suitability Index",
+      "baseline_file": "config/baselines/tropical_arbovirus_era5_1991_2020.json",
+      "disclaimer": "Tracks meteorological climate suitability windows (optimal Aedes temperature band 25–32°C, 14-day lagged breeding rainfall, ambient humidity, and multi-day persistence). Does NOT measure mosquito density or dengue/Zika/chikungunya clinical case counts.",
+      "bbox": {
+        "west": -83.0,
+        "south": -25.5,
+        "east": -40.0,
+        "north": 21.0
+      },
+      "polygon": [
+        [-83.0, -25.5],
+        [-40.0, -25.5],
+        [-40.0, 21.0],
+        [-83.0, 21.0],
+        [-83.0, -25.5]
+      ],
+      "thresholds": {
+        "tiers": [
+          { "tier": "Low", "min": 0, "max": 24 },
+          { "tier": "Moderate", "min": 25, "max": 49 },
+          { "tier": "High", "min": 50, "max": 74 },
+          { "tier": "Extreme", "min": 75, "max": 100 }
+        ],
+        "weights_full": {
+          "thermal_suitability": 0.35,
+          "lagged_rainfall": 0.30,
+          "vector_humidity": 0.20,
+          "window_persistence": 0.15
+        },
+        "optimal_temp_min_c": 25.0,
+        "optimal_temp_peak_c": 28.5,
+        "optimal_temp_max_c": 32.0,
+        "optimal_precip_14d_min_mm": 35.0,
+        "optimal_precip_14d_max_mm": 190.0
+      },
+      "cities": [
+        { "slug": "manaus", "name": "Manaus", "country": "Brazil", "country_code": "BR", "lat": -3.1190, "lon": -60.0217, "elevation_m": 92, "buffer_km": 25, "population_approx": 2100000 },
+        { "slug": "rio-de-janeiro", "name": "Rio de Janeiro", "country": "Brazil", "country_code": "BR", "lat": -22.9068, "lon": -43.1729, "elevation_m": 11, "buffer_km": 25, "population_approx": 13700000 },
+        { "slug": "medellin", "name": "Medellín", "country": "Colombia", "country_code": "CO", "lat": 6.2476, "lon": -75.5658, "elevation_m": 1495, "buffer_km": 25, "population_approx": 4100000 },
+        { "slug": "guayaquil", "name": "Guayaquil", "country": "Ecuador", "country_code": "EC", "lat": -2.1894, "lon": -79.8891, "elevation_m": 4, "buffer_km": 25, "population_approx": 3100000 },
+        { "slug": "san-juan", "name": "San Juan", "country": "Puerto Rico", "country_code": "PR", "lat": 18.4655, "lon": -66.1057, "elevation_m": 8, "buffer_km": 25, "population_approx": 2300000 }
+      ]
+    },
+    {
+      "id": "urban-smoke-basins",
+      "name": "Urban Smoke & Inversion Basins",
+      "short_name": "Smoke Basins",
+      "subtitle": "Biomass Burning PM2.5/CO Plumes, Valley Stagnation & Nocturnal Inversion Traps",
+      "status": "active",
+      "index_module": "smoke_basin_v1",
+      "index_name": "Basin Smoke Exposure Index",
+      "baseline_file": "config/baselines/urban_smoke_basins_era5_1991_2020.json",
+      "disclaimer": "Tracks fine particulate smoke loading (CAMS PM2.5 and carbon monoxide), stagnant valley winds, clear-sky inversion trapping, and dry washout deficits across smoke-prone basins. This is NOT a clinical respiratory surveillance feed.",
+      "bbox": {
+        "west": 82.0,
+        "south": 15.0,
+        "east": 108.5,
+        "north": 30.0
+      },
+      "polygon": [
+        [82.0, 15.0],
+        [108.5, 15.0],
+        [108.5, 30.0],
+        [82.0, 30.0],
+        [82.0, 15.0]
+      ],
+      "thresholds": {
+        "tiers": [
+          { "tier": "Low", "min": 0, "max": 24 },
+          { "tier": "Moderate", "min": 25, "max": 49 },
+          { "tier": "High", "min": 50, "max": 74 },
+          { "tier": "Extreme", "min": 75, "max": 100 }
+        ],
+        "weights_full": {
+          "fine_pm_smoke": 0.45,
+          "air_stagnation": 0.25,
+          "inversion_trap": 0.15,
+          "dry_no_washout": 0.15
+        },
+        "weights_met_only": {
+          "air_stagnation": 0.46,
+          "inversion_trap": 0.27,
+          "dry_no_washout": 0.27
+        },
+        "pm25_high_ugm3": 55.0,
+        "pm25_extreme_ugm3": 120.0,
+        "calm_wind_kmh": 8.0
+      },
+      "cities": [
+        { "slug": "chiang-mai", "name": "Chiang Mai", "country": "Thailand", "country_code": "TH", "lat": 18.7883, "lon": 98.9853, "elevation_m": 310, "buffer_km": 25, "population_approx": 1200000 },
+        { "slug": "chiang-rai", "name": "Chiang Rai", "country": "Thailand", "country_code": "TH", "lat": 19.9105, "lon": 99.8406, "elevation_m": 390, "buffer_km": 25, "population_approx": 450000 },
+        { "slug": "vientiane", "name": "Vientiane", "country": "Laos", "country_code": "LA", "lat": 17.9757, "lon": 102.6331, "elevation_m": 174, "buffer_km": 25, "population_approx": 1000000 },
+        { "slug": "kathmandu", "name": "Kathmandu", "country": "Nepal", "country_code": "NP", "lat": 27.7172, "lon": 85.3240, "elevation_m": 1400, "buffer_km": 25, "population_approx": 3100000 },
+        { "slug": "hanoi", "name": "Hanoi", "country": "Vietnam", "country_code": "VN", "lat": 21.0278, "lon": 105.8342, "elevation_m": 16, "buffer_km": 25, "population_approx": 8500000 }
+      ]
+    }
+  ]
+}

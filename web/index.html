@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Human Weather Wellness Monitor — Atmospheric Exposure Risk Across 4 Climate Belts</title>
+    <meta
+      name="description"
+      content="Strictly non-commercial, open-source atmospheric exposure monitor tracking West Africa Sahel Harmattan dust, South Asia wet-bulb heat stress, Tropical arbovirus climate windows, and Urban smoke inversion basins. Open REST API & Remote MCP (CC BY 4.0)."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <link rel="canonical" href="/" />
+    <link rel="alternate" type="text/markdown" title="LLMs.txt Index" href="/llms.txt" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Human Weather Wellness Monitor" />
+    <meta
+      property="og:title"
+      content="Human Weather Wellness Monitor — Open Atmospheric Exposure Intelligence"
+    />
+    <meta
+      property="og:description"
+      content="Daily 0-100 atmospheric exposure indices for Sahel Harmattan dust, South Asia wet-bulb heat, Tropical arbovirus climate windows, and Urban smoke basins. Non-commercial, CC BY 4.0, free JSON API & MCP."
+    />
+    <meta property="og:image" content="/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Human Weather Wellness Monitor — 4 Climate-Health Exposure Belts"
+    />
+    <meta
+      name="twitter:description"
+      content="Non-commercial open atmospheric risk monitor (Sahel Harmattan, South Asia Wet-Bulb Heat, Tropical Arbovirus Windows, Urban Smoke Basins) with free REST API & Remote MCP."
+    />
+    <meta name="twitter:image" content="/og-card.svg" />
+
+    <!-- Schema.org Structured Data (SEO + GEO) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Human Weather Wellness Monitor",
+            "applicationCategory": "EnvironmentalDataApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": true,
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "description": "Strictly non-commercial, zero-cost atmospheric exposure platform tracking Sahel Harmattan dust, South Asia wet-bulb heat stress, Tropical arbovirus climate windows, and Urban smoke inversion basins."
+          },
+          {
+            "@type": "Dataset",
+            "name": "Human Weather Wellness Daily Atmospheric Exposure Dataset",
+            "description": "Daily pre-aggregated 0-100 atmospheric exposure indices, 90-day observed and 14-day forecast time series, 1991-2020 ECMWF ERA5-Land climatology bands, and raw CSV archives across 20 cities in 4 climate-vulnerable belts. Measures atmospheric exposure only, not clinical case counts.",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "isAccessibleForFree": true,
+            "keywords": [
+              "Harmattan health risk",
+              "Sahel meningitis belt dust",
+              "South Asia wet-bulb temperature",
+              "Stull wet-bulb heat stress",
+              "Aedes arbovirus climate window",
+              "urban smoke inversion PM2.5",
+              "Open-Meteo CC BY 4.0",
+              "Model Context Protocol MCP weather"
+            ],
+            "spatialCoverage": [
+              { "@type": "Place", "name": "West Africa / Sahel Meningitis Belt" },
+              { "@type": "Place", "name": "South Asia Indo-Gangetic Plain & Bengal Delta" },
+              { "@type": "Place", "name": "Tropical Americas & Caribbean" },
+              { "@type": "Place", "name": "Himalayan-Mekong Smoke & Inversion Basins" }
+            ],
+            "distribution": [
+              {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": "/api/v1/manifest"
+              },
+              {
+                "@type": "DataDownload",
+                "encodingFormat": "text/markdown",
+                "contentUrl": "/llms-full.txt"
+              }
+            ],
+            "citation": [
+              "Open-Meteo.com Weather & Air Quality APIs (CC BY 4.0)",
+              "Copernicus Atmosphere Monitoring Service (CAMS)",
+              "Copernicus Climate Change Service (C3S) ECMWF ERA5-Land 1991-2020"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Human Weather Wellness Monitor track clinical disease case counts?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. All four regional indices quantify outdoor atmospheric exposure conditions (Harmattan dust and low humidity, Stull wet-bulb heat stress, Aedes thermal-rainfall climate suitability windows, and basin PM2.5/CO smoke inversions). They do not report or forecast clinical case counts or medical diagnoses."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can AI assistants query Human Weather Wellness Monitor directly?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Connect any Streamable HTTP MCP client to the authless /mcp endpoint (discoverable at /.well-known/mcp.json) or fetch /llms.txt and /llms-full.txt for citation-ready live summaries across all 20 monitored cities."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What license governs the weather and air quality data?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "This platform is strictly non-commercial and open-source. Weather and CAMS air quality data is provided via Open-Meteo under CC BY 4.0, alongside modified Copernicus CAMS and C3S ERA5-Land 1991-2020 climatology baselines."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

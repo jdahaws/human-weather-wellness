@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://humanweatherwellness.org/schemas/v1/regional_summary.schema.json",
+  "title": "Regional Health Risk Summary",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "region_id",
+    "region_name",
+    "index_module",
+    "index_name",
+    "generated_at_utc",
+    "reference_date_utc",
+    "disclaimer",
+    "attribution",
+    "regional_overview",
+    "cities"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "region_id": { "type": "string" },
+    "region_name": { "type": "string" },
+    "index_module": { "type": "string" },
+    "index_name": { "type": "string" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "reference_date_utc": { "type": "string" },
+    "latest_archive_date": { "type": ["string", "null"] },
+    "disclaimer": { "type": "string" },
+    "attribution": { "type": "object" },
+    "regional_overview": {
+      "type": "object",
+      "required": ["mean_score", "max_score", "highest_risk_city", "dominant_tier", "active_alerts_count"],
+      "properties": {
+        "mean_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "max_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "highest_risk_city": { "type": "string" },
+        "dominant_tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
+        "active_alerts_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "cities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "country",
+          "lat",
+          "lon",
+          "current",
+          "trend_10d",
+          "climatology_anomaly",
+          "outlook_14d"
+        ],
+        "properties": {
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "country": { "type": "string" },
+          "country_code": { "type": "string" },
+          "lat": { "type": "number" },
+          "lon": { "type": "number" },
+          "current": {
+            "type": "object",
+            "required": [
+              "date",
+              "risk_score",
+              "tier",
+              "data_coverage",
+              "primary_driver",
+              "drivers",
+              "sub_scores",
+              "components",
+              "metrics"
+            ],
+            "properties": {
+              "date": { "type": "string" },
+              "risk_score": { "type": "number", "minimum": 0, "maximum": 100 },
+              "tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
+              "data_coverage": { "type": "string", "enum": ["full", "met_only"] },
+              "primary_driver": { "type": "string" },
+              "drivers": { "type": "array", "items": { "type": "string" } },
+              "sub_scores": {
+                "type": "object",
+                "additionalProperties": { "type": ["number", "null"] }
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["key", "label", "weight_pct", "score"],
+                  "properties": {
+                    "key": { "type": "string" },
+                    "label": { "type": "string" },
+                    "weight_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+                    "score": { "type": ["number", "null"] }
+                  }
+                }
+              },
+              "metrics": {
+                "type": "object",
+                "properties": {
+                  "rh_min_pct": { "type": ["number", "null"] },
+                  "rh_mean_pct": { "type": ["number", "null"] },
+                  "temp_min_c": { "type": ["number", "null"] },
+                  "temp_max_c": { "type": ["number", "null"] },
+                  "temp_mean_c": { "type": ["number", "null"] },
+                  "diurnal_swing_c": { "type": ["number", "null"] },
+                  "wet_bulb_max_c": { "type": ["number", "null"] },
+                  "wet_bulb_mean_c": { "type": ["number", "null"] },
+                  "precip_sum_mm": { "type": ["number", "null"] },
+                  "precip_14d_mm": { "type": ["number", "null"] },
+                  "wind_speed_mean_kmh": { "type": ["number", "null"] },
+                  "wind_dir_dominant_deg": { "type": ["number", "null"] },
+                  "harmattan_wind_hours": { "type": ["integer", "null"] },
+                  "consecutive_harmattan_days": { "type": ["integer", "null"] },
+                  "streak_days": { "type": ["integer", "null"] },
+                  "pm10_mean_ugm3": { "type": ["number", "null"] },
+                  "pm10_max_ugm3": { "type": ["number", "null"] },
+                  "pm25_mean_ugm3": { "type": ["number", "null"] },
+                  "dust_mean_ugm3": { "type": ["number", "null"] },
+                  "dust_max_ugm3": { "type": ["number", "null"] },
+                  "co_mean_ugm3": { "type": ["number", "null"] },
+                  "uv_index_max": { "type": ["number", "null"] }
+                }
+              }
+            }
+          },
+          "trend_10d": {
+            "type": "object",
+            "required": ["direction", "delta_points", "peak_score", "peak_date"],
+            "properties": {
+              "direction": { "type": "string", "enum": ["rising", "falling", "steady"] },
+              "delta_points": { "type": "number" },
+              "peak_score": { "type": "number" },
+              "peak_date": { "type": "string" }
+            }
+          },
+          "climatology_anomaly": {
+            "type": "object",
+            "properties": {
+              "baseline_period": { "type": "string" },
+              "rh_zscore": { "type": ["number", "null"] },
+              "temp_zscore": { "type": ["number", "null"] },
+              "wind_zscore": { "type": ["number", "null"] },
+              "risk_p50_baseline": { "type": ["number", "null"] },
+              "risk_p90_baseline": { "type": ["number", "null"] }
+            }
+          },
+          "ensemble_exceedance": {
+            "type": ["object", "null"],
+            "properties": {
+              "source": { "type": "string" },
+              "available": { "type": "boolean" },
+              "primary_label": { "type": "string" },
+              "prob_primary_7d": { "type": ["number", "null"] },
+              "prob_primary_10d": { "type": ["number", "null"] },
+              "prob_primary_14d": { "type": ["number", "null"] },
+              "prob_rh_below_20_7d": { "type": ["number", "null"] },
+              "prob_rh_below_20_10d": { "type": ["number", "null"] },
+              "prob_rh_below_20_14d": { "type": ["number", "null"] },
+              "prob_harmattan_wind_7d": { "type": ["number", "null"] },
+              "prob_harmattan_wind_14d": { "type": ["number", "null"] },
+              "note": { "type": "string" }
+            }
+          },
+          "outlook_14d": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["date", "day_offset", "risk_score", "tier", "data_coverage"],
+              "properties": {
+                "date": { "type": "string" },
+                "day_offset": { "type": "integer" },
+                "risk_score": { "type": "number", "minimum": 0, "maximum": 100 },
+                "tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
+                "data_coverage": { "type": "string", "enum": ["full", "met_only"] },
+                "rh_min_pct": { "type": ["number", "null"] },
+                "pm10_mean_ugm3": { "type": ["number", "null"] },
+                "pm25_mean_ugm3": { "type": ["number", "null"] },
+                "dust_mean_ugm3": { "type": ["number", "null"] },
+                "wet_bulb_max_c": { "type": ["number", "null"] },
+                "precip_sum_mm": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

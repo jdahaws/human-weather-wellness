@@ -1,0 +1,12 @@
+[Unit]
+Description=Human Weather Wellness Monitor Daily ETL
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Replace %h/human-weather-wellness with your clone path on Ubuntu
+WorkingDirectory=%h/human-weather-wellness
+ExecStart=%h/human-weather-wellness/etl/scripts/run-daily.sh
+StandardOutput=journal
+StandardError=journal

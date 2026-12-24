@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.1.0",
+  "region_id": "urban-smoke-basins",
+  "baseline_period": "1991-2020",
+  "source": "ECMWF/ERA5_LAND/DAILY_AGGR",
+  "mode": "seeded_climatology",
+  "note": "Representative 1991-2020 monthly climatology baselines for Urban Smoke & Inversion Basin cities. Run `hww-etl compute-baselines --region urban-smoke-basins` with GEE credentials to refresh directly.",
+  "cities": {
+    "chiang-mai": {
+      "monthly": {
+        "1":  { "rh_mean": 68.0, "rh_std": 7.5, "temp_mean": 21.4, "temp_std": 1.8, "wind_mean": 5.8, "wind_std": 1.5, "risk_p10": 32, "risk_p50": 50, "risk_p90": 70 },
+        "2":  { "rh_mean": 58.0, "rh_std": 8.0, "temp_mean": 24.0, "temp_std": 1.9, "wind_mean": 6.4, "wind_std": 1.6, "risk_p10": 46, "risk_p50": 68, "risk_p90": 88 },
+        "3":  { "rh_mean": 52.0, "rh_std": 8.2, "temp_mean": 27.6, "temp_std": 1.8, "wind_mean": 7.2, "wind_std": 1.8, "risk_p10": 56, "risk_p50": 78, "risk_p90": 94 },
+        "4":  { "rh_mean": 56.0, "rh_std": 8.5, "temp_mean": 29.8, "temp_std": 1.7, "wind_mean": 7.8, "wind_std": 1.9, "risk_p10": 44, "risk_p50": 66, "risk_p90": 86 },
+        "5":  { "rh_mean": 72.0, "rh_std": 7.5, "temp_mean": 28.4, "temp_std": 1.5, "wind_mean": 7.6, "wind_std": 1.9, "risk_p10": 18, "risk_p50": 32, "risk_p90": 50 },
+        "6":  { "rh_mean": 78.0, "rh_std": 6.0, "temp_mean": 27.6, "temp_std": 1.3, "wind_mean": 7.4, "wind_std": 1.8, "risk_p10": 10, "risk_p50": 19, "risk_p90": 32 },
+        "7":  { "rh_mean": 81.0, "rh_std": 5.4, "temp_mean": 27.0, "temp_std": 1.2, "wind_mean": 7.2, "wind_std": 1.8, "risk_p10": 8,  "risk_p50": 16, "risk_p90": 27 },
+        "8":  { "rh_mean": 83.0, "rh_std": 5.2, "temp_mean": 26.8, "temp_std": 1.2, "wind_mean": 6.8, "wind_std": 1.7, "risk_p10": 8,  "risk_p50": 15, "risk_p90": 26 },
+        "9":  { "rh_mean": 82.0, "rh_std": 5.5, "temp_mean": 26.8, "temp_std": 1.2, "wind_mean": 6.2, "wind_std": 1.6, "risk_p10": 10, "risk_p50": 18, "risk_p90": 30 },
+        "10": { "rh_mean": 78.0, "rh_std": 6.4, "temp_mean": 25.8, "temp_std": 1.4, "wind_mean": 5.9, "wind_std": 1.5, "risk_p10": 16, "risk_p50": 28, "risk_p90": 44 },
+        "11": { "rh_mean": 74.0, "rh_std": 6.8, "temp_mean": 23.6, "temp_std": 1.6, "wind_mean": 5.6, "wind_std": 1.4, "risk_p10": 22, "risk_p50": 38, "risk_p90": 56 },
+        "12": { "rh_mean": 71.0, "rh_std": 7.2, "temp_mean": 21.5, "temp_std": 1.8, "wind_mean": 5.6, "wind_std": 1.4, "risk_p10": 28, "risk_p50": 46, "risk_p90": 65 }
+      }
+    },
+    "chiang-rai": {
+      "monthly": {
+        "1":  { "rh_mean": 72.0, "rh_std": 7.4, "temp_mean": 19.6, "temp_std": 1.8, "wind_mean": 5.4, "wind_std": 1.4, "risk_p10": 34, "risk_p50": 52, "risk_p90": 72 },
+        "2":  { "rh_mean": 62.0, "rh_std": 7.8, "temp_mean": 22.0, "temp_std": 1.9, "wind_mean": 6.0, "wind_std": 1.5, "risk_p10": 48, "risk_p50": 70, "risk_p90": 90 },
+        "3":  { "rh_mean": 56.0, "rh_std": 8.0, "temp_mean": 25.6, "temp_std": 1.8, "wind_mean": 6.8, "wind_std": 1.7, "risk_p10": 60, "risk_p50": 82, "risk_p90": 96 },
+        "4":  { "rh_mean": 60.0, "rh_std": 8.2, "temp_mean": 28.0, "temp_std": 1.7, "wind_mean": 7.4, "wind_std": 1.8, "risk_p10": 48, "risk_p50": 70, "risk_p90": 89 },
+        "5":  { "rh_mean": 75.0, "rh_std": 7.2, "temp_mean": 27.6, "temp_std": 1.5, "wind_mean": 7.0, "wind_std": 1.8, "risk_p10": 18, "risk_p50": 32, "risk_p90": 50 },
+        "6":  { "rh_mean": 81.0, "rh_std": 5.8, "temp_mean": 27.2, "temp_std": 1.3, "wind_mean": 6.8, "wind_std": 1.7, "risk_p10": 10, "risk_p50": 18, "risk_p90": 30 },
+        "7":  { "rh_mean": 84.0, "rh_std": 5.2, "temp_mean": 26.6, "temp_std": 1.2, "wind_mean": 6.6, "wind_std": 1.6, "risk_p10": 8,  "risk_p50": 15, "risk_p90": 26 },
+        "8":  { "rh_mean": 86.0, "rh_std": 4.9, "temp_mean": 26.4, "temp_std": 1.2, "wind_mean": 6.2, "wind_std": 1.6, "risk_p10": 8,  "risk_p50": 15, "risk_p90": 25 },
+        "9":  { "rh_mean": 84.0, "rh_std": 5.2, "temp_mean": 26.2, "temp_std": 1.2, "wind_mean": 5.8, "wind_std": 1.5, "risk_p10": 10, "risk_p50": 18, "risk_p90": 29 },
+        "10": { "rh_mean": 81.0, "rh_std": 6.0, "temp_mean": 24.8, "temp_std": 1.4, "wind_mean": 5.5, "wind_std": 1.4, "risk_p10": 15, "risk_p50": 27, "risk_p90": 43 },
+        "11": { "rh_mean": 77.0, "rh_std": 6.6, "temp_mean": 22.2, "temp_std": 1.6, "wind_mean": 5.2, "wind_std": 1.3, "risk_p10": 22, "risk_p50": 38, "risk_p90": 56 },
+        "12": { "rh_mean": 75.0, "rh_std": 7.0, "temp_mean": 19.8, "temp_std": 1.8, "wind_mean": 5.2, "wind_std": 1.3, "risk_p10": 30, "risk_p50": 48, "risk_p90": 68 }
+      }
+    },
+    "vientiane": {
+      "monthly": {
+        "1":  { "rh_mean": 67.0, "rh_std": 7.2, "temp_mean": 22.4, "temp_std": 1.8, "wind_mean": 7.4, "wind_std": 1.8, "risk_p10": 28, "risk_p50": 45, "risk_p90": 64 },
+        "2":  { "rh_mean": 63.0, "rh_std": 7.4, "temp_mean": 24.8, "temp_std": 1.9, "wind_mean": 8.0, "wind_std": 2.0, "risk_p10": 38, "risk_p50": 58, "risk_p90": 78 },
+        "3":  { "rh_mean": 60.0, "rh_std": 7.6, "temp_mean": 27.6, "temp_std": 1.8, "wind_mean": 8.6, "wind_std": 2.1, "risk_p10": 48, "risk_p50": 70, "risk_p90": 89 },
+        "4":  { "rh_mean": 64.0, "rh_std": 7.8, "temp_mean": 29.5, "temp_std": 1.7, "wind_mean": 8.8, "wind_std": 2.2, "risk_p10": 38, "risk_p50": 58, "risk_p90": 78 },
+        "5":  { "rh_mean": 76.0, "rh_std": 6.8, "temp_mean": 28.6, "temp_std": 1.5, "wind_mean": 8.2, "wind_std": 2.0, "risk_p10": 16, "risk_p50": 29, "risk_p90": 45 },
+        "6":  { "rh_mean": 81.0, "rh_std": 5.6, "temp_mean": 28.2, "temp_std": 1.3, "wind_mean": 8.0, "wind_std": 1.9, "risk_p10": 9,  "risk_p50": 17, "risk_p90": 29 },
+        "7":  { "rh_mean": 83.0, "rh_std": 5.2, "temp_mean": 27.7, "temp_std": 1.2, "wind_mean": 7.8, "wind_std": 1.9, "risk_p10": 8,  "risk_p50": 15, "risk_p90": 26 },
+        "8":  { "rh_mean": 84.0, "rh_std": 5.0, "temp_mean": 27.6, "temp_std": 1.2, "wind_mean": 7.4, "wind_std": 1.8, "risk_p10": 8,  "risk_p50": 15, "risk_p90": 25 },
+        "9":  { "rh_mean": 82.0, "rh_std": 5.4, "temp_mean": 27.4, "temp_std": 1.2, "wind_mean": 7.0, "wind_std": 1.7, "risk_p10": 10, "risk_p50": 18, "risk_p90": 30 },
+        "10": { "rh_mean": 76.0, "rh_std": 6.4, "temp_mean": 26.6, "temp_std": 1.4, "wind_mean": 7.2, "wind_std": 1.7, "risk_p10": 16, "risk_p50": 28, "risk_p90": 44 },
+        "11": { "rh_mean": 71.0, "rh_std": 6.8, "temp_mean": 24.5, "temp_std": 1.6, "wind_mean": 7.4, "wind_std": 1.8, "risk_p10": 22, "risk_p50": 36, "risk_p90": 54 },
+        "12": { "rh_mean": 68.0, "rh_std": 7.0, "temp_mean": 22.3, "temp_std": 1.8, "wind_mean": 7.4, "wind_std": 1.8, "risk_p10": 26, "risk_p50": 42, "risk_p90": 60 }
+      }
+    },
+    "kathmandu": {
+      "monthly": {
+        "1":  { "rh_mean": 74.0, "rh_std": 7.2, "temp_mean": 10.6, "temp_std": 1.7, "wind_mean": 5.2, "wind_std": 1.3, "risk_p10": 42, "risk_p50": 62, "risk_p90": 82 },
+        "2":  { "rh_mean": 69.0, "rh_std": 7.4, "temp_mean": 13.0, "temp_std": 1.8, "wind_mean": 6.0, "wind_std": 1.5, "risk_p10": 44, "risk_p50": 64, "risk_p90": 84 },
+        "3":  { "rh_mean": 60.0, "rh_std": 7.8, "temp_mean": 16.8, "temp_std": 1.8, "wind_mean": 7.0, "wind_std": 1.7, "risk_p10": 48, "risk_p50": 69, "risk_p90": 88 },
+        "4":  { "rh_mean": 58.0, "rh_std": 8.0, "temp_mean": 19.8, "temp_std": 1.7, "wind_mean": 7.6, "wind_std": 1.8, "risk_p10": 46, "risk_p50": 67, "risk_p90": 86 },
+        "5":  { "rh_mean": 68.0, "rh_std": 7.2, "temp_mean": 21.8, "temp_std": 1.5, "wind_mean": 7.2, "wind_std": 1.7, "risk_p10": 28, "risk_p50": 44, "risk_p90": 62 },
+        "6":  { "rh_mean": 78.0, "rh_std": 6.0, "temp_mean": 23.4, "temp_std": 1.3, "wind_mean": 6.4, "wind_std": 1.6, "risk_p10": 16, "risk_p50": 27, "risk_p90": 42 },
+        "7":  { "rh_mean": 84.0, "rh_std": 5.0, "temp_mean": 23.6, "temp_std": 1.1, "wind_mean": 5.8, "wind_std": 1.4, "risk_p10": 12, "risk_p50": 21, "risk_p90": 34 },
+        "8":  { "rh_mean": 84.0, "rh_std": 5.0, "temp_mean": 23.4, "temp_std": 1.1, "wind_mean": 5.6, "wind_std": 1.4, "risk_p10": 12, "risk_p50": 21, "risk_p90": 34 },
+        "9":  { "rh_mean": 82.0, "rh_std": 5.4, "temp_mean": 22.3, "temp_std": 1.2, "wind_mean": 5.4, "wind_std": 1.3, "risk_p10": 16, "risk_p50": 27, "risk_p90": 42 },
+        "10": { "rh_mean": 76.0, "rh_std": 6.2, "temp_mean": 19.2, "temp_std": 1.4, "wind_mean": 5.2, "wind_std": 1.3, "risk_p10": 24, "risk_p50": 40, "risk_p90": 58 },
+        "11": { "rh_mean": 74.0, "rh_std": 6.6, "temp_mean": 15.0, "temp_std": 1.6, "wind_mean": 5.0, "wind_std": 1.2, "risk_p10": 34, "risk_p50": 52, "risk_p90": 72 },
+        "12": { "rh_mean": 75.0, "rh_std": 7.0, "temp_mean": 11.6, "temp_std": 1.7, "wind_mean": 5.0, "wind_std": 1.2, "risk_p10": 40, "risk_p50": 60, "risk_p90": 80 }
+      }
+    },
+    "hanoi": {
+      "monthly": {
+        "1":  { "rh_mean": 79.0, "rh_std": 7.2, "temp_mean": 16.6, "temp_std": 2.4, "wind_mean": 9.2,  "wind_std": 2.4, "risk_p10": 38, "risk_p50": 58, "risk_p90": 79 },
+        "2":  { "rh_mean": 82.0, "rh_std": 6.8, "temp_mean": 17.8, "temp_std": 2.4, "wind_mean": 9.4,  "wind_std": 2.4, "risk_p10": 36, "risk_p50": 55, "risk_p90": 76 },
+        "3":  { "rh_mean": 84.0, "rh_std": 6.4, "temp_mean": 20.6, "temp_std": 2.2, "wind_mean": 9.6,  "wind_std": 2.4, "risk_p10": 32, "risk_p50": 50, "risk_p90": 70 },
+        "4":  { "rh_mean": 82.0, "rh_std": 6.2, "temp_mean": 24.4, "temp_std": 1.9, "wind_mean": 9.8,  "wind_std": 2.4, "risk_p10": 26, "risk_p50": 42, "risk_p90": 60 },
+        "5":  { "rh_mean": 79.0, "rh_std": 6.0, "temp_mean": 27.8, "temp_std": 1.6, "wind_mean": 9.6,  "wind_std": 2.3, "risk_p10": 20, "risk_p50": 34, "risk_p90": 50 },
+        "6":  { "rh_mean": 80.0, "rh_std": 5.8, "temp_mean": 29.4, "temp_std": 1.5, "wind_mean": 9.4,  "wind_std": 2.3, "risk_p10": 16, "risk_p50": 28, "risk_p90": 42 },
+        "7":  { "rh_mean": 81.0, "rh_std": 5.6, "temp_mean": 29.4, "temp_std": 1.4, "wind_mean": 9.4,  "wind_std": 2.3, "risk_p10": 15, "risk_p50": 26, "risk_p90": 40 },
+        "8":  { "rh_mean": 83.0, "rh_std": 5.4, "temp_mean": 28.8, "temp_std": 1.4, "wind_mean": 8.6,  "wind_std": 2.1, "risk_p10": 16, "risk_p50": 28, "risk_p90": 42 },
+        "9":  { "rh_mean": 81.0, "rh_std": 5.8, "temp_mean": 27.6, "temp_std": 1.5, "wind_mean": 8.2,  "wind_std": 2.0, "risk_p10": 22, "risk_p50": 36, "risk_p90": 54 },
+        "10": { "rh_mean": 77.0, "rh_std": 6.6, "temp_mean": 25.0, "temp_std": 1.8, "wind_mean": 8.6,  "wind_std": 2.2, "risk_p10": 30, "risk_p50": 48, "risk_p90": 68 },
+        "11": { "rh_mean": 76.0, "rh_std": 7.0, "temp_mean": 21.6, "temp_std": 2.1, "wind_mean": 8.8,  "wind_std": 2.3, "risk_p10": 36, "risk_p50": 56, "risk_p90": 77 },
+        "12": { "rh_mean": 76.0, "rh_std": 7.2, "temp_mean": 18.0, "temp_std": 2.3, "wind_mean": 9.0,  "wind_std": 2.3, "risk_p10": 40, "risk_p50": 61, "risk_p90": 82 }
+      }
+    }
+  }
+}

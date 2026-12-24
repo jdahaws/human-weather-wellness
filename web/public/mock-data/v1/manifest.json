@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.1.0",
+  "generated_at_utc": "2026-12-24T22:01:44Z",
+  "last_updated_utc": "2026-12-24T22:01:44Z",
+  "run_mode": "mock",
+  "freshness_thresholds_hours": {
+    "fresh_max": 30,
+    "stale_max": 72
+  },
+  "sources_used": [
+    "Open-Meteo Forecast API (CC BY 4.0)",
+    "Open-Meteo CAMS Air Quality API (CC BY 4.0 / Copernicus CAMS)",
+    "ECMWF ERA5-Land 1991-2020 Baselines (Google Earth Engine / Copernicus C3S)",
+    "Google DeepMind WeatherNext 2 (15-day meteorological ensemble)"
+  ],
+  "feed_status": {
+    "open_meteo_forecast": {
+      "status": "mock",
+      "checked_at_utc": "2026-12-24T22:01:44Z",
+      "detail": "Synthetic 4-region atmospheric fixture (--mock)"
+    },
+    "open_meteo_air_quality": {
+      "status": "mock",
+      "checked_at_utc": "2026-12-24T22:01:44Z",
+      "detail": "Synthetic CAMS dust/PM2.5/CO fixture (5-day forecast horizon)"
+    },
+    "gee_era5_land_baselines": {
+      "status": "ok",
+      "checked_at_utc": "2026-12-24T22:01:44Z",
+      "detail": "Precomputed 1991-2020 ECMWF/ERA5_LAND/DAILY_AGGR baselines (4 regions)"
+    },
+    "weathernext_2": {
+      "status": "mock",
+      "checked_at_utc": "2026-12-24T22:01:44Z",
+      "detail": "Synthetic 15-day meteorological ensemble exceedance odds across all active regions."
+    }
+  },
+  "attribution": {
+    "license": "CC BY 4.0",
+    "non_commercial": true,
+    "open_meteo": "Weather & air quality data by Open-Meteo.com (CC BY 4.0 — strictly non-commercial).",
+    "sources": [
+      {
+        "name": "Open-Meteo",
+        "license": "CC BY 4.0 (Non-Commercial Free Tier)",
+        "notice": "Weather and air quality forecast data by Open-Meteo.com, licensed under CC BY 4.0.",
+        "url": "https://open-meteo.com/en/terms"
+      },
+      {
+        "name": "Copernicus Atmosphere Monitoring Service (CAMS)",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
+        "url": "https://atmosphere.copernicus.eu/"
+      },
+      {
+        "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Climate Change Service information 2026 (1991-2020 climatology baselines via Google Earth Engine).",
+        "url": "https://cds.climate.copernicus.eu/"
+      },
+      {
+        "name": "Google DeepMind WeatherNext 2",
+        "license": "WeatherNext Data Terms",
+        "notice": "Probabilistic meteorological ensemble exceedance guidance incorporates WeatherNext 2 forecasts.",
+        "url": "https://deepmind.google/science/weathernext/"
+      }
+    ]
+  },
+  "regions": [
+    {
+      "id": "sahel",
+      "name": "West Africa / Sahel",
+      "short_name": "Sahel Harmattan",
+      "subtitle": "Harmattan Wind, Mineral Dust & Meningitis Belt Atmospheric Stress",
+      "status": "active",
+      "index_module": "harmattan_v1",
+      "index_name": "Harmattan Health Risk Index",
+      "latest_archive_date": "2026-12-24",
+      "available_archives": [
+        "2026-12-24"
+      ],
+      "cities": [
+        {
+          "slug": "niamey",
+          "name": "Niamey",
+          "country": "Niger",
+          "country_code": "NE",
+          "lat": 13.5116,
+          "lon": 2.1254
+        },
+        {
+          "slug": "ouagadougou",
+          "name": "Ouagadougou",
+          "country": "Burkina Faso",
+          "country_code": "BF",
+          "lat": 12.3714,
+          "lon": -1.5197
+        },
+        {
+          "slug": "bamako",
+          "name": "Bamako",
+          "country": "Mali",
+          "country_code": "ML",
+          "lat": 12.6392,
+          "lon": -8.0029
+        },
+        {
+          "slug": "kano",
+          "name": "Kano",
+          "country": "Nigeria",
+          "country_code": "NG",
+          "lat": 12.0022,
+          "lon": 8.592
+        },
+        {
+          "slug": "ndjamena",
+          "name": "N'Djamena",
+          "country": "Chad",
+          "country_code": "TD",
+          "lat": 12.1348,
+          "lon": 15.0557
+        }
+      ]
+    },
+    {
+      "id": "south-asia-heat",
+      "name": "South Asia Wet-Bulb Heat",
+      "short_name": "South Asia Heat",
+      "subtitle": "Stull Wet-Bulb Temperature, Tropical Night Recovery Deficits & Multi-Day Heatwaves",
+      "status": "active",
+      "index_module": "wet_bulb_v1",
+      "index_name": "Humid Heat Stress Index",
+      "latest_archive_date": "2026-12-24",
+      "available_archives": [
+        "2026-12-24"
+      ],
+      "cities": [
+        {
+          "slug": "jacobabad",
+          "name": "Jacobabad",
+          "country": "Pakistan",
+          "country_code": "PK",
+          "lat": 28.2819,
+          "lon": 68.4376
+        },
+        {
+          "slug": "new-delhi",
+          "name": "New Delhi",
+          "country": "India",
+          "country_code": "IN",
+          "lat": 28.6139,
+          "lon": 77.209
+        },
+        {
+          "slug": "lahore",
+          "name": "Lahore",
+          "country": "Pakistan",
+          "country_code": "PK",
+          "lat": 31.5204,
+          "lon": 74.3587
+        },
+        {
+          "slug": "kolkata",
+          "name": "Kolkata",
+          "country": "India",
+          "country_code": "IN",
+          "lat": 22.5726,
+          "lon": 88.3639
+        },
+        {
+          "slug": "dhaka",
+          "name": "Dhaka",
+          "country": "Bangladesh",
+          "country_code": "BD",
+          "lat": 23.8103,
+          "lon": 90.4125
+        }
+      ]
+    },
+    {
+      "id": "tropical-arbovirus",
+      "name": "Tropical Arbovirus Windows",
+      "short_name": "Arbovirus Windows",
+      "subtitle": "Aedes Thermal Suitability Curves, 14-Day Lagged Rainfall & Humidity Windows",
+      "status": "active",
+      "index_module": "arbovirus_v1",
+      "index_name": "Vector Climate Suitability Index",
+      "latest_archive_date": "2026-12-24",
+      "available_archives": [
+        "2026-12-24"
+      ],
+      "cities": [
+        {
+          "slug": "manaus",
+          "name": "Manaus",
+          "country": "Brazil",
+          "country_code": "BR",
+          "lat": -3.119,
+          "lon": -60.0217
+        },
+        {
+          "slug": "rio-de-janeiro",
+          "name": "Rio de Janeiro",
+          "country": "Brazil",
+          "country_code": "BR",
+          "lat": -22.9068,
+          "lon": -43.1729
+        },
+        {
+          "slug": "medellin",
+          "name": "Medellín",
+          "country": "Colombia",
+          "country_code": "CO",
+          "lat": 6.2476,
+          "lon": -75.5658
+        },
+        {
+          "slug": "guayaquil",
+          "name": "Guayaquil",
+          "country": "Ecuador",
+          "country_code": "EC",
+          "lat": -2.1894,
+          "lon": -79.8891
+        },
+        {
+          "slug": "san-juan",
+          "name": "San Juan",
+          "country": "Puerto Rico",
+          "country_code": "PR",
+          "lat": 18.4655,
+          "lon": -66.1057
+        }
+      ]
+    },
+    {
+      "id": "urban-smoke-basins",
+      "name": "Urban Smoke & Inversion Basins",
+      "short_name": "Smoke Basins",
+      "subtitle": "Biomass Burning PM2.5/CO Plumes, Valley Stagnation & Nocturnal Inversion Traps",
+      "status": "active",
+      "index_module": "smoke_basin_v1",
+      "index_name": "Basin Smoke Exposure Index",
+      "latest_archive_date": "2026-12-24",
+      "available_archives": [
+        "2026-12-24"
+      ],
+      "cities": [
+        {
+          "slug": "chiang-mai",
+          "name": "Chiang Mai",
+          "country": "Thailand",
+          "country_code": "TH",
+          "lat": 18.7883,
+          "lon": 98.9853
+        },
+        {
+          "slug": "chiang-rai",
+          "name": "Chiang Rai",
+          "country": "Thailand",
+          "country_code": "TH",
+          "lat": 19.9105,
+          "lon": 99.8406
+        },
+        {
+          "slug": "vientiane",
+          "name": "Vientiane",
+          "country": "Laos",
+          "country_code": "LA",
+          "lat": 17.9757,
+          "lon": 102.6331
+        },
+        {
+          "slug": "kathmandu",
+          "name": "Kathmandu",
+          "country": "Nepal",
+          "country_code": "NP",
+          "lat": 27.7172,
+          "lon": 85.324
+        },
+        {
+          "slug": "hanoi",
+          "name": "Hanoi",
+          "country": "Vietnam",
+          "country_code": "VN",
+          "lat": 21.0278,
+          "lon": 105.8342
+        }
+      ]
+    }
+  ]
+}
