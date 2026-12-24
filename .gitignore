@@ -3,6 +3,7 @@
 .env.local
 .env.*.local
 *.pem
+*.key
 *service-account*.json
 
 # Python / uv
@@ -13,9 +14,11 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-# Local ETL data & state caches
+# Local ETL data, state caches, lockfiles & logs
 dist-data/
 .hww-state/
+.hww-etl.lock
+*.log
 
 # Node / Wrangler / Vite
 node_modules/
