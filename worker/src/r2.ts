@@ -18,6 +18,7 @@ export function isValidDate(value: string): boolean {
 
 export const r2Keys = {
   manifest: () => "v1/manifest.json",
+  pressure: () => "v1/pressure.json",
   summary: (region: string) => `v1/regions/${region}/summary.json`,
   series: (region: string, city: string) => `v1/regions/${region}/series/${city}_90d.json`,
   archiveCsv: (region: string, date: string) => `v1/regions/${region}/archive/${date}.csv`,

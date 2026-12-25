@@ -24,6 +24,7 @@ Ubuntu Desktop (Daily systemd timer / cron)
 Cloudflare Free Tier (Single Worker + Static Assets)
   ├─ Static Assets (web/dist)         ── Free & unlimited (served BEFORE Worker)
   ├─ GET /api/v1/manifest             ── Edge cached (5m) + CC BY 4.0 headers
+  ├─ GET /api/v1/pressure             ── All 20 cities in one file (1h)
   ├─ GET /api/v1/regions/:r/summary   ── Edge cached (1h)
   ├─ GET /api/v1/regions/:r/series/:c ── Edge cached (1h)
   ├─ GET /api/v1/regions/:r/archive/:date.csv ── Immutable cached (24h)

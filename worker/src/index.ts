@@ -1,5 +1,6 @@
 import { CORS_HEADERS } from "./attribution";
 import { handleMcpRequest } from "./mcp";
+import { handlePage, isPagePath } from "./pages";
 import {
   Env,
   errorResponse,
@@ -77,6 +78,14 @@ export default {
         });
       }
 
+      // GET /api/v1/pressure
+      if (pathname === "/api/v1/pressure") {
+        return serveR2Object(request, ctx, env.DATA_BUCKET, r2Keys.pressure(), {
+          contentType: "application/json; charset=utf-8",
+          cacheControl: "public, max-age=3600",
+        });
+      }
+
       // GET /api/v1/regions/:region/summary
       const summaryMatch = pathname.match(/^\/api\/v1\/regions\/([^/]+)\/summary$/);
       if (summaryMatch) {
@@ -130,6 +139,9 @@ export default {
 
     // Fallback to Cloudflare Static Assets binding (SPA frontend)
     if (env.ASSETS) {
+      if ((request.method === "GET" || request.method === "HEAD") && isPagePath(pathname)) {
+        return handlePage(request, env, env.ASSETS);
+      }
       return env.ASSETS.fetch(request);
     }
 

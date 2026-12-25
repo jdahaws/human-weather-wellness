@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import type {
   CitySeriesPayload,
   ManifestPayload,
+  PressurePayload,
   RegionalSummaryPayload,
 } from "../../schemas/types";
 import {
   fetchCitySeries,
   fetchManifest,
+  fetchPressure,
   fetchRegionalSummary,
 } from "./api/client";
 import { CityCard } from "./components/CityCard";
@@ -15,8 +17,11 @@ import { CityDetailPanel } from "./components/CityDetailPanel";
 import { Footer } from "./components/Footer";
 import { HeaderBar } from "./components/HeaderBar";
 import { MethodologyMcpTab } from "./components/MethodologyMcpTab";
+import { PressureView } from "./components/PressureView";
 import { PrivacyPolicyPage } from "./components/PrivacyPolicyPage";
 import { RegionMap } from "./components/RegionMap";
+import { WhyItMatters } from "./components/WhyItMatters";
+import { WHY_IT_MATTERS } from "./content/whyItMatters";
 import { type ActiveTab, parseRoute, syncSeoHead } from "./lib/seo";
 import { tierStyle } from "./lib/tiers";
 
@@ -32,7 +37,7 @@ export default function App() {
   // methodology or privacy page returns to it.
   const [nav, setNav] = useState(() => {
     const route = parseRoute(window.location.pathname);
-    return { route, monitor: route.tab === "monitor" ? route : parseRoute("/") };
+    return { route, monitor: route.tab === "monitor" ? route : parseRoute("/regions/sahel") };
   });
   const { route, monitor } = nav;
   const activeTab = route.tab;
@@ -46,9 +51,14 @@ export default function App() {
   const navigate = (path: string) => {
     if (path !== window.location.pathname) window.history.pushState(null, "", path);
     showPath(path);
+    // Start a new page at the top; picking another city in the same region keeps the scroll position
+    const next = parseRoute(path);
+    if (next.tab !== activeTab || next.regionId !== activeRegionId) window.scrollTo(0, 0);
   };
   const selectTab = (tab: ActiveTab) =>
-    navigate(tab === "methodology" ? "/methodology" : tab === "privacy" ? "/privacy-policy" : monitor.path);
+    navigate(
+      { pressure: "/", methodology: "/methodology", privacy: "/privacy-policy", monitor: monitor.path }[tab]
+    );
   const selectCity = (slug: string) => navigate(`/regions/${activeRegionId}/${slug}`);
 
   useEffect(() => {
@@ -58,6 +68,8 @@ export default function App() {
   }, []);
 
   const [manifest, setManifest] = useState<ManifestPayload | null>(null);
+  const [pressure, setPressure] = useState<PressurePayload | null>(null);
+  const [pressureFailed, setPressureFailed] = useState(false);
   const [loadedSummary, setSummary] = useState<RegionalSummaryPayload | null>(null);
   const [series, setSeries] = useState<CitySeriesPayload | null>(null);
 
@@ -66,16 +78,30 @@ export default function App() {
   const [loadingSeries, setLoadingSeries] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load manifest + active regional summary
   useEffect(() => {
+    fetchManifest()
+      .then((res) => {
+        setManifest(res.data);
+        setDataSource(res.source);
+      })
+      .catch(() => {}); // The header shows "Status Unknown"
+    fetchPressure()
+      .then((res) => setPressure(res.data))
+      .catch(() => setPressureFailed(true));
+  }, []);
+
+  const onMonitor = activeTab === "monitor";
+
+  // Load the regional summary only when a region page is open
+  useEffect(() => {
+    if (!onMonitor) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    Promise.all([fetchManifest(), fetchRegionalSummary(activeRegionId)])
-      .then(([manifestRes, summaryRes]) => {
+    fetchRegionalSummary(activeRegionId)
+      .then((summaryRes) => {
         if (cancelled) return;
-        setManifest(manifestRes.data);
         setSummary(summaryRes.data);
         setDataSource(summaryRes.source);
       })
@@ -91,7 +117,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeRegionId]);
+  }, [onMonitor, activeRegionId]);
 
   // Never show one region's data under another region's URL
   const summary = loadedSummary?.region_id === activeRegionId ? loadedSummary : null;
@@ -101,7 +127,7 @@ export default function App() {
 
   // Load 90-day time series for selected city
   useEffect(() => {
-    if (!selectedCitySlug) return;
+    if (!onMonitor || !selectedCitySlug) return;
     let cancelled = false;
     setLoadingSeries(true);
 
@@ -123,20 +149,9 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeRegionId, selectedCitySlug]);
+  }, [onMonitor, activeRegionId, selectedCitySlug]);
 
-  // Keep document title, meta description, and canonical synced for SEO
-  useEffect(() => {
-    syncSeoHead({
-      route,
-      regionName: summary?.region_name,
-      indexName: summary?.index_name,
-      cityName: cityFromUrl?.name,
-      cityCountry: cityFromUrl?.country,
-      riskScore: cityFromUrl?.current.risk_score,
-      tier: cityFromUrl?.current.tier,
-    });
-  }, [route, summary, cityFromUrl]);
+  useEffect(() => syncSeoHead(route, pressure), [route, pressure]);
 
   const overviewTier = summary ? tierStyle(summary.regional_overview.dominant_tier) : null;
   const moduleLabel = MODULE_NUMBERS[activeRegionId] ?? "Active Module";
@@ -145,7 +160,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <HeaderBar
         manifest={manifest}
-        activeRegionId={activeRegionId}
+        activeRegionId={onMonitor ? activeRegionId : ""}
         onSelectRegion={(id) => navigate(`/regions/${id}`)}
         activeTab={activeTab}
         onSelectTab={selectTab}
@@ -153,7 +168,7 @@ export default function App() {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {error && activeTab === "monitor" && (
+        {error && onMonitor && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-[#eab9bc] bg-[#fce9ea] p-4 text-sm text-[#8e1a20]">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
@@ -166,7 +181,17 @@ export default function App() {
         {activeTab === "methodology" ? (
           <MethodologyMcpTab manifest={manifest} />
         ) : activeTab === "privacy" ? (
-          <PrivacyPolicyPage onBackToMonitor={() => selectTab("monitor")} />
+          <PrivacyPolicyPage onBackToMonitor={() => selectTab("pressure")} />
+        ) : activeTab === "pressure" ? (
+          pressure ? (
+            <PressureView pressure={pressure} onNavigate={navigate} />
+          ) : (
+            <div className="surface-card flex h-72 items-center justify-center rounded-2xl px-6 text-center text-sm text-[var(--color-ink-muted)]">
+              {pressureFailed
+                ? "This week's overview couldn't be loaded. The region pages above may still work."
+                : "Loading this week's pressure…"}
+            </div>
+          )
         ) : error && !summary ? null : loading || !summary ? (
           <div className="surface-card flex h-72 items-center justify-center rounded-2xl text-sm text-[var(--color-ink-muted)]">
             Loading regional atmospheric exposure summary…
@@ -234,6 +259,8 @@ export default function App() {
               </div>
             </section>
 
+            {WHY_IT_MATTERS[activeRegionId] && <WhyItMatters content={WHY_IT_MATTERS[activeRegionId]} />}
+
             {/* Region-Aware Spatial Corridor Map */}
             <RegionMap
               regionId={summary.region_id}
@@ -276,6 +303,11 @@ export default function App() {
                 series={series}
                 loadingSeries={loadingSeries}
                 latestArchiveDate={summary.latest_archive_date}
+                shareText={
+                  pressure?.regions
+                    .find((r) => r.region_id === activeRegionId)
+                    ?.cities.find((c) => c.slug === selectedCity.slug)?.text
+                }
                 usingFallback={dataSource === "local_fallback"}
               />
             )}

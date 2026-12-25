@@ -4,7 +4,7 @@
   "region_name": "South Asia Wet-Bulb Heat",
   "index_module": "wet_bulb_v1",
   "index_name": "Humid Heat Stress Index",
-  "generated_at_utc": "2026-12-25T00:04:57Z",
+  "generated_at_utc": "2026-12-25T00:17:47Z",
   "reference_date_utc": "2026-12-24",
   "latest_archive_date": "2026-12-24",
   "disclaimer": "Tracks outdoor atmospheric humid-heat stress (Stull wet-bulb temperature, overnight thermal recovery deficit, multi-day heatwave persistence, and peak solar/thermal load). This is NOT a clinical heat-stroke surveillance system or medical guidance.",

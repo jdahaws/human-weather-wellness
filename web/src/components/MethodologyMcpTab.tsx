@@ -258,6 +258,7 @@ export function MethodologyMcpTab({ manifest }: MethodologyMcpTabProps) {
             </div>
             <ul className="mt-2 space-y-1.5 text-xs">
               {[
+                { name: "get_pressure_overview()", desc: "All 20 cities in one call: scores, plain-language summary" },
                 { name: "list_regions()", desc: "Discover all 4 active belts and 20 city slugs" },
                 { name: "get_data_freshness()", desc: "Returns manifest, feed health, and CC BY 4.0 metadata" },
                 { name: "get_regional_health_summary(region)", desc: "Current scores, tiers, drivers, and 14d outlook" },

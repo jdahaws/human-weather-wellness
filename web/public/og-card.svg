@@ -7,31 +7,31 @@
   </defs>
   <rect width="1200" height="630" fill="url(#bg)" />
   <rect x="44" y="44" width="1112" height="542" rx="24" fill="#ffffff" stroke="#dfd9cc" stroke-width="2" />
-  <text x="92" y="132" font-family="monospace" font-size="20" font-weight="600" fill="#8f3d1e" letter-spacing="2">NON-COMMERCIAL · CC BY 4.0 · REST API + REMOTE MCP</text>
+  <text x="92" y="132" font-family="monospace" font-size="20" font-weight="600" fill="#8f3d1e" letter-spacing="2">FREE · NON-COMMERCIAL · UPDATED DAILY</text>
   <text x="92" y="218" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#1b2026">Human Weather Wellness Monitor</text>
-  <text x="92" y="274" font-family="sans-serif" font-size="26" fill="#59616c">Open atmospheric exposure &amp; physiological stress intelligence across 20 cities</text>
+  <text x="92" y="274" font-family="sans-serif" font-size="26" fill="#59616c">Where heat, smoke, dry air and mosquito-friendly weather are building</text>
 
   <g transform="translate(92, 336)">
     <rect x="0" y="0" width="242" height="128" rx="14" fill="#fce9ea" stroke="#eab9bc" />
-    <text x="20" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#8e1a20">Sahel Harmattan</text>
-    <text x="20" y="70" font-family="sans-serif" font-size="15" fill="#59616c">NE Wind · Dust · Low RH</text>
-    <text x="20" y="102" font-family="monospace" font-size="14" fill="#8e1a20">harmattan_v1 · 5 cities</text>
+    <text x="20" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#8e1a20">Dry, dusty air</text>
+    <text x="20" y="70" font-family="sans-serif" font-size="15" fill="#59616c">West Africa / Sahel</text>
+    <text x="20" y="102" font-family="monospace" font-size="14" fill="#8e1a20">5 cities</text>
 
     <rect x="258" y="0" width="242" height="128" rx="14" fill="#fdefe6" stroke="#efc7b2" />
-    <text x="278" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#a93c0f">South Asia Heat</text>
-    <text x="278" y="70" font-family="sans-serif" font-size="15" fill="#59616c">Stull Wet-Bulb · Tmin</text>
-    <text x="278" y="102" font-family="monospace" font-size="14" fill="#a93c0f">wet_bulb_v1 · 5 cities</text>
+    <text x="278" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#a93c0f">Humid heat</text>
+    <text x="278" y="70" font-family="sans-serif" font-size="15" fill="#59616c">South Asia</text>
+    <text x="278" y="102" font-family="monospace" font-size="14" fill="#a93c0f">5 cities</text>
 
     <rect x="516" y="0" width="242" height="128" rx="14" fill="#e7f5f0" stroke="#bddfd3" />
-    <text x="536" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#176450">Arbovirus Windows</text>
-    <text x="536" y="70" font-family="sans-serif" font-size="15" fill="#59616c">Aedes T-Curve · 14d Rain</text>
-    <text x="536" y="102" font-family="monospace" font-size="14" fill="#176450">arbovirus_v1 · 5 cities</text>
+    <text x="536" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#176450">Mosquito weather</text>
+    <text x="536" y="70" font-family="sans-serif" font-size="15" fill="#59616c">Tropical Americas</text>
+    <text x="536" y="102" font-family="monospace" font-size="14" fill="#176450">5 cities</text>
 
     <rect x="774" y="0" width="242" height="128" rx="14" fill="#fef4e4" stroke="#eed3a5" />
-    <text x="794" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#925506">Smoke Basins</text>
-    <text x="794" y="70" font-family="sans-serif" font-size="15" fill="#59616c">PM2.5 · CO · Inversions</text>
-    <text x="794" y="102" font-family="monospace" font-size="14" fill="#925506">smoke_basin_v1 · 5 cities</text>
+    <text x="794" y="40" font-family="sans-serif" font-size="18" font-weight="700" fill="#925506">Smoke and trapped air</text>
+    <text x="794" y="70" font-family="sans-serif" font-size="15" fill="#59616c">Himalaya to Mekong</text>
+    <text x="794" y="102" font-family="monospace" font-size="14" fill="#925506">5 cities</text>
   </g>
 
-  <text x="92" y="534" font-family="sans-serif" font-size="17" fill="#59616c">Powered by Open-Meteo (CC BY 4.0), Copernicus CAMS · Atmospheric exposure only</text>
+  <text x="92" y="534" font-family="sans-serif" font-size="17" fill="#59616c">Powered by Open-Meteo (CC BY 4.0), Copernicus CAMS · Shows weather exposure, not illness</text>
 </svg>

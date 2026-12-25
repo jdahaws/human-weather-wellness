@@ -10,7 +10,7 @@ from typing import Any
 from hww_etl.models import validate_payload
 
 
-def _write_json(path: Path, payload: dict[str, Any]) -> None:
+def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -43,7 +43,7 @@ def write_region_artifacts(
     for city_slug, payload in series_payloads.items():
         validate_payload(payload, series_schema)
         target = region_root / "series" / f"{city_slug}_90d.json"
-        _write_json(target, payload)
+        write_json(target, payload)
         written.append(target)
 
     # 2. Write raw flat CSV archive snapshot (secondary format for raw download links)
@@ -60,7 +60,7 @@ def write_region_artifacts(
     # 3. Validate and write regional summary JSON
     validate_payload(summary_payload, schemas_dir / "regional_summary.schema.json")
     summary_path = region_root / "summary.json"
-    _write_json(summary_path, summary_payload)
+    write_json(summary_path, summary_payload)
     written.append(summary_path)
 
     return written
@@ -74,5 +74,5 @@ def write_manifest(
     """Validate and write v1/manifest.json (always written/uploaded last)."""
     validate_payload(manifest_payload, schemas_dir / "manifest.schema.json")
     manifest_path = output_dir / "v1" / "manifest.json"
-    _write_json(manifest_path, manifest_payload)
+    write_json(manifest_path, manifest_payload)
     return manifest_path

@@ -15,5 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "../schemas/types.ts"]
+  "include": ["src", "../schemas/*.ts"]
 }

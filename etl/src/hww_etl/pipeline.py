@@ -12,6 +12,7 @@ from hww_etl.attribution import build_attribution
 from hww_etl.config import AppConfig, RegionConfig
 from hww_etl.indices.common import tier_for_score
 from hww_etl.indices.registry import get_city_scorer
+from hww_etl.pressure import write_pressure
 from hww_etl.sources.gee_era5 import BaselineStore
 from hww_etl.sources.mock_generator import generate_mock_city_series
 from hww_etl.sources.open_meteo import OpenMeteoClient
@@ -336,6 +337,7 @@ def run_pipeline(
         "regions": manifest_regions,
     }
 
+    written_files.append(write_pressure(config, output_dir, now_iso, ref_str, attribution))
     manifest_path = write_manifest(output_dir, config.settings.schemas_dir, manifest_payload)
     written_files.append(manifest_path)
 

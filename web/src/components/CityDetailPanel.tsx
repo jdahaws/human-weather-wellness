@@ -15,7 +15,8 @@ import {
 } from "recharts";
 import type { CitySeriesPayload, CitySummary, DataCoverage } from "../../../schemas/types";
 import { archiveDownloadUrl } from "../api/client";
-import { tierStyle, trendMeta } from "../lib/tiers";
+import { formatShortDate, tierStyle, trendMeta } from "../lib/tiers";
+import { ShareButton } from "./ShareButton";
 
 interface CityDetailPanelProps {
   regionId: string;
@@ -25,6 +26,8 @@ interface CityDetailPanelProps {
   series: CitySeriesPayload | null;
   loadingSeries: boolean;
   latestArchiveDate: string | null | undefined;
+  /** Sentence to share; absent until the overview loads. */
+  shareText?: string;
   usingFallback: boolean;
 }
 
@@ -55,14 +58,6 @@ interface ChartDatum {
 
 const COMPONENT_COLORS = ["#a71e25", "#c94a16", "#c67b12", "#3d6b7d"];
 
-function formatShortDate(isoDate: string): string {
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) return isoDate;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const m = Number(parts[1]) - 1;
-  return `${months[m] ?? parts[1]} ${Number(parts[2])}`;
-}
-
 function formatCoords(lat: number, lon: number): string {
   const latStr = lat >= 0 ? `${lat.toFixed(2)}°N` : `${Math.abs(lat).toFixed(2)}°S`;
   const lonStr = lon >= 0 ? `${lon.toFixed(2)}°E` : `${Math.abs(lon).toFixed(2)}°W`;
@@ -77,6 +72,7 @@ export function CityDetailPanel({
   series,
   loadingSeries,
   latestArchiveDate,
+  shareText,
   usingFallback,
 }: CityDetailPanelProps) {
   const [windowDays, setWindowDays] = useState<30 | 60 | 90>(60);
@@ -290,7 +286,10 @@ export function CityDetailPanel({
         </div>
 
         {/* Time Window Selector */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {shareText && (
+            <ShareButton text={shareText} path={`/regions/${regionId}/${city.slug}`} subject={city.name} />
+          )}
           <span className="text-xs font-medium text-[var(--color-ink-muted)]">Window:</span>
           <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-0.5">
             {([30, 60, 90] as const).map((days) => (

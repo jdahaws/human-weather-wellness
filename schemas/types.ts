@@ -205,3 +205,40 @@ export interface CitySeriesPayload {
   city: CityCatalogEntry;
   points: SeriesPoint[];
 }
+
+export interface PressureCity {
+  slug: string;
+  name: string;
+  country: string;
+  date: string;
+  data_status: DataStatus;
+  risk_score: number | null;
+  tier: RiskTier | null;
+  primary_driver: string;
+  /** One shareable sentence that names its dates. */
+  text: string;
+  outlook: Pick<OutlookDay, "date" | "risk_score" | "tier" | "data_coverage">[];
+}
+
+export interface PressureRegion {
+  region_id: string;
+  region_name: string;
+  short_name: string;
+  /** Plain-language name of what is measured, e.g. "Humid heat". */
+  hazard: string;
+  /** Plain-language place, e.g. "South Asia". Reads naturally after "in". */
+  place: string;
+  reference_date_utc: string;
+  text: string;
+  cities: PressureCity[];
+}
+
+/** v1/pressure.json: every region in one small file. */
+export interface PressurePayload {
+  schema_version: string;
+  generated_at_utc: string;
+  reference_date_utc: string;
+  note: string;
+  attribution: AttributionBlock;
+  regions: PressureRegion[];
+}

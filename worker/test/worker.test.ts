@@ -135,6 +135,61 @@ describe("Human Weather Wellness Cloudflare Worker", () => {
     expect(wk.tools).toContain("get_regional_health_summary");
   });
 
+  it("serves all 20 cities in one overview over REST and MCP", async () => {
+    const rest = await worker.fetch(new Request("https://example.org/api/v1/pressure"), env);
+    expect(rest.status).toBe(200);
+    const data = (await rest.json()) as { regions: Array<{ cities: unknown[] }> };
+    expect(data.regions.flatMap((r) => r.cities)).toHaveLength(20);
+
+    const mcp = await worker.fetch(
+      new Request("https://example.org/mcp", {
+        method: "POST",
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "get_pressure_overview", arguments: {} },
+        }),
+      }),
+      env
+    );
+    const { result } = (await mcp.json()) as {
+      result: { isError: boolean; structuredContent: { regions: Array<{ cities: Array<{ text: string }> }> } };
+    };
+    expect(result.isError).toBe(false);
+    const cities = result.structuredContent.regions.flatMap((r) => r.cities);
+    expect(cities).toHaveLength(20);
+    expect(cities.every((c) => c.text && !("outlook" in c))).toBe(true);
+  });
+
+  it("gives each page its own link preview, and still serves pages when data is missing", async () => {
+    const html = fs.readFileSync(path.resolve(__dirname, "..", "..", "web", "index.html"), "utf-8");
+    const ASSETS = {
+      fetch: async () => new Response(html, { headers: { "Content-Type": "text/html", ETag: '"x"' } }),
+    } as unknown as Fetcher;
+    const page = async (p: string, e: Env) => {
+      const res = await worker.fetch(new Request(`https://example.org${p}`), e);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("ETag")).toBeNull();
+      return res.text();
+    };
+    const withAssets = { ...env, ASSETS };
+
+    const city = await page("/regions/sahel/kano", withAssets);
+    expect(city).toMatch(/og:description" content="Kano, Nigeria: dry, dusty air scored \d+\/100/);
+    expect(city).toContain('og:image" content="https://example.org/og-card.png"');
+    expect(city.match(/<title>/g)).toHaveLength(1);
+
+    const unknown = await page('/regions/sahel/"><script>x', withAssets);
+    expect(unknown).toContain('rel="canonical" href="https://example.org/regions/sahel"');
+    expect(unknown).not.toContain("<script>x");
+
+    const noData = { ASSETS, DATA_BUCKET: createMockR2Bucket("/nonexistent") };
+    expect(await page("/regions/sahel/kano", noData)).toContain(
+      'href="https://example.org/regions/sahel/kano"'
+    );
+  });
+
   it("rejects path traversal and invalid slugs", async () => {
     const badRegion = await worker.fetch(
       new Request("https://example.org/api/v1/regions/..%2Fsecret/summary"),

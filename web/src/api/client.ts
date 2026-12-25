@@ -1,6 +1,7 @@
 import type {
   CitySeriesPayload,
   ManifestPayload,
+  PressurePayload,
   RegionalSummaryPayload,
 } from "../../../schemas/types";
 
@@ -43,6 +44,10 @@ export function fetchManifest(): Promise<FetchResult<ManifestPayload>> {
     "/api/v1/manifest",
     "/mock-data/v1/manifest.json"
   );
+}
+
+export function fetchPressure(): Promise<FetchResult<PressurePayload>> {
+  return fetchJsonWithFallback<PressurePayload>("/api/v1/pressure", "/mock-data/v1/pressure.json");
 }
 
 export function fetchRegionalSummary(region: string): Promise<FetchResult<RegionalSummaryPayload>> {

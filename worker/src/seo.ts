@@ -150,6 +150,7 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
     "## REST API (JSON-First, Free, CORS Enabled)",
     "",
     `- [Platform Manifest & Freshness](${origin}/api/v1/manifest): Feed health, timestamps, region catalog, and CC BY 4.0 attribution.`,
+    `- [Overview](${origin}/api/v1/pressure): All 20 cities in one file, with plain-language sentences and 14-day outlooks. Start here.`,
     `- [Regional Summary](${origin}/api/v1/regions/{region}/summary): Current 0–100 scores, vigilance tiers, drivers, sub-scores, and 14-day outlook.`,
     `- [City 90-Day Time Series](${origin}/api/v1/regions/{region}/series/{city}): 76d observed + 14d forecast daily metrics.`,
     `- [Raw Daily CSV Archive](${origin}/api/v1/regions/{region}/archive/{YYYY-MM-DD}.csv): Flat archival snapshot.`,
@@ -158,7 +159,7 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
     "",
     `- **Endpoint:** \`${origin}/mcp\` (JSON-RPC 2.0 over POST)`,
     `- **Discovery Manifest:** ${origin}/.well-known/mcp.json`,
-    "- **Tools:** `list_regions()`, `get_data_freshness()`, `get_regional_health_summary(region)`, `get_city_exposure_series(region, city, days)`",
+    "- **Tools:** `get_pressure_overview()`, `list_regions()`, `get_data_freshness()`, `get_regional_health_summary(region)`, `get_city_exposure_series(region, city, days)`",
     ""
   );
 
@@ -251,6 +252,7 @@ export function handleWellKnownMcp(origin: string): Response {
     documentation: `${origin}/methodology`,
     llms_txt: `${origin}/llms.txt`,
     tools: [
+      "get_pressure_overview",
       "list_regions",
       "get_data_freshness",
       "get_regional_health_summary",

@@ -132,7 +132,10 @@ def main(argv: list[str] | None = None) -> int:
         schemas = config.settings.schemas_dir
         manifest_file = data_dir / "v1" / "manifest.json"
         validate_payload(json.loads(manifest_file.read_text(encoding="utf-8")), schemas / "manifest.schema.json")
-        checked = 1
+        validate_payload(
+            json.loads((data_dir / "v1" / "pressure.json").read_text(encoding="utf-8")), schemas / "pressure.schema.json"
+        )
+        checked = 2
         for summary_file in sorted((data_dir / "v1" / "regions").glob("*/summary.json")):
             validate_payload(
                 json.loads(summary_file.read_text(encoding="utf-8")),

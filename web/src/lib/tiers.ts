@@ -139,3 +139,11 @@ export function computeFreshness(
     classes: "bg-[#fce9ea] text-[#8e1a20] border-[#eab9bc]",
   };
 }
+
+export function formatShortDate(isoDate: string): string {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const m = Number(parts[1]) - 1;
+  return `${months[m] ?? parts[1]} ${Number(parts[2])}`;
+}

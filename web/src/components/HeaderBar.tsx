@@ -1,4 +1,4 @@
-import { Activity, BookOpen, CheckCircle2, Clock, Globe2, ServerCrash, Wind } from "lucide-react";
+import { Activity, BookOpen, CalendarDays, CheckCircle2, Clock, Globe2, ServerCrash, Wind } from "lucide-react";
 import { useState } from "react";
 import type { ManifestPayload, RegionCatalogEntry } from "../../../schemas/types";
 import type { ActiveTab } from "../lib/seo";
@@ -30,7 +30,7 @@ export function HeaderBar({
   const regions: RegionCatalogEntry[] = manifest?.regions ?? [];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[#f8f5ef]/95 backdrop-blur-sm">
+    <header className="relative z-30 border-b sm:sticky sm:top-0 border-[var(--color-border)] bg-[#f8f5ef]/95 backdrop-blur-sm">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Masthead Row */}
         <div className="flex flex-wrap items-center justify-between gap-4 py-4">
@@ -51,7 +51,7 @@ export function HeaderBar({
                 </span>
               </div>
               <p className="text-xs text-[var(--color-ink-muted)] sm:text-sm">
-                Open atmospheric exposure &amp; physiological stress intelligence for climate-vulnerable belts
+                The heat, smoke, dry air and mosquito weather people are living with
               </p>
             </div>
           </div>
@@ -63,6 +63,19 @@ export function HeaderBar({
               className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-0.5"
             >
               <button
+                id="nav-tab-pressure"
+                type="button"
+                onClick={() => onSelectTab("pressure")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeTab === "pressure"
+                    ? "bg-[var(--color-surface)] text-[var(--color-ink)] shadow-xs"
+                    : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                <CalendarDays className="h-3.5 w-3.5" />
+                This week
+              </button>
+              <button
                 id="nav-tab-monitor"
                 type="button"
                 onClick={() => onSelectTab("monitor")}
@@ -73,7 +86,7 @@ export function HeaderBar({
                 }`}
               >
                 <Activity className="h-3.5 w-3.5" />
-                Monitor
+                Regions
               </button>
               <button
                 id="nav-tab-methodology"

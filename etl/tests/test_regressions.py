@@ -269,3 +269,29 @@ def test_single_region_run_does_not_mark_others_fresh(cfg: AppConfig, tmp_path: 
     assert updated["sahel"] > old
     assert updated["south-asia-heat"] == old
     assert after["last_updated_utc"] == old
+
+
+def test_overview_sentences_name_dates_and_never_hide_missing_data() -> None:
+    from hww_etl.pressure import city_text, region_text
+
+    def city(name, score, tier, status="ok", trend=None):
+        current = {"risk_score": score, "tier": tier, "date": "2026-12-24", "data_status": status}
+        return {"name": name, "country": "X", "current": current, "trend_10d": trend}
+
+    rising = {"direction": "rising", "days_compared": 4, "peak_score": 81.2, "peak_date": "2026-12-26"}
+    kano = city("Kano", 70.0, "High", trend=rising)
+    assert city_text("Humid heat", kano) == (
+        "Kano, X: humid heat scored 70/100 (High) on Dec 24, rising to about 81 around Dec 26."
+    )
+    assert "scored 7/100" in city_text("Humid heat", city("Dhaka", 6.5, "Low"))
+    missing = city("Gao", None, None, "unavailable")
+    assert "no current data" in city_text("Humid heat", missing)
+    stale = city("Mopti", 95.0, "Extreme", "stale")
+    text = region_text("2026-12-24", [stale, kano, missing])
+    assert text.startswith("1 of 1 cities with data scored High or Extreme on Dec 24. Kano was highest at 70/100")
+    calm = city("Lagos", 90.0, "Extreme")
+    assert region_text("2026-12-24", [calm, kano]) == (
+        "All 2 cities scored High or Extreme on Dec 24. Lagos was highest at 90/100. "
+        "Kano is forecast to rise from 70 to about 81 around Dec 26."
+    )
+    assert region_text("2026-12-24", [missing]) == "No current data for Dec 24."

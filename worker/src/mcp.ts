@@ -8,6 +8,7 @@
 import type {
   CitySeriesPayload,
   ManifestPayload,
+  PressurePayload,
   RegionalSummaryPayload,
 } from "../../schemas/types";
 import {
@@ -28,6 +29,16 @@ interface JsonRpcRequest {
 }
 
 const MCP_TOOLS = [
+  {
+    name: "get_pressure_overview",
+    description:
+      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?'. One call returns all 20 cities in all 4 regions: a plain-language sentence, 0-100 exposure score, tier, and main driver for each. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
   {
     name: "list_regions",
     description:
@@ -174,6 +185,21 @@ async function executeTool(
   name: string,
   args: Record<string, unknown>
 ): Promise<ReturnType<typeof toolSuccess> | ReturnType<typeof toolFailure>> {
+  if (name === "get_pressure_overview") {
+    const overview = await readR2Json<PressurePayload>(env.DATA_BUCKET, r2Keys.pressure());
+    if (!overview) return toolFailure("Overview not yet published in R2.");
+    // Leave out daily outlooks: they are most of the file, and the sentences already say what's changing
+    return toolSuccess({
+      reference_date_utc: overview.reference_date_utc,
+      generated_at_utc: overview.generated_at_utc,
+      note: overview.note,
+      regions: overview.regions.map((r) => ({
+        ...r,
+        cities: r.cities.map(({ outlook: _outlook, ...city }) => city),
+      })),
+    });
+  }
+
   if (name === "list_regions") {
     const manifest = await readR2Json<ManifestPayload>(env.DATA_BUCKET, r2Keys.manifest());
     if (!manifest) return toolFailure("Manifest not yet published in R2.");
@@ -353,7 +379,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
           version: "1.0.0",
         },
         instructions:
-          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk.",
+          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk. For broad questions, call get_pressure_overview first.",
       });
 
     case "ping":

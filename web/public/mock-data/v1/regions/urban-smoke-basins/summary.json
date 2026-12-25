@@ -4,7 +4,7 @@
   "region_name": "Urban Smoke & Inversion Basins",
   "index_module": "smoke_basin_v1",
   "index_name": "Basin Smoke Exposure Index",
-  "generated_at_utc": "2026-12-25T00:04:57Z",
+  "generated_at_utc": "2026-12-25T00:17:47Z",
   "reference_date_utc": "2026-12-24",
   "latest_archive_date": "2026-12-24",
   "disclaimer": "Tracks fine particulate smoke loading (CAMS PM2.5 and carbon monoxide), stagnant valley winds, clear-sky inversion trapping, and dry washout deficits across smoke-prone basins. This is NOT a clinical respiratory surveillance feed.",
