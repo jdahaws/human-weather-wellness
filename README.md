@@ -184,5 +184,6 @@ To activate **South Asia Wet-Bulb Heat**, **Tropical Arbovirus Windows**, or **U
 ## Data Attribution & License
 
 - **Code:** MIT License (`LICENSE`).
+- **Fonts:** Plus Jakarta Sans, Source Serif 4 and JetBrains Mono, self-hosted under the SIL Open Font License (`web/public/font-licenses.txt`).
 - **Open-Meteo (CC BY 4.0):** Weather & air quality forecast data provided by [Open-Meteo.com](https://open-meteo.com/en/terms) under **CC BY 4.0** (strictly non-commercial).
 - **Copernicus CAMS & C3S:** Contains modified Copernicus Atmosphere Monitoring Service (CAMS) information.

@@ -18,20 +18,20 @@ export function Footer({ manifest, onOpenPrivacy }: FooterProps) {
   return (
     <footer className="mt-12 border-t border-[var(--color-border)] bg-[#f2ede3]/75 py-8 text-xs text-[var(--color-ink-muted)]">
       <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
-        {/* Standard Informational & Medical Disclaimer */}
+        {/* Disclaimer */}
         <div className="rounded-xl border border-[var(--color-border)] bg-[#faf7f1]/90 p-3.5 text-[11px] leading-relaxed text-[var(--color-ink-muted)]">
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9a5708]" />
             <p>
-              <strong className="text-[var(--color-ink)]">Standard Disclaimer:</strong> The Human
-              Weather Wellness Monitor is provided strictly for general informational, research, and
-              public-interest awareness purposes. All indices measure modeled{" "}
-              <em>outdoor atmospheric exposure conditions</em> and do <strong>not</strong>{" "}
-              constitute medical advice, clinical diagnosis, epidemiological case-count
-              surveillance, or an official government emergency alert system. Always follow guidance
-              from official national meteorological services, public health ministries, and qualified
-              healthcare professionals. Data and composite scores are provided &ldquo;as is&rdquo;
-              without warranty of completeness, accuracy, or fitness for a particular purpose.
+              <strong className="text-[var(--color-ink)]">Disclaimer:</strong> This site is for
+              general information, research and public awareness. Its scores estimate outdoor
+              weather and air conditions across a city, using computer models and forecasts that can
+              be wrong or out of date. They do <strong>not</strong> measure illness, conditions on
+              your street or indoors, or your personal risk, and a low score does not mean
+              conditions are safe for everyone. This is not medical advice or an official warning
+              service. For health or safety decisions, follow your national weather service, local
+              health authorities and a qualified health professional. Data and scores are provided
+              &ldquo;as is&rdquo;, without any warranty.
             </p>
           </div>
         </div>
@@ -47,8 +47,9 @@ export function Footer({ manifest, onOpenPrivacy }: FooterProps) {
                 "Weather & air quality data by Open-Meteo.com (CC BY 4.0 — strictly non-commercial)."}
             </p>
             <p className="text-[11px]">
-              Contains modified Copernicus Atmosphere Monitoring Service (CAMS)
-              information.
+              Contains modified Copernicus Atmosphere Monitoring Service and Copernicus Climate
+              Change Service information. Neither the European Commission nor ECMWF is responsible
+              for any use of it.
             </p>
           </div>
 

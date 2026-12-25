@@ -18,7 +18,7 @@ export function PrivacyPolicyPage({ onBackToMonitor }: PrivacyPolicyPageProps) {
           Back to Regional Monitor
         </button>
         <span className="font-mono text-xs text-[var(--color-ink-muted)]">
-          Effective Date: December 24, 2026
+          Effective Date: December 25, 2026
         </span>
       </div>
 
@@ -153,11 +153,8 @@ export function PrivacyPolicyPage({ onBackToMonitor }: PrivacyPolicyPageProps) {
             query histories in our Cloudflare R2 data bucket.
           </p>
           <p>
-            <strong className="text-[var(--color-ink)]">2. Web Fonts (Google Fonts):</strong> To
-            render typography cleanly, pages currently load stylesheets and font files from{" "}
-            <code className="font-mono text-xs">fonts.googleapis.com</code> and{" "}
-            <code className="font-mono text-xs">fonts.gstatic.com</code>. Your browser sends its
-            standard HTTP headers (including IP address) to Google when fetching these font files.
+            <strong className="text-[var(--color-ink)]">2. Fonts:</strong> Fonts are served from
+            this site, so your browser does not contact Google or any other font provider.
           </p>
           <p>
             <strong className="text-[var(--color-ink)]">3. Upstream Weather Sources:</strong> Your
@@ -166,7 +163,14 @@ export function PrivacyPolicyPage({ onBackToMonitor }: PrivacyPolicyPageProps) {
             pipeline and are published as pre-aggregated static JSON/CSV files.
           </p>
           <p>
-            <strong className="text-[var(--color-ink)]">4. External Links:</strong> Clicking links to
+            <strong className="text-[var(--color-ink)]">4. AI Browser Support:</strong> Cloudflare
+            may add a small script (<code className="font-mono text-xs">/.webmcp/bridge.js</code>)
+            that lets AI-enabled browsers use this site&apos;s MCP tools. It sets no cookies and
+            stores nothing in your browser. If a tool is used through it, the script reports the
+            tool&apos;s name, whether it worked and how long it took.
+          </p>
+          <p>
+            <strong className="text-[var(--color-ink)]">5. External Links:</strong> Clicking links to
             external attribution or licensing sites (such as Open-Meteo or Copernicus) takes you to
             third-party websites governed by their own privacy policies.
           </p>
