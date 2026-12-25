@@ -259,8 +259,6 @@ export default function App() {
               </div>
             </section>
 
-            {WHY_IT_MATTERS[activeRegionId] && <WhyItMatters content={WHY_IT_MATTERS[activeRegionId]} />}
-
             {/* Region-Aware Spatial Corridor Map */}
             <RegionMap
               regionId={summary.region_id}
@@ -311,6 +309,8 @@ export default function App() {
                 usingFallback={dataSource === "local_fallback"}
               />
             )}
+
+            {WHY_IT_MATTERS[activeRegionId] && <WhyItMatters content={WHY_IT_MATTERS[activeRegionId]} />}
           </div>
         )}
       </main>

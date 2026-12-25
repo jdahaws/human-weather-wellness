@@ -108,7 +108,7 @@ function RegionCard({ region, onNavigate }: { region: PressureRegion; onNavigate
         onClick={() => onNavigate(path)}
         className="mt-auto inline-flex items-center gap-1 self-start pt-3 text-sm font-semibold text-[#8f3d1e] underline-offset-2 hover:underline"
       >
-        {WHY_IT_MATTERS[region.region_id] ? "Why it matters, map and charts" : "Map and charts"}
+        {WHY_IT_MATTERS[region.region_id] ? "Map, charts and why it matters" : "Map and charts"}
         <ArrowRight className="h-4 w-4" />
       </button>
     </section>
