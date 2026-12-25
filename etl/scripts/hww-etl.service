@@ -1,12 +1,19 @@
 [Unit]
 Description=Human Weather Wellness Monitor Daily ETL
-After=network-online.target
-Wants=network-online.target
+# Stop retrying after 4 attempts in 3 hours; the timer tries again the next day.
+StartLimitIntervalSec=3h
+StartLimitBurst=4
 
 [Service]
 Type=oneshot
 # Replace %h/human-weather-wellness with your clone path on Ubuntu
 WorkingDirectory=%h/human-weather-wellness
+# systemd doesn't read your shell profile, so say where uv is installed.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/human-weather-wellness/etl/scripts/run-daily.sh
+# A normal run takes under a minute or two. Stop a stuck one, then retry.
+TimeoutStartSec=15min
+Restart=on-failure
+RestartSec=15min
 StandardOutput=journal
 StandardError=journal
