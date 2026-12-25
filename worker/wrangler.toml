@@ -2,9 +2,15 @@ name = "human-weather-wellness"
 main = "src/index.ts"
 compatibility_date = "2025-12-01"
 
+# The site's only public address. The first deploy creates its DNS record and certificate.
+# workers.dev is off because edge caching and WAF rules only work on the custom domain.
+routes = [{ pattern = "humanweatherwellness.org", custom_domain = true }]
+workers_dev = false
+preview_urls = false
+
 # Single unified Worker + Static Assets:
-# Regular UI pages & JS/CSS bundles are served directly from Cloudflare's Static Assets layer (free & unlimited).
-# Only API, MCP, and dynamic R2-backed SEO/GEO endpoints invoke the Worker.
+# JS, CSS and images are served directly from Cloudflare's Static Assets layer (free & unlimited).
+# Pages, the API, MCP and SEO/GEO endpoints run the Worker and count toward its daily free limit.
 [assets]
 directory = "../web/dist"
 binding = "ASSETS"

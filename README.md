@@ -155,9 +155,11 @@ systemctl --user list-timers hww-etl.timer
    ```bash
    npm run deploy    # Runs `web` production build then `worker` wrangler deploy
    ```
-4. **Attach your custom domain** in Cloudflare Dashboard → Workers & Pages → `human-weather-wellness` → Settings → Domains & Routes.
+4. **Custom domain:** `humanweatherwellness.org` is set in `worker/wrangler.toml`, so the first deploy connects it. The domain must be in the same Cloudflare account.
 5. **Protect your free tier with a free Cloudflare WAF Rate Limit rule:**
-   In Cloudflare Dashboard → Security → WAF → Rate limiting rules, add one free rule matching URI Path starts with `/api/`, `/mcp`, `/llms` or `/.well-known/`, or equals `/sitemap.xml` or `/robots.txt` (e.g., 60 requests / 10 seconds per IP → Block for 60s). Static assets are served ahead of the Worker (see `run_worker_first` in `worker/wrangler.toml`) and remain free and unlimited.
+   In Cloudflare Dashboard → Security → WAF → Rate limiting rules, add one free rule matching every URI Path that does not start with `/assets/` (e.g., 60 requests / 10 seconds per IP → Block for the longest time your plan offers). Pages, the API and MCP all run the Worker; files under `/assets/` don't, and stay free and unlimited.
+
+6. **Redirect `www` to the main address:** the site lives at `humanweatherwellness.org` (set in `worker/wrangler.toml`). In DNS, add a proxied `AAAA` record named `www` pointing to `100::`. Then in Rules → Redirect Rules, use the "Redirect from WWW to root" template with a 301.
 
 ---
 
