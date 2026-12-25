@@ -2,6 +2,11 @@ name = "human-weather-wellness"
 main = "src/index.ts"
 compatibility_date = "2025-12-01"
 
+routes = [
+  { pattern = "humanweatherwellness.org", custom_domain = true },
+  { pattern = "www.humanweatherwellness.org", custom_domain = true },
+]
+
 # Single unified Worker + Static Assets:
 # Regular UI pages & JS/CSS bundles are served directly from Cloudflare's Static Assets layer (free & unlimited).
 # Only API, MCP, and dynamic R2-backed SEO/GEO endpoints invoke the Worker.
@@ -22,8 +27,3 @@ run_worker_first = [
 [[r2_buckets]]
 binding = "DATA_BUCKET"
 bucket_name = "hww-data"
-
-routes = [
-  { pattern = "humanweatherwellness.org", custom_domain = true },
-  { pattern = "www.humanweatherwellness.org", custom_domain = true },
-]
