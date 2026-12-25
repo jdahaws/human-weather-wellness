@@ -18,15 +18,17 @@ export function normalSentence(c: Comparison): string | null {
   const parts: string[] = [];
   if (c?.temp_departure_c != null && c.temp_normal_c != null && c.temp_comparison) {
     const d = c.temp_departure_c;
+    const subject = c.temp_comparison === "near normal" ? "Temperature is" : "It is";
     parts.push(
-      `It is ${c.temp_comparison}, ${Math.abs(d).toFixed(1)}°C ${side(d)} the usual ${c.temp_normal_c.toFixed(1)}°C.`
+      `${subject} ${c.temp_comparison}, ${Math.abs(d).toFixed(1)}°C ${side(d)} the usual ${c.temp_normal_c.toFixed(1)}°C.`
     );
   }
   if (c?.rh_departure_pts != null && c.rh_normal_pct != null && c.rh_comparison) {
     const d = c.rh_departure_pts;
     const verb = c.rh_comparison === "near normal" ? "Humidity is" : "The air is";
+    const points = Math.abs(d).toFixed(0);
     parts.push(
-      `${verb} ${c.rh_comparison}, ${Math.abs(d).toFixed(0)} points ${side(d)} the usual ${c.rh_normal_pct.toFixed(0)}%.`
+      `${verb} ${c.rh_comparison}, ${points} ${points === "1" ? "point" : "points"} ${side(d)} the usual ${c.rh_normal_pct.toFixed(0)}%.`
     );
   }
   return parts.length ? parts.join(" ") : null;
