@@ -22,3 +22,8 @@ run_worker_first = [
 [[r2_buckets]]
 binding = "DATA_BUCKET"
 bucket_name = "hww-data"
+
+routes = [
+  { pattern = "humanweatherwellness.org", custom_domain = true },
+  { pattern = "www.humanweatherwellness.org", custom_domain = true },
+]
