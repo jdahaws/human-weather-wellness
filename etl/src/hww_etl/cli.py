@@ -12,7 +12,7 @@ from hww_etl.config import load_config
 from hww_etl.models import validate_payload
 from hww_etl.ops.healthcheck import ping_healthcheck
 from hww_etl.pipeline import run_pipeline
-from hww_etl.sources.gee_era5 import compute_era5_land_baselines_gee
+from hww_etl.sources.era5_baselines import compute_era5_land_baselines
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -54,11 +54,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     base_cmd = sub.add_parser(
         "compute-baselines",
-        help="Precompute 1991-2020 ECMWF/ERA5_LAND/DAILY_AGGR baselines via Google Earth Engine",
+        help="Recompute 1991-2020 ERA5-Land normals from Open-Meteo (no key; several minutes for all regions)",
     )
-    base_cmd.add_argument("--region", type=str, default="sahel", help="Target region id")
-    base_cmd.add_argument("--start-year", type=int, default=1991)
-    base_cmd.add_argument("--end-year", type=int, default=2020)
+    base_cmd.add_argument("--region", type=str, default=None, help="Only this region id (default: all active)")
 
     val_cmd = sub.add_parser("validate", help="Validate generated JSON files against schemas/")
     val_cmd.add_argument(
@@ -114,17 +112,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     if args.command == "compute-baselines":
-        region = config.get_region(args.region)
-        target_rel = region.baseline_file or f"config/baselines/{region.id}_era5_1991_2020.json"
-        out_path = config.settings.repo_root / target_rel
-        compute_era5_land_baselines_gee(
-            region,
-            config.settings,
-            out_path,
-            start_year=args.start_year,
-            end_year=args.end_year,
-        )
-        print(f"Computed 1991-2020 ERA5-Land baselines -> {out_path}")
+        for region in [config.get_region(args.region)] if args.region else config.active_regions():
+            target_rel = region.baseline_file or f"config/baselines/{region.id}_era5_1991_2020.json"
+            out_path = config.settings.repo_root / target_rel
+            compute_era5_land_baselines(region, out_path)
+            print(f"Computed 1991-2020 ERA5-Land normals -> {out_path}", flush=True)
         return 0
 
     if args.command == "validate":

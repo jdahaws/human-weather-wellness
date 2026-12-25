@@ -32,7 +32,7 @@ const MCP_TOOLS = [
   {
     name: "get_pressure_overview",
     description:
-      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?'. One call returns all 20 cities in all 4 regions: a plain-language sentence, 0-100 exposure score, tier, and main driver for each. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness.",
+      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?' or 'where is it hotter or drier than normal?'. One call returns all 20 cities in all 4 regions: a plain-language sentence, 0-100 exposure score, tier, main driver, and vs_normal (average temperature and humidity against the 1991-2020 average for the time of year) for each. vs_normal is null, or one of its values is, when no trustworthy comparison exists; say so rather than guessing. There is no normal for risk scores, wind, rain, dust or smoke. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -62,7 +62,7 @@ const MCP_TOOLS = [
   {
     name: "get_regional_health_summary",
     description:
-      "Return current 0-100 atmospheric exposure risk scores, vigilance tiers (Low/Moderate/High/Extreme), primary drivers, component sub-scores, and 14-day outlook for every city in an active region ('sahel', 'south-asia-heat', 'tropical-arbovirus', or 'urban-smoke-basins'). A null risk_score means data is missing, NOT low risk; data_status 'stale' means the score is from an earlier date. Tracks atmospheric exposure, not clinical case counts.",
+      "Return current 0-100 atmospheric exposure risk scores, vigilance tiers (Low/Moderate/High/Extreme), primary drivers, component sub-scores, comparison with the 1991-2020 normal (climatology_anomaly), and 14-day outlook for every city in an active region ('sahel', 'south-asia-heat', 'tropical-arbovirus', or 'urban-smoke-basins'). A null risk_score means data is missing, NOT low risk; data_status 'stale' means the score is from an earlier date. Tracks atmospheric exposure, not clinical case counts.",
     inputSchema: {
       type: "object",
       required: ["region"],
@@ -79,7 +79,7 @@ const MCP_TOOLS = [
   {
     name: "get_city_exposure_series",
     description:
-      "Return daily observed + forecast exposure time series (risk score, relative humidity, wet-bulb temperature, precipitation, wind, and CAMS dust/PM10/PM2.5/CO) for a city. Note: aerosol modules ('sahel', 'urban-smoke-basins') switch to met_only when CAMS forecasts end (about 4 full days ahead). A null risk_score with data_coverage 'unavailable' means data is missing, NOT low risk.",
+      "Return daily observed + forecast exposure time series (risk score, relative humidity, wet-bulb temperature, precipitation, wind, and CAMS dust/PM10/PM2.5/CO) for a city. Each day also has its normal temperature and humidity for the time of year (1991-2020) and the departure from it, so this answers 'has it been hotter than normal lately?'. Note: aerosol modules ('sahel', 'urban-smoke-basins') switch to met_only when CAMS forecasts end (about 4 full days ahead). A null risk_score with data_coverage 'unavailable' means data is missing, NOT low risk.",
     inputSchema: {
       type: "object",
       required: ["region", "city"],
@@ -379,7 +379,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
           version: "1.0.0",
         },
         instructions:
-          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk. For broad questions, call get_pressure_overview first.",
+          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk. For broad questions, and for how current conditions compare with normal, call get_pressure_overview first.",
       });
 
     case "ping":

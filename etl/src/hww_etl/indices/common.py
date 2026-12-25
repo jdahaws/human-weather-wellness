@@ -9,7 +9,12 @@ from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
 from hww_etl.models import DailyObservation
-from hww_etl.sources.gee_era5 import BaselineStore, zscore
+from hww_etl.sources.era5_baselines import (
+    BaselineStore,
+    compare_to_normal,
+    normal_text,
+    zscore,
+)
 
 
 def clamp(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
@@ -179,6 +184,7 @@ def assemble_city_output(
     temp_mean = c_obs.effective_temp_mean_c
     has_score = current_day["risk_score"] is not None
     streak_days = current_day.get("streak_days", 0) if has_score else None
+    versus_normal = compare_to_normal(temp_mean, c_obs.rh_mean_pct, c_clim)
     precip_14d = current_day.get("precip_14d_mm")
 
     city_summary = {
@@ -231,6 +237,10 @@ def assemble_city_output(
             "wind_zscore": zscore(c_obs.wind_speed_mean_kmh, c_clim.wind_mean, c_clim.wind_std),
             "risk_p50_baseline": c_clim.risk_p50,
             "risk_p90_baseline": c_clim.risk_p90,
+            **versus_normal,
+            "text": normal_text(
+                f"{city.name}, {city.country}", current_day["dt"], temp_mean, c_obs.rh_mean_pct, versus_normal
+            ),
         },
         "outlook_14d": outlook_payload,
     }
@@ -245,6 +255,7 @@ def assemble_city_output(
             "clim_p10": d["clim"].risk_p10,
             "clim_p50": d["clim"].risk_p50,
             "clim_p90": d["clim"].risk_p90,
+            **compare_to_normal(d["obs"].effective_temp_mean_c, d["obs"].rh_mean_pct, d["clim"]),
             "rh_min_pct": d["obs"].rh_min_pct,
             "rh_mean_pct": d["obs"].rh_mean_pct,
             "temp_min_c": d["obs"].temp_min_c,

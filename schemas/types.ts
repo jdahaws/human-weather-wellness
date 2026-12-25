@@ -109,6 +109,17 @@ export interface OutlookDay {
   precip_sum_mm?: number | null;
 }
 
+/** One day against the 1991-2020 average for the time of year. Null means it can't be compared. */
+export interface NormalComparison {
+  temp_normal_c: number | null;
+  temp_departure_c: number | null;
+  /** e.g. "near normal", "warmer than normal", "much cooler than normal" */
+  temp_comparison: string | null;
+  rh_normal_pct: number | null;
+  rh_departure_pts: number | null;
+  rh_comparison: string | null;
+}
+
 export interface CitySummary {
   slug: string;
   name: string;
@@ -135,7 +146,8 @@ export interface CitySummary {
     peak_score: number;
     peak_date: string;
   } | null;
-  climatology_anomaly: {
+  climatology_anomaly: Partial<NormalComparison> & {
+    text?: string | null;
     baseline_period: string | null;
     rh_zscore: number | null;
     temp_zscore: number | null;
@@ -167,7 +179,7 @@ export interface RegionalSummaryPayload {
   cities: CitySummary[];
 }
 
-export interface SeriesPoint {
+export interface SeriesPoint extends Partial<NormalComparison> {
   date: string;
   kind: "observed" | "forecast";
   data_coverage: DataCoverage;
@@ -217,6 +229,7 @@ export interface PressureCity {
   primary_driver: string;
   /** One shareable sentence that names its dates. */
   text: string;
+  vs_normal?: (NormalComparison & { text: string; baseline_period: string }) | null;
   outlook: Pick<OutlookDay, "date" | "risk_score" | "tier" | "data_coverage">[];
 }
 

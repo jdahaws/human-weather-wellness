@@ -15,9 +15,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-gee = [
-    "earthengine-api>=1.1.0",
-]
 dev = [
     "pytest>=8.3.0",
     "ruff>=0.7.0",

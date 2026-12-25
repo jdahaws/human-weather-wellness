@@ -17,7 +17,7 @@ An open-source, strictly **non-commercial**, zero-cost atmospheric exposure plat
 Ubuntu Desktop (Daily systemd timer / cron)
   └─ etl/ (Python + uv)
        ├─ Open-Meteo Forecast (14d ahead) & CAMS Air Quality (~4 full days ahead)  [CC BY 4.0, no key]
-       ├─ Optional 1991–2020 ERA5-Land baselines (not published until really computed)
+       ├─ 1991–2020 ERA5-Land normals, for "compared to normal" (computed once, committed)
        ├─ Local rolling state cache (.hww-state/) so 90d history survives outages
        └─ Schema-validated JSON + archive CSV ─▶ Cloudflare R2 (hww-data, manifest uploaded last)
 
@@ -39,7 +39,7 @@ Cloudflare Free Tier (Single Worker + Static Assets)
 | Path | Purpose |
 | :--- | :--- |
 | `config/regions.json` | Declarative regions (active & planned), city coordinates/buffers, and index thresholds |
-| `config/baselines/` | Placeholder climatology (`seeded_climatology`), never published; replace with `compute-baselines` |
+| `config/baselines/` | 1991–2020 ERA5-Land temperature and humidity normals, built by `compute-baselines` |
 | `schemas/` | Draft 2020-12 JSON Schemas + shared TypeScript definitions (`types.ts`) |
 | `etl/` | Python 3.12 (`uv`) daily ETL pipeline, `harmattan_v1` scorer, R2 uploader, and Ubuntu `systemd` units |
 | `worker/` | Unified Cloudflare Worker serving REST API v1, Remote `/mcp`, and Static Assets |
@@ -96,11 +96,6 @@ cp .env.example .env
 Fill in your **Cloudflare R2** API token values (`R2_ENDPOINT_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`).
 
 Optional keys:
-- **GEE 1991–2020 Baselines (one-time / on-demand):** Install the optional extra (`cd etl && uv sync --extra gee`), authenticate with `earthengine authenticate` (or set `GEE_SERVICE_ACCOUNT_KEY_PATH` + `GEE_PROJECT_ID`), and run:
-  ```bash
-  uv run hww-etl compute-baselines --region sahel
-  ```
-  This enables temperature and humidity anomalies only. Risk-score percentiles stay empty because ERA5-Land lacks the inputs the indices need.
 - **Dead-man's-switch alert (recommended):** Create a free check at [healthchecks.io](https://healthchecks.io/) and paste its ping URL into `HEALTHCHECK_PING_URL`.
 
 Test a live fetch locally before enabling uploads:
@@ -115,6 +110,20 @@ What to expect from daily runs:
 - **Every city fails:** nothing is published, and the run exits with an error.
 - **Missing inputs:** the score is `null` (`unavailable`), never "Low".
 - **`--date YYYY-MM-DD`:** backfills a past day into `dist-data/backfill/<date>/`. It never uploads or changes the cache.
+
+### Compared to normal
+Each city's average temperature and humidity are compared with the 1991–2020 average for the time of year. The results are in `vs_normal` (`pressure.json`), `climatology_anomaly` (regional summaries) and every day of the city series, so the API and MCP both carry them.
+
+- **Source:** ERA5-Land through Open-Meteo, with no key. Daily runs only read the committed files in `config/baselines/`.
+- **Correction:** the daily feed and ERA5-Land differ systematically in some cities, so each month's normal is shifted by their average difference from December 2024 to November 2026. Earlier years are left out because the feed itself shifted in many cities around November 2024. If that difference changes too much from year to year, the month is left `null` and nothing is claimed.
+- **Wording:** within one standard deviation is "near normal"; two or more is "much warmer", "much drier" and so on.
+- **Not covered:** risk scores, wind, rain, dust and smoke have no normals.
+
+The normals only need recomputing if a city is added or Open-Meteo changes its forecast models a lot. It takes several minutes because of Open-Meteo's rate limits:
+```bash
+uv run hww-etl compute-baselines                  # all active regions
+uv run hww-etl compute-baselines --region sahel   # just one
+```
 
 ### Step B — Schedule Daily Runs (Recommended: `systemd` User Timer)
 A `systemd` user timer with `Persistent=true` is preferred over plain `cron` on a desktop because missed runs catch up automatically when the Ubuntu machine wakes up.

@@ -1,89 +1,510 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "2.0.0",
   "region_id": "south-asia-heat",
   "baseline_period": "1991-2020",
-  "source": "ECMWF/ERA5_LAND/DAILY_AGGR",
-  "mode": "seeded_climatology",
-  "note": "Representative 1991-2020 monthly climatology baselines for South Asia wet-bulb heat cities. Run `hww-etl compute-baselines --region south-asia-heat` with GEE credentials to refresh directly.",
+  "source": "ERA5-Land via Open-Meteo Historical Weather API",
+  "mode": "era5_land_feed_adjusted",
+  "feed_overlap_period": "2024-12-01/2026-11-30",
+  "note": "Means are ERA5-Land 1991-2020 plus *_feed_offset, the average difference between the daily weather feed and ERA5-Land. A null mean means that difference was too variable to correct.",
   "cities": {
     "jacobabad": {
       "monthly": {
-        "1":  { "rh_mean": 52.0, "rh_std": 8.0, "temp_mean": 15.2, "temp_std": 2.0, "wind_mean": 8.2,  "wind_std": 2.1, "risk_p10": 6,  "risk_p50": 14, "risk_p90": 26 },
-        "2":  { "rh_mean": 46.0, "rh_std": 8.0, "temp_mean": 18.8, "temp_std": 2.1, "wind_mean": 9.0,  "wind_std": 2.3, "risk_p10": 10, "risk_p50": 20, "risk_p90": 34 },
-        "3":  { "rh_mean": 38.0, "rh_std": 7.5, "temp_mean": 25.0, "temp_std": 2.2, "wind_mean": 10.4, "wind_std": 2.5, "risk_p10": 18, "risk_p50": 34, "risk_p90": 52 },
-        "4":  { "rh_mean": 30.0, "rh_std": 7.0, "temp_mean": 31.8, "temp_std": 2.1, "wind_mean": 11.2, "wind_std": 2.6, "risk_p10": 34, "risk_p50": 54, "risk_p90": 76 },
-        "5":  { "rh_mean": 28.0, "rh_std": 6.8, "temp_mean": 36.8, "temp_std": 1.9, "wind_mean": 12.6, "wind_std": 2.8, "risk_p10": 52, "risk_p50": 74, "risk_p90": 92 },
-        "6":  { "rh_mean": 42.0, "rh_std": 8.5, "temp_mean": 37.9, "temp_std": 1.7, "wind_mean": 13.8, "wind_std": 3.0, "risk_p10": 62, "risk_p50": 82, "risk_p90": 96 },
-        "7":  { "rh_mean": 58.0, "rh_std": 9.0, "temp_mean": 35.6, "temp_std": 1.8, "wind_mean": 12.4, "wind_std": 2.9, "risk_p10": 58, "risk_p50": 79, "risk_p90": 94 },
-        "8":  { "rh_mean": 62.0, "rh_std": 8.5, "temp_mean": 34.1, "temp_std": 1.7, "wind_mean": 11.2, "wind_std": 2.7, "risk_p10": 54, "risk_p50": 75, "risk_p90": 91 },
-        "9":  { "rh_mean": 54.0, "rh_std": 8.2, "temp_mean": 32.4, "temp_std": 1.7, "wind_mean": 9.8,  "wind_std": 2.4, "risk_p10": 42, "risk_p50": 62, "risk_p90": 81 },
-        "10": { "rh_mean": 44.0, "rh_std": 7.5, "temp_mean": 28.1, "temp_std": 1.8, "wind_mean": 8.4,  "wind_std": 2.0, "risk_p10": 24, "risk_p50": 42, "risk_p90": 60 },
-        "11": { "rh_mean": 47.0, "rh_std": 7.5, "temp_mean": 22.0, "temp_std": 1.9, "wind_mean": 7.8,  "wind_std": 1.9, "risk_p10": 12, "risk_p50": 24, "risk_p90": 38 },
-        "12": { "rh_mean": 51.0, "rh_std": 7.8, "temp_mean": 16.6, "temp_std": 1.9, "wind_mean": 8.0,  "wind_std": 2.0, "risk_p10": 8,  "risk_p50": 16, "risk_p90": 28 }
+        "1": {
+          "temp_mean": 14.38,
+          "temp_std": 2.0,
+          "temp_feed_offset": -0.94,
+          "rh_mean": 60.65,
+          "rh_std": 13.18,
+          "rh_feed_offset": 4.56
+        },
+        "2": {
+          "temp_mean": 17.61,
+          "temp_std": 2.77,
+          "temp_feed_offset": -0.67,
+          "rh_mean": 53.64,
+          "rh_std": 14.12,
+          "rh_feed_offset": 4.45
+        },
+        "3": {
+          "temp_mean": 23.29,
+          "temp_std": 3.24,
+          "temp_feed_offset": -0.44,
+          "rh_mean": null,
+          "rh_std": 14.48,
+          "rh_feed_offset": null
+        },
+        "4": {
+          "temp_mean": 30.2,
+          "temp_std": 2.9,
+          "temp_feed_offset": 0.38,
+          "rh_mean": 28.42,
+          "rh_std": 11.69,
+          "rh_feed_offset": -4.17
+        },
+        "5": {
+          "temp_mean": 35.86,
+          "temp_std": 2.16,
+          "temp_feed_offset": 1.22,
+          "rh_mean": 23.42,
+          "rh_std": 10.01,
+          "rh_feed_offset": -5.19
+        },
+        "6": {
+          "temp_mean": 37.65,
+          "temp_std": 1.59,
+          "temp_feed_offset": 0.97,
+          "rh_mean": 34.19,
+          "rh_std": 9.57,
+          "rh_feed_offset": -3.38
+        },
+        "7": {
+          "temp_mean": 34.89,
+          "temp_std": 1.94,
+          "temp_feed_offset": -0.72,
+          "rh_mean": 54.89,
+          "rh_std": 10.09,
+          "rh_feed_offset": 4.71
+        },
+        "8": {
+          "temp_mean": 33.82,
+          "temp_std": 1.82,
+          "temp_feed_offset": 0.2,
+          "rh_mean": 56.64,
+          "rh_std": 10.29,
+          "rh_feed_offset": -0.65
+        },
+        "9": {
+          "temp_mean": null,
+          "temp_std": 1.78,
+          "temp_feed_offset": null,
+          "rh_mean": null,
+          "rh_std": 9.32,
+          "rh_feed_offset": null
+        },
+        "10": {
+          "temp_mean": 28.88,
+          "temp_std": 2.3,
+          "temp_feed_offset": 1.44,
+          "rh_mean": 35.92,
+          "rh_std": 9.97,
+          "rh_feed_offset": -13.24
+        },
+        "11": {
+          "temp_mean": 23.12,
+          "temp_std": 2.39,
+          "temp_feed_offset": 1.14,
+          "rh_mean": 32.43,
+          "rh_std": 10.45,
+          "rh_feed_offset": -18.07
+        },
+        "12": {
+          "temp_mean": 16.64,
+          "temp_std": 2.18,
+          "temp_feed_offset": -0.34,
+          "rh_mean": null,
+          "rh_std": 11.62,
+          "rh_feed_offset": null
+        }
       }
     },
     "new-delhi": {
       "monthly": {
-        "1":  { "rh_mean": 68.0, "rh_std": 9.0, "temp_mean": 14.1, "temp_std": 2.0, "wind_mean": 8.4,  "wind_std": 2.2, "risk_p10": 5,  "risk_p50": 12, "risk_p90": 22 },
-        "2":  { "rh_mean": 60.0, "rh_std": 8.8, "temp_mean": 17.5, "temp_std": 2.1, "wind_mean": 9.4,  "wind_std": 2.4, "risk_p10": 8,  "risk_p50": 17, "risk_p90": 30 },
-        "3":  { "rh_mean": 48.0, "rh_std": 8.4, "temp_mean": 23.2, "temp_std": 2.1, "wind_mean": 10.6, "wind_std": 2.5, "risk_p10": 15, "risk_p50": 29, "risk_p90": 46 },
-        "4":  { "rh_mean": 34.0, "rh_std": 7.8, "temp_mean": 29.6, "temp_std": 2.0, "wind_mean": 11.4, "wind_std": 2.6, "risk_p10": 28, "risk_p50": 48, "risk_p90": 68 },
-        "5":  { "rh_mean": 36.0, "rh_std": 8.0, "temp_mean": 33.4, "temp_std": 1.9, "wind_mean": 12.2, "wind_std": 2.7, "risk_p10": 44, "risk_p50": 66, "risk_p90": 85 },
-        "6":  { "rh_mean": 52.0, "rh_std": 9.2, "temp_mean": 33.8, "temp_std": 1.8, "wind_mean": 12.6, "wind_std": 2.8, "risk_p10": 52, "risk_p50": 74, "risk_p90": 91 },
-        "7":  { "rh_mean": 72.0, "rh_std": 8.0, "temp_mean": 31.1, "temp_std": 1.5, "wind_mean": 10.8, "wind_std": 2.5, "risk_p10": 48, "risk_p50": 68, "risk_p90": 84 },
-        "8":  { "rh_mean": 76.0, "rh_std": 7.5, "temp_mean": 30.2, "temp_std": 1.4, "wind_mean": 9.8,  "wind_std": 2.3, "risk_p10": 44, "risk_p50": 64, "risk_p90": 80 },
-        "9":  { "rh_mean": 68.0, "rh_std": 8.2, "temp_mean": 29.4, "temp_std": 1.5, "wind_mean": 9.2,  "wind_std": 2.1, "risk_p10": 34, "risk_p50": 52, "risk_p90": 70 },
-        "10": { "rh_mean": 56.0, "rh_std": 8.5, "temp_mean": 25.8, "temp_std": 1.7, "wind_mean": 7.6,  "wind_std": 1.9, "risk_p10": 18, "risk_p50": 34, "risk_p90": 51 },
-        "11": { "rh_mean": 58.0, "rh_std": 8.2, "temp_mean": 20.1, "temp_std": 1.8, "wind_mean": 7.2,  "wind_std": 1.8, "risk_p10": 10, "risk_p50": 20, "risk_p90": 33 },
-        "12": { "rh_mean": 65.0, "rh_std": 8.6, "temp_mean": 15.3, "temp_std": 1.9, "wind_mean": 7.8,  "wind_std": 2.0, "risk_p10": 6,  "risk_p50": 13, "risk_p90": 24 }
+        "1": {
+          "temp_mean": 14.05,
+          "temp_std": 2.18,
+          "temp_feed_offset": 0.45,
+          "rh_mean": 69.3,
+          "rh_std": 10.51,
+          "rh_feed_offset": -0.23
+        },
+        "2": {
+          "temp_mean": 18.48,
+          "temp_std": 2.7,
+          "temp_feed_offset": 1.61,
+          "rh_mean": 57.12,
+          "rh_std": 12.21,
+          "rh_feed_offset": -6.7
+        },
+        "3": {
+          "temp_mean": 24.05,
+          "temp_std": 3.16,
+          "temp_feed_offset": 1.7,
+          "rh_mean": 46.05,
+          "rh_std": 13.48,
+          "rh_feed_offset": -5.98
+        },
+        "4": {
+          "temp_mean": 30.44,
+          "temp_std": 2.94,
+          "temp_feed_offset": 1.54,
+          "rh_mean": 28.81,
+          "rh_std": 12.53,
+          "rh_feed_offset": -5.67
+        },
+        "5": {
+          "temp_mean": 33.51,
+          "temp_std": 2.33,
+          "temp_feed_offset": 0.68,
+          "rh_mean": 31.9,
+          "rh_std": 13.09,
+          "rh_feed_offset": -2.85
+        },
+        "6": {
+          "temp_mean": 33.76,
+          "temp_std": 2.78,
+          "temp_feed_offset": 0.62,
+          "rh_mean": 47.27,
+          "rh_std": 17.66,
+          "rh_feed_offset": -3.57
+        },
+        "7": {
+          "temp_mean": 30.67,
+          "temp_std": 2.37,
+          "temp_feed_offset": 0.67,
+          "rh_mean": 71.72,
+          "rh_std": 13.32,
+          "rh_feed_offset": -2.31
+        },
+        "8": {
+          "temp_mean": 29.2,
+          "temp_std": 1.62,
+          "temp_feed_offset": 0.48,
+          "rh_mean": 78.62,
+          "rh_std": 10.21,
+          "rh_feed_offset": -0.55
+        },
+        "9": {
+          "temp_mean": 29.41,
+          "temp_std": 1.53,
+          "temp_feed_offset": 1.49,
+          "rh_mean": 66.7,
+          "rh_std": 11.33,
+          "rh_feed_offset": -7.62
+        },
+        "10": {
+          "temp_mean": 26.67,
+          "temp_std": 1.99,
+          "temp_feed_offset": 1.3,
+          "rh_mean": null,
+          "rh_std": 11.91,
+          "rh_feed_offset": null
+        },
+        "11": {
+          "temp_mean": 21.25,
+          "temp_std": 2.2,
+          "temp_feed_offset": 0.86,
+          "rh_mean": null,
+          "rh_std": 8.76,
+          "rh_feed_offset": null
+        },
+        "12": {
+          "temp_mean": 16.26,
+          "temp_std": 2.29,
+          "temp_feed_offset": 0.83,
+          "rh_mean": 61.39,
+          "rh_std": 10.45,
+          "rh_feed_offset": -2.97
+        }
       }
     },
     "lahore": {
       "monthly": {
-        "1":  { "rh_mean": 69.0, "rh_std": 8.8, "temp_mean": 13.0, "temp_std": 1.9, "wind_mean": 7.8,  "wind_std": 2.0, "risk_p10": 5,  "risk_p50": 11, "risk_p90": 20 },
-        "2":  { "rh_mean": 62.0, "rh_std": 8.5, "temp_mean": 16.2, "temp_std": 2.0, "wind_mean": 8.8,  "wind_std": 2.2, "risk_p10": 7,  "risk_p50": 15, "risk_p90": 27 },
-        "3":  { "rh_mean": 52.0, "rh_std": 8.2, "temp_mean": 21.8, "temp_std": 2.1, "wind_mean": 9.8,  "wind_std": 2.4, "risk_p10": 14, "risk_p50": 26, "risk_p90": 42 },
-        "4":  { "rh_mean": 38.0, "rh_std": 7.6, "temp_mean": 28.0, "temp_std": 2.0, "wind_mean": 10.6, "wind_std": 2.5, "risk_p10": 26, "risk_p50": 44, "risk_p90": 64 },
-        "5":  { "rh_mean": 36.0, "rh_std": 7.8, "temp_mean": 32.8, "temp_std": 1.9, "wind_mean": 11.4, "wind_std": 2.6, "risk_p10": 42, "risk_p50": 64, "risk_p90": 83 },
-        "6":  { "rh_mean": 48.0, "rh_std": 8.8, "temp_mean": 34.0, "temp_std": 1.8, "wind_mean": 11.8, "wind_std": 2.7, "risk_p10": 50, "risk_p50": 72, "risk_p90": 89 },
-        "7":  { "rh_mean": 68.0, "rh_std": 8.2, "temp_mean": 31.8, "temp_std": 1.6, "wind_mean": 10.4, "wind_std": 2.4, "risk_p10": 48, "risk_p50": 69, "risk_p90": 86 },
-        "8":  { "rh_mean": 73.0, "rh_std": 7.6, "temp_mean": 31.0, "temp_std": 1.5, "wind_mean": 9.4,  "wind_std": 2.2, "risk_p10": 45, "risk_p50": 66, "risk_p90": 82 },
-        "9":  { "rh_mean": 65.0, "rh_std": 8.0, "temp_mean": 29.5, "temp_std": 1.5, "wind_mean": 8.6,  "wind_std": 2.0, "risk_p10": 33, "risk_p50": 52, "risk_p90": 70 },
-        "10": { "rh_mean": 54.0, "rh_std": 8.2, "temp_mean": 25.0, "temp_std": 1.7, "wind_mean": 7.2,  "wind_std": 1.8, "risk_p10": 17, "risk_p50": 32, "risk_p90": 48 },
-        "11": { "rh_mean": 60.0, "rh_std": 8.0, "temp_mean": 19.2, "temp_std": 1.8, "wind_mean": 6.8,  "wind_std": 1.7, "risk_p10": 9,  "risk_p50": 18, "risk_p90": 30 },
-        "12": { "rh_mean": 67.0, "rh_std": 8.5, "temp_mean": 14.3, "temp_std": 1.9, "wind_mean": 7.3,  "wind_std": 1.9, "risk_p10": 6,  "risk_p50": 12, "risk_p90": 22 }
+        "1": {
+          "temp_mean": 11.48,
+          "temp_std": 1.83,
+          "temp_feed_offset": -0.3,
+          "rh_mean": 77.11,
+          "rh_std": 9.98,
+          "rh_feed_offset": 4.56
+        },
+        "2": {
+          "temp_mean": 15.62,
+          "temp_std": 2.5,
+          "temp_feed_offset": 0.92,
+          "rh_mean": null,
+          "rh_std": 11.5,
+          "rh_feed_offset": null
+        },
+        "3": {
+          "temp_mean": 21.04,
+          "temp_std": 3.36,
+          "temp_feed_offset": 1.12,
+          "rh_mean": 57.11,
+          "rh_std": 13.88,
+          "rh_feed_offset": -3.55
+        },
+        "4": {
+          "temp_mean": 27.55,
+          "temp_std": 3.61,
+          "temp_feed_offset": 1.18,
+          "rh_mean": 39.51,
+          "rh_std": 14.95,
+          "rh_feed_offset": -4.98
+        },
+        "5": {
+          "temp_mean": 31.8,
+          "temp_std": 2.85,
+          "temp_feed_offset": 0.06,
+          "rh_mean": 35.21,
+          "rh_std": 11.99,
+          "rh_feed_offset": 0.47
+        },
+        "6": {
+          "temp_mean": 32.99,
+          "temp_std": 2.76,
+          "temp_feed_offset": -0.16,
+          "rh_mean": 49.36,
+          "rh_std": 16.78,
+          "rh_feed_offset": 1.62
+        },
+        "7": {
+          "temp_mean": 30.37,
+          "temp_std": 2.17,
+          "temp_feed_offset": -0.25,
+          "rh_mean": 74.78,
+          "rh_std": 10.63,
+          "rh_feed_offset": 2.44
+        },
+        "8": {
+          "temp_mean": 29.62,
+          "temp_std": 1.58,
+          "temp_feed_offset": 0.14,
+          "rh_mean": 79.56,
+          "rh_std": 7.1,
+          "rh_feed_offset": 1.76
+        },
+        "9": {
+          "temp_mean": null,
+          "temp_std": 1.67,
+          "temp_feed_offset": null,
+          "rh_mean": null,
+          "rh_std": 9.19,
+          "rh_feed_offset": null
+        },
+        "10": {
+          "temp_mean": 25.29,
+          "temp_std": 2.37,
+          "temp_feed_offset": 0.61,
+          "rh_mean": null,
+          "rh_std": 9.17,
+          "rh_feed_offset": null
+        },
+        "11": {
+          "temp_mean": 19.25,
+          "temp_std": 2.34,
+          "temp_feed_offset": 0.44,
+          "rh_mean": 62.32,
+          "rh_std": 8.25,
+          "rh_feed_offset": -0.12
+        },
+        "12": {
+          "temp_mean": 13.69,
+          "temp_std": 2.1,
+          "temp_feed_offset": 0.05,
+          "rh_mean": 70.12,
+          "rh_std": 9.93,
+          "rh_feed_offset": 1.71
+        }
       }
     },
     "kolkata": {
       "monthly": {
-        "1":  { "rh_mean": 67.0, "rh_std": 7.2, "temp_mean": 20.1, "temp_std": 1.7, "wind_mean": 7.4,  "wind_std": 1.8, "risk_p10": 14, "risk_p50": 26, "risk_p90": 40 },
-        "2":  { "rh_mean": 64.0, "rh_std": 7.4, "temp_mean": 23.4, "temp_std": 1.8, "wind_mean": 8.2,  "wind_std": 2.0, "risk_p10": 20, "risk_p50": 35, "risk_p90": 52 },
-        "3":  { "rh_mean": 63.0, "rh_std": 7.8, "temp_mean": 27.6, "temp_std": 1.7, "wind_mean": 10.2, "wind_std": 2.4, "risk_p10": 32, "risk_p50": 50, "risk_p90": 69 },
-        "4":  { "rh_mean": 68.0, "rh_std": 7.2, "temp_mean": 30.4, "temp_std": 1.6, "wind_mean": 12.6, "wind_std": 2.8, "risk_p10": 48, "risk_p50": 68, "risk_p90": 85 },
-        "5":  { "rh_mean": 73.0, "rh_std": 6.8, "temp_mean": 30.9, "temp_std": 1.5, "wind_mean": 13.0, "wind_std": 2.9, "risk_p10": 54, "risk_p50": 74, "risk_p90": 90 },
-        "6":  { "rh_mean": 81.0, "rh_std": 6.0, "temp_mean": 30.2, "temp_std": 1.3, "wind_mean": 11.4, "wind_std": 2.6, "risk_p10": 52, "risk_p50": 71, "risk_p90": 86 },
-        "7":  { "rh_mean": 85.0, "rh_std": 5.2, "temp_mean": 29.2, "temp_std": 1.1, "wind_mean": 10.6, "wind_std": 2.4, "risk_p10": 48, "risk_p50": 65, "risk_p90": 80 },
-        "8":  { "rh_mean": 85.0, "rh_std": 5.0, "temp_mean": 29.1, "temp_std": 1.1, "wind_mean": 10.2, "wind_std": 2.3, "risk_p10": 48, "risk_p50": 65, "risk_p90": 80 },
-        "9":  { "rh_mean": 84.0, "rh_std": 5.4, "temp_mean": 29.0, "temp_std": 1.2, "wind_mean": 9.2,  "wind_std": 2.1, "risk_p10": 44, "risk_p50": 62, "risk_p90": 77 },
-        "10": { "rh_mean": 78.0, "rh_std": 6.4, "temp_mean": 27.9, "temp_std": 1.3, "wind_mean": 7.6,  "wind_std": 1.9, "risk_p10": 34, "risk_p50": 52, "risk_p90": 68 },
-        "11": { "rh_mean": 71.0, "rh_std": 6.8, "temp_mean": 24.4, "temp_std": 1.5, "wind_mean": 6.9,  "wind_std": 1.7, "risk_p10": 22, "risk_p50": 36, "risk_p90": 52 },
-        "12": { "rh_mean": 68.0, "rh_std": 7.0, "temp_mean": 20.8, "temp_std": 1.6, "wind_mean": 7.1,  "wind_std": 1.8, "risk_p10": 15, "risk_p50": 28, "risk_p90": 42 }
+        "1": {
+          "temp_mean": 19.9,
+          "temp_std": 1.82,
+          "temp_feed_offset": 1.04,
+          "rh_mean": 63.37,
+          "rh_std": 7.35,
+          "rh_feed_offset": -5.21
+        },
+        "2": {
+          "temp_mean": 23.48,
+          "temp_std": 2.34,
+          "temp_feed_offset": 1.01,
+          "rh_mean": 59.74,
+          "rh_std": 8.71,
+          "rh_feed_offset": -6.86
+        },
+        "3": {
+          "temp_mean": 27.74,
+          "temp_std": 2.04,
+          "temp_feed_offset": 0.78,
+          "rh_mean": 60.74,
+          "rh_std": 9.79,
+          "rh_feed_offset": -4.82
+        },
+        "4": {
+          "temp_mean": 30.01,
+          "temp_std": 1.82,
+          "temp_feed_offset": 0.43,
+          "rh_mean": 68.66,
+          "rh_std": 8.21,
+          "rh_feed_offset": -2.62
+        },
+        "5": {
+          "temp_mean": 30.41,
+          "temp_std": 1.69,
+          "temp_feed_offset": 0.12,
+          "rh_mean": 74.64,
+          "rh_std": 6.67,
+          "rh_feed_offset": -1.56
+        },
+        "6": {
+          "temp_mean": 29.48,
+          "temp_std": 1.8,
+          "temp_feed_offset": 0.12,
+          "rh_mean": 80.4,
+          "rh_std": 6.38,
+          "rh_feed_offset": -2.25
+        },
+        "7": {
+          "temp_mean": 28.47,
+          "temp_std": 0.93,
+          "temp_feed_offset": 0.36,
+          "rh_mean": 84.84,
+          "rh_std": 3.52,
+          "rh_feed_offset": -1.53
+        },
+        "8": {
+          "temp_mean": 28.15,
+          "temp_std": 0.82,
+          "temp_feed_offset": 0.31,
+          "rh_mean": 85.92,
+          "rh_std": 3.12,
+          "rh_feed_offset": -0.79
+        },
+        "9": {
+          "temp_mean": 27.95,
+          "temp_std": 0.99,
+          "temp_feed_offset": 0.41,
+          "rh_mean": 84.95,
+          "rh_std": 3.78,
+          "rh_feed_offset": -2.05
+        },
+        "10": {
+          "temp_mean": 27.65,
+          "temp_std": 1.34,
+          "temp_feed_offset": 1.3,
+          "rh_mean": 74.42,
+          "rh_std": 6.24,
+          "rh_feed_offset": -8.53
+        },
+        "11": {
+          "temp_mean": 24.47,
+          "temp_std": 1.75,
+          "temp_feed_offset": 1.18,
+          "rh_mean": 67.07,
+          "rh_std": 6.83,
+          "rh_feed_offset": -6.4
+        },
+        "12": {
+          "temp_mean": 20.78,
+          "temp_std": 1.79,
+          "temp_feed_offset": 0.94,
+          "rh_mean": null,
+          "rh_std": 6.12,
+          "rh_feed_offset": null
+        }
       }
     },
     "dhaka": {
       "monthly": {
-        "1":  { "rh_mean": 69.0, "rh_std": 7.0, "temp_mean": 19.2, "temp_std": 1.7, "wind_mean": 7.2,  "wind_std": 1.8, "risk_p10": 13, "risk_p50": 24, "risk_p90": 38 },
-        "2":  { "rh_mean": 64.0, "rh_std": 7.2, "temp_mean": 22.4, "temp_std": 1.8, "wind_mean": 8.0,  "wind_std": 1.9, "risk_p10": 18, "risk_p50": 32, "risk_p90": 48 },
-        "3":  { "rh_mean": 64.0, "rh_std": 7.6, "temp_mean": 26.6, "temp_std": 1.7, "wind_mean": 9.8,  "wind_std": 2.3, "risk_p10": 30, "risk_p50": 47, "risk_p90": 65 },
-        "4":  { "rh_mean": 72.0, "rh_std": 6.8, "temp_mean": 29.0, "temp_std": 1.5, "wind_mean": 11.8, "wind_std": 2.6, "risk_p10": 45, "risk_p50": 64, "risk_p90": 82 },
-        "5":  { "rh_mean": 77.0, "rh_std": 6.2, "temp_mean": 29.5, "temp_std": 1.4, "wind_mean": 12.2, "wind_std": 2.7, "risk_p10": 50, "risk_p50": 70, "risk_p90": 86 },
-        "6":  { "rh_mean": 84.0, "rh_std": 5.4, "temp_mean": 29.2, "temp_std": 1.2, "wind_mean": 11.2, "wind_std": 2.5, "risk_p10": 50, "risk_p50": 69, "risk_p90": 84 },
-        "7":  { "rh_mean": 86.0, "rh_std": 4.9, "temp_mean": 28.9, "temp_std": 1.1, "wind_mean": 10.6, "wind_std": 2.3, "risk_p10": 48, "risk_p50": 66, "risk_p90": 81 },
-        "8":  { "rh_mean": 85.0, "rh_std": 4.9, "temp_mean": 29.0, "temp_std": 1.1, "wind_mean": 10.1, "wind_std": 2.2, "risk_p10": 48, "risk_p50": 66, "risk_p90": 81 },
-        "9":  { "rh_mean": 84.0, "rh_std": 5.2, "temp_mean": 28.8, "temp_std": 1.2, "wind_mean": 9.0,  "wind_std": 2.0, "risk_p10": 44, "risk_p50": 62, "risk_p90": 78 },
-        "10": { "rh_mean": 79.0, "rh_std": 6.1, "temp_mean": 27.6, "temp_std": 1.3, "wind_mean": 7.4,  "wind_std": 1.8, "risk_p10": 34, "risk_p50": 51, "risk_p90": 67 },
-        "11": { "rh_mean": 73.0, "rh_std": 6.6, "temp_mean": 24.1, "temp_std": 1.5, "wind_mean": 6.8,  "wind_std": 1.7, "risk_p10": 21, "risk_p50": 35, "risk_p90": 50 },
-        "12": { "rh_mean": 70.0, "rh_std": 6.8, "temp_mean": 20.3, "temp_std": 1.6, "wind_mean": 7.0,  "wind_std": 1.7, "risk_p10": 14, "risk_p50": 26, "risk_p90": 40 }
+        "1": {
+          "temp_mean": 19.63,
+          "temp_std": 1.55,
+          "temp_feed_offset": 1.21,
+          "rh_mean": 63.29,
+          "rh_std": 6.07,
+          "rh_feed_offset": -6.95
+        },
+        "2": {
+          "temp_mean": 22.99,
+          "temp_std": 2.15,
+          "temp_feed_offset": 1.5,
+          "rh_mean": 57.11,
+          "rh_std": 8.91,
+          "rh_feed_offset": -9.12
+        },
+        "3": {
+          "temp_mean": 27.07,
+          "temp_std": 2.19,
+          "temp_feed_offset": 1.3,
+          "rh_mean": 54.36,
+          "rh_std": 11.51,
+          "rh_feed_offset": -10.35
+        },
+        "4": {
+          "temp_mean": 28.28,
+          "temp_std": 2.1,
+          "temp_feed_offset": 0.55,
+          "rh_mean": 70.41,
+          "rh_std": 9.28,
+          "rh_feed_offset": -5.9
+        },
+        "5": {
+          "temp_mean": 28.13,
+          "temp_std": 1.8,
+          "temp_feed_offset": -0.05,
+          "rh_mean": 78.96,
+          "rh_std": 6.13,
+          "rh_feed_offset": -3.65
+        },
+        "6": {
+          "temp_mean": 28.69,
+          "temp_std": 1.28,
+          "temp_feed_offset": 0.57,
+          "rh_mean": null,
+          "rh_std": 4.51,
+          "rh_feed_offset": null
+        },
+        "7": {
+          "temp_mean": 28.07,
+          "temp_std": 0.91,
+          "temp_feed_offset": 0.42,
+          "rh_mean": 84.93,
+          "rh_std": 4.29,
+          "rh_feed_offset": -1.58
+        },
+        "8": {
+          "temp_mean": 28.12,
+          "temp_std": 0.9,
+          "temp_feed_offset": 0.41,
+          "rh_mean": 84.44,
+          "rh_std": 3.7,
+          "rh_feed_offset": -1.48
+        },
+        "9": {
+          "temp_mean": 28.26,
+          "temp_std": 1.08,
+          "temp_feed_offset": 0.8,
+          "rh_mean": 80.88,
+          "rh_std": 3.88,
+          "rh_feed_offset": -5.18
+        },
+        "10": {
+          "temp_mean": null,
+          "temp_std": 1.43,
+          "temp_feed_offset": null,
+          "rh_mean": null,
+          "rh_std": 5.68,
+          "rh_feed_offset": null
+        },
+        "11": {
+          "temp_mean": 24.33,
+          "temp_std": 1.62,
+          "temp_feed_offset": 1.21,
+          "rh_mean": 69.28,
+          "rh_std": 6.05,
+          "rh_feed_offset": -5.75
+        },
+        "12": {
+          "temp_mean": 20.83,
+          "temp_std": 1.6,
+          "temp_feed_offset": 1.17,
+          "rh_mean": 67.1,
+          "rh_std": 5.51,
+          "rh_feed_offset": -5.53
+        }
       }
     }
   }

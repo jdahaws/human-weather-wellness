@@ -162,6 +162,29 @@ describe("Human Weather Wellness Cloudflare Worker", () => {
     expect(cities.every((c) => c.text && !("outlook" in c))).toBe(true);
   });
 
+  it("answers 'compared to normal' over MCP, for all cities and day by day", async () => {
+    const call = async (name: string, args: Record<string, unknown>) => {
+      const res = await worker.fetch(
+        new Request("https://example.org/mcp", {
+          method: "POST",
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+        }),
+        env
+      );
+      return ((await res.json()) as { result: { structuredContent: any } }).result.structuredContent;
+    };
+
+    const overview = await call("get_pressure_overview", {});
+    const niamey = overview.regions[0].cities.find((c: { slug: string }) => c.slug === "niamey");
+    expect(niamey.vs_normal.baseline_period).toBe("1991-2020");
+    expect(niamey.vs_normal.temp_comparison).toMatch(/normal$/);
+    expect(niamey.vs_normal.text).toContain("Niamey, Niger on Dec 24: average temperature");
+    expect(overview._meta.attribution).toContain("Copernicus Climate Change Service");
+
+    const series = await call("get_city_exposure_series", { region: "sahel", city: "niamey", days: 14 });
+    expect(series.points.every((p: { temp_departure_c?: unknown }) => typeof p.temp_departure_c === "number")).toBe(true);
+  });
+
   it("gives each page its own link preview, and still serves pages when data is missing", async () => {
     const html = fs.readFileSync(path.resolve(__dirname, "..", "..", "web", "index.html"), "utf-8");
     const ASSETS = {

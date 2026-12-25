@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "generated_at_utc": "2026-12-25T00:17:47Z",
+  "generated_at_utc": "2026-12-25T16:25:47Z",
   "reference_date_utc": "2026-12-24",
   "note": "Scores show weather and air exposure, not illness. Each region uses its own formula, so scores can't be compared between regions. A null score means missing data, never low risk.",
   "attribution": {
@@ -19,6 +19,12 @@
         "license": "Copernicus License",
         "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
         "url": "https://atmosphere.copernicus.eu/"
+      },
+      {
+        "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Climate Change Service information 2026 (1991-2020 normals via Open-Meteo Historical Weather API).",
+        "url": "https://cds.climate.copernicus.eu/"
       }
     ]
   },
@@ -42,6 +48,16 @@
           "tier": "Extreme",
           "primary_driver": "NE Wind (7d) + RH 9%",
           "text": "N'Djamena, Chad: dry, dusty air scored 90/100 (Extreme) on Dec 24, easing over the next 5 days.",
+          "vs_normal": {
+            "text": "N'Djamena, Chad on Dec 24: average temperature 26.2°C, near normal (1.2°C above the usual 25.0°C); average humidity 14%, near normal (3 points below the usual 18%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 24.99,
+            "temp_departure_c": 1.2,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 17.66,
+            "rh_departure_pts": -3.2,
+            "rh_comparison": "near normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -139,6 +155,16 @@
           "tier": "Extreme",
           "primary_driver": "NE Wind (7d) + ΔT 17°C",
           "text": "Niamey, Niger: dry, dusty air scored 77/100 (Extreme) on Dec 24, holding steady over the next 5 days.",
+          "vs_normal": {
+            "text": "Niamey, Niger on Dec 24: average temperature 26.2°C, near normal (0.5°C above the usual 25.7°C). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 25.72,
+            "temp_departure_c": 0.5,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": null,
+            "rh_departure_pts": null,
+            "rh_comparison": null
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -236,6 +262,16 @@
           "tier": "High",
           "primary_driver": "NE Wind (7d) + ΔT 15°C",
           "text": "Kano, Nigeria: dry, dusty air scored 55/100 (High) on Dec 24, rising to about 73 around Dec 29.",
+          "vs_normal": {
+            "text": "Kano, Nigeria on Dec 24: average temperature 26.2°C, warmer than normal (3.0°C above the usual 23.2°C); average humidity 28%, much more humid than normal (10 points above the usual 19%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 23.23,
+            "temp_departure_c": 3.0,
+            "temp_comparison": "warmer than normal",
+            "rh_normal_pct": 18.9,
+            "rh_departure_pts": 9.6,
+            "rh_comparison": "much more humid than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -333,6 +369,16 @@
           "tier": "Moderate",
           "primary_driver": "NE Wind (7d) + ΔT 13°C",
           "text": "Ouagadougou, Burkina Faso: dry, dusty air scored 34/100 (Moderate) on Dec 24, rising to about 58 around Dec 29.",
+          "vs_normal": {
+            "text": "Ouagadougou, Burkina Faso on Dec 24: average temperature 26.2°C, near normal (0.3°C below the usual 26.5°C); average humidity 41%, much more humid than normal (22 points above the usual 19%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 26.47,
+            "temp_departure_c": -0.3,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 19.01,
+            "rh_departure_pts": 22.3,
+            "rh_comparison": "much more humid than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -430,6 +476,16 @@
           "tier": "Low",
           "primary_driver": "ΔT 10°C (Mild)",
           "text": "Bamako, Mali: dry, dusty air scored 14/100 (Low) on Dec 24, rising to about 20 around Dec 27.",
+          "vs_normal": {
+            "text": "Bamako, Mali on Dec 24: average temperature 26.2°C, near normal (0.3°C below the usual 26.5°C); average humidity 54%, much more humid than normal (32 points above the usual 22%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 26.48,
+            "temp_departure_c": -0.3,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 21.8,
+            "rh_departure_pts": 31.8,
+            "rh_comparison": "much more humid than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -538,6 +594,16 @@
           "tier": "Extreme",
           "primary_driver": "Tw 32.8°C + Heat Streak (7d)",
           "text": "Jacobabad, Pakistan: humid heat scored 99/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "vs_normal": {
+            "text": "Jacobabad, Pakistan on Dec 24: average temperature 38.9°C, much warmer than normal (22.9°C above the usual 16.0°C). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 15.96,
+            "temp_departure_c": 22.9,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": null,
+            "rh_departure_pts": null,
+            "rh_comparison": null
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -635,6 +701,16 @@
           "tier": "Extreme",
           "primary_driver": "Tw 35.4°C + Heat Streak (7d)",
           "text": "Kolkata, India: humid heat scored 95/100 (Extreme) on Dec 24, easing over the next 10 days.",
+          "vs_normal": {
+            "text": "Kolkata, India on Dec 24: average temperature 35.3°C, much warmer than normal (14.8°C above the usual 20.5°C). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 20.52,
+            "temp_departure_c": 14.8,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": null,
+            "rh_departure_pts": null,
+            "rh_comparison": null
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -732,6 +808,16 @@
           "tier": "Extreme",
           "primary_driver": "Tw 33.1°C + Heat Streak (7d)",
           "text": "Dhaka, Bangladesh: humid heat scored 88/100 (Extreme) on Dec 24, easing over the next 10 days.",
+          "vs_normal": {
+            "text": "Dhaka, Bangladesh on Dec 24: average temperature 32.6°C, much warmer than normal (12.1°C above the usual 20.5°C); average humidity 77%, more humid than normal (11 points above the usual 66%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 20.47,
+            "temp_departure_c": 12.1,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": 65.96,
+            "rh_departure_pts": 11.1,
+            "rh_comparison": "more humid than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -829,6 +915,16 @@
           "tier": "High",
           "primary_driver": "Heat Streak (7d) + Tw 28.9°C",
           "text": "New Delhi, India: humid heat scored 74/100 (High) on Dec 24, rising to about 94 around Jan 2.",
+          "vs_normal": {
+            "text": "New Delhi, India on Dec 24: average temperature 32.2°C, much warmer than normal (16.6°C above the usual 15.6°C); average humidity 44%, drier than normal (20 points below the usual 64%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 15.6,
+            "temp_departure_c": 16.6,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": 63.76,
+            "rh_departure_pts": -19.9,
+            "rh_comparison": "drier than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -926,6 +1022,16 @@
           "tier": "Low",
           "primary_driver": "Tmax 33°C + Tw 23.3°C",
           "text": "Lahore, Pakistan: humid heat scored 25/100 (Low) on Dec 24, holding steady over the next 10 days.",
+          "vs_normal": {
+            "text": "Lahore, Pakistan on Dec 24: average temperature 26.7°C, much warmer than normal (13.7°C above the usual 13.0°C); average humidity 45%, much drier than normal (27 points below the usual 72%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 13.03,
+            "temp_departure_c": 13.7,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": 72.22,
+            "rh_departure_pts": -27.3,
+            "rh_comparison": "much drier than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1034,6 +1140,16 @@
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 27.1°C",
           "text": "Manaus, Brazil: mosquito-friendly weather scored 90/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "vs_normal": {
+            "text": "Manaus, Brazil on Dec 24: average temperature 27.1°C, near normal (0.4°C above the usual 26.7°C); average humidity 80%, near normal (4 points below the usual 83%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 26.69,
+            "temp_departure_c": 0.4,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 83.3,
+            "rh_departure_pts": -3.5,
+            "rh_comparison": "near normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1131,6 +1247,16 @@
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 27.8°C",
           "text": "Guayaquil, Ecuador: mosquito-friendly weather scored 90/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "vs_normal": {
+            "text": "Guayaquil, Ecuador on Dec 24: average temperature 27.8°C, much warmer than normal (2.0°C above the usual 25.8°C); average humidity 76%, near normal (2 points above the usual 75%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 25.82,
+            "temp_departure_c": 2.0,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": 74.82,
+            "rh_departure_pts": 1.7,
+            "rh_comparison": "near normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1228,6 +1354,16 @@
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 27.9°C",
           "text": "Rio de Janeiro, Brazil: mosquito-friendly weather scored 86/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "vs_normal": {
+            "text": "Rio de Janeiro, Brazil on Dec 24: average temperature 27.9°C, warmer than normal (2.3°C above the usual 25.6°C); average humidity 75%, near normal (7 points below the usual 82%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 25.58,
+            "temp_departure_c": 2.3,
+            "temp_comparison": "warmer than normal",
+            "rh_normal_pct": 82.04,
+            "rh_departure_pts": -6.6,
+            "rh_comparison": "near normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1325,6 +1461,16 @@
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 26.9°C",
           "text": "San Juan, Puerto Rico: mosquito-friendly weather scored 76/100 (Extreme) on Dec 24, easing over the next 10 days.",
+          "vs_normal": {
+            "text": "San Juan, Puerto Rico on Dec 24: average temperature 26.9°C, much warmer than normal (1.9°C above the usual 25.0°C); average humidity 75%, near normal (4 points below the usual 79%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 25.01,
+            "temp_departure_c": 1.9,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": 79.1,
+            "rh_departure_pts": -3.9,
+            "rh_comparison": "near normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1422,6 +1568,16 @@
           "tier": "Moderate",
           "primary_driver": "RH 68% + Temp 21.4°C",
           "text": "Medellín, Colombia: mosquito-friendly weather scored 33/100 (Moderate) on Dec 24, holding steady over the next 10 days.",
+          "vs_normal": {
+            "text": "Medellín, Colombia on Dec 24: average temperature 21.4°C, warmer than normal (1.4°C above the usual 19.9°C); average humidity 68%, much drier than normal (13 points below the usual 82%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 19.95,
+            "temp_departure_c": 1.4,
+            "temp_comparison": "warmer than normal",
+            "rh_normal_pct": 81.59,
+            "rh_departure_pts": -13.1,
+            "rh_comparison": "much drier than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1530,6 +1686,16 @@
           "tier": "Extreme",
           "primary_driver": "Calm Trap (7d) + Inversion ΔT 18°C",
           "text": "Chiang Rai, Thailand: smoke and trapped air scored 87/100 (Extreme) on Dec 24, easing over the next 5 days.",
+          "vs_normal": {
+            "text": "Chiang Rai, Thailand on Dec 24: average temperature 20.9°C, near normal (0.4°C above the usual 20.4°C); average humidity 60%, much drier than normal (17 points below the usual 77%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 20.45,
+            "temp_departure_c": 0.4,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 76.61,
+            "rh_departure_pts": -16.6,
+            "rh_comparison": "much drier than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1627,6 +1793,16 @@
           "tier": "Extreme",
           "primary_driver": "Calm Trap (7d) + Inversion ΔT 16°C",
           "text": "Kathmandu, Nepal: smoke and trapped air scored 85/100 (Extreme) on Dec 24, easing over the next 5 days.",
+          "vs_normal": {
+            "text": "Kathmandu, Nepal on Dec 24: average temperature 22.8°C, much warmer than normal (11.7°C above the usual 11.1°C). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 11.07,
+            "temp_departure_c": 11.7,
+            "temp_comparison": "much warmer than normal",
+            "rh_normal_pct": null,
+            "rh_departure_pts": null,
+            "rh_comparison": null
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1724,6 +1900,16 @@
           "tier": "Extreme",
           "primary_driver": "Dry 9d + Calm Trap (6d)",
           "text": "Chiang Mai, Thailand: smoke and trapped air scored 77/100 (Extreme) on Dec 24, easing over the next 5 days.",
+          "vs_normal": {
+            "text": "Chiang Mai, Thailand on Dec 24: average temperature 23.5°C, near normal (1.6°C above the usual 21.9°C); average humidity 61%, drier than normal (12 points below the usual 73%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 21.85,
+            "temp_departure_c": 1.6,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 72.9,
+            "rh_departure_pts": -12.2,
+            "rh_comparison": "drier than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1821,6 +2007,16 @@
           "tier": "Moderate",
           "primary_driver": "Dry 4d + PM2.5 37 µg/m³",
           "text": "Hanoi, Vietnam: smoke and trapped air scored 36/100 (Moderate) on Dec 24, easing over the next 5 days.",
+          "vs_normal": {
+            "text": "Hanoi, Vietnam on Dec 24: average temperature 22.4°C, warmer than normal (4.7°C above the usual 17.7°C); average humidity 62%, drier than normal (13 points below the usual 75%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 17.71,
+            "temp_departure_c": 4.7,
+            "temp_comparison": "warmer than normal",
+            "rh_normal_pct": 75.07,
+            "rh_departure_pts": -12.8,
+            "rh_comparison": "drier than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",
@@ -1918,6 +2114,16 @@
           "tier": "Low",
           "primary_driver": "Inversion ΔT 8°C (Mild)",
           "text": "Vientiane, Laos: smoke and trapped air scored 6/100 (Low) on Dec 24, rising to about 24 around Dec 29.",
+          "vs_normal": {
+            "text": "Vientiane, Laos on Dec 24: average temperature 20.8°C, near normal (1.5°C below the usual 22.3°C); average humidity 77%, more humid than normal (10 points above the usual 68%). Usual means the 1991-2020 average for the time of year.",
+            "baseline_period": "1991-2020",
+            "temp_normal_c": 22.26,
+            "temp_departure_c": -1.5,
+            "temp_comparison": "near normal",
+            "rh_normal_pct": 67.58,
+            "rh_departure_pts": 9.7,
+            "rh_comparison": "more humid than normal"
+          },
           "outlook": [
             {
               "date": "2026-12-25",

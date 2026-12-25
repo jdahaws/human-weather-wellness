@@ -4,7 +4,7 @@
   "region_name": "West Africa / Sahel",
   "index_module": "harmattan_v1",
   "index_name": "Harmattan Health Risk Index",
-  "generated_at_utc": "2026-12-25T00:17:47Z",
+  "generated_at_utc": "2026-12-25T16:25:47Z",
   "reference_date_utc": "2026-12-24",
   "latest_archive_date": "2026-12-24",
   "disclaimer": "Tracks atmospheric exposure conditions (dry Harmattan winds, low relative humidity, diurnal temperature swing, and mineral dust/PM loading) associated with elevated respiratory and meningitis-belt environmental stress. This is NOT a clinical surveillance system or case-count forecast.",
@@ -24,6 +24,12 @@
         "license": "Copernicus License",
         "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
         "url": "https://atmosphere.copernicus.eu/"
+      },
+      {
+        "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Climate Change Service information 2026 (1991-2020 normals via Open-Meteo Historical Weather API).",
+        "url": "https://cds.climate.copernicus.eu/"
       }
     ]
   },
@@ -119,12 +125,19 @@
         "peak_date": "2026-12-25"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": -0.81,
+        "temp_zscore": 0.5,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 24.99,
+        "temp_departure_c": 1.2,
+        "temp_comparison": "near normal",
+        "rh_normal_pct": 17.66,
+        "rh_departure_pts": -3.2,
+        "rh_comparison": "near normal",
+        "text": "N'Djamena, Chad on Dec 24: average temperature 26.2°C, near normal (1.2°C above the usual 25.0°C); average humidity 14%, near normal (3 points below the usual 18%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -395,12 +408,19 @@
         "peak_date": "2026-12-29"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
+        "baseline_period": "1991-2020",
         "rh_zscore": null,
-        "temp_zscore": null,
+        "temp_zscore": 0.22,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 25.72,
+        "temp_departure_c": 0.5,
+        "temp_comparison": "near normal",
+        "rh_normal_pct": null,
+        "rh_departure_pts": null,
+        "rh_comparison": null,
+        "text": "Niamey, Niger on Dec 24: average temperature 26.2°C, near normal (0.5°C above the usual 25.7°C). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -671,12 +691,19 @@
         "peak_date": "2026-12-29"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": 2.38,
+        "temp_zscore": 1.34,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 23.23,
+        "temp_departure_c": 3.0,
+        "temp_comparison": "warmer than normal",
+        "rh_normal_pct": 18.9,
+        "rh_departure_pts": 9.6,
+        "rh_comparison": "much more humid than normal",
+        "text": "Kano, Nigeria on Dec 24: average temperature 26.2°C, warmer than normal (3.0°C above the usual 23.2°C); average humidity 28%, much more humid than normal (10 points above the usual 19%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -947,12 +974,19 @@
         "peak_date": "2026-12-29"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": 4.92,
+        "temp_zscore": -0.15,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 26.47,
+        "temp_departure_c": -0.3,
+        "temp_comparison": "near normal",
+        "rh_normal_pct": 19.01,
+        "rh_departure_pts": 22.3,
+        "rh_comparison": "much more humid than normal",
+        "text": "Ouagadougou, Burkina Faso on Dec 24: average temperature 26.2°C, near normal (0.3°C below the usual 26.5°C); average humidity 41%, much more humid than normal (22 points above the usual 19%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -1221,12 +1255,19 @@
         "peak_date": "2026-12-27"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": 5.24,
+        "temp_zscore": -0.15,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 26.48,
+        "temp_departure_c": -0.3,
+        "temp_comparison": "near normal",
+        "rh_normal_pct": 21.8,
+        "rh_departure_pts": 31.8,
+        "rh_comparison": "much more humid than normal",
+        "text": "Bamako, Mali on Dec 24: average temperature 26.2°C, near normal (0.3°C below the usual 26.5°C); average humidity 54%, much more humid than normal (32 points above the usual 22%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {

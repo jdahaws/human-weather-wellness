@@ -13,7 +13,7 @@ from hww_etl.config import AppConfig, RegionConfig
 from hww_etl.indices.common import tier_for_score
 from hww_etl.indices.registry import get_city_scorer
 from hww_etl.pressure import write_pressure
-from hww_etl.sources.gee_era5 import BaselineStore
+from hww_etl.sources.era5_baselines import BaselineStore
 from hww_etl.sources.mock_generator import generate_mock_city_series
 from hww_etl.sources.open_meteo import OpenMeteoClient
 from hww_etl.storage.r2_uploader import upload_directory_to_r2
@@ -110,7 +110,7 @@ def run_pipeline(
             "checked_at_utc": now_iso,
             "detail": "Synthetic CAMS dust/PM2.5/CO fixture (5-day forecast horizon)" if mock else "Open-Meteo CAMS /v1/air-quality",
         },
-        "gee_era5_land_baselines": {
+        "era5_land_baselines": {
             "status": "ok" if measured_regions else "disabled",
             "checked_at_utc": now_iso,
             "detail": (
@@ -317,7 +317,7 @@ def run_pipeline(
         "Open-Meteo CAMS Air Quality API (CC BY 4.0 / Copernicus CAMS)",
     ]
     if measured_regions:
-        sources_used.append("ECMWF ERA5-Land 1991-2020 Baselines (Google Earth Engine / Copernicus C3S)")
+        sources_used.append("ERA5-Land 1991-2020 normals (Open-Meteo Historical Weather API / Copernicus C3S)")
 
     manifest_payload = {
         "schema_version": config.schema_version,

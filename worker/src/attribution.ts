@@ -3,7 +3,7 @@
  */
 
 export const OPEN_METEO_ATTRIBUTION =
-  "Weather & air quality data by Open-Meteo.com (CC BY 4.0 - strictly non-commercial); contains modified Copernicus Atmosphere Monitoring Service information.";
+  "Weather & air quality data by Open-Meteo.com (CC BY 4.0 - strictly non-commercial); contains modified Copernicus Atmosphere Monitoring Service and Copernicus Climate Change Service information.";
 
 export const NON_CLINICAL_DISCLAIMER =
   "Tracks atmospheric exposure risk (heat, humidity, wind, rainfall, and dust/smoke loading). Not clinical case counts or medical advice.";

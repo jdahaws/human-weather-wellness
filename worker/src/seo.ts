@@ -150,7 +150,7 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
     "## REST API (JSON-First, Free, CORS Enabled)",
     "",
     `- [Platform Manifest & Freshness](${origin}/api/v1/manifest): Feed health, timestamps, region catalog, and CC BY 4.0 attribution.`,
-    `- [Overview](${origin}/api/v1/pressure): All 20 cities in one file, with plain-language sentences and 14-day outlooks. Start here.`,
+    `- [Overview](${origin}/api/v1/pressure): All 20 cities in one file, with plain-language sentences, comparison with the 1991–2020 normal (\`vs_normal\`), and 14-day outlooks. Start here.`,
     `- [Regional Summary](${origin}/api/v1/regions/{region}/summary): Current 0–100 scores, vigilance tiers, drivers, sub-scores, and 14-day outlook.`,
     `- [City 90-Day Time Series](${origin}/api/v1/regions/{region}/series/{city}): 76d observed + 14d forecast daily metrics.`,
     `- [Raw Daily CSV Archive](${origin}/api/v1/regions/{region}/archive/{YYYY-MM-DD}.csv): Flat archival snapshot.`,

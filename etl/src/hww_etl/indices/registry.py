@@ -12,7 +12,7 @@ from hww_etl.indices.harmattan import score_harmattan_city
 from hww_etl.indices.smoke_basin import score_smoke_basin_city
 from hww_etl.indices.wet_bulb import score_wet_bulb_city
 from hww_etl.models import DailyObservation
-from hww_etl.sources.gee_era5 import BaselineStore
+from hww_etl.sources.era5_baselines import BaselineStore
 
 CityScorer = Callable[
     [RegionConfig, CityConfig, list[DailyObservation], BaselineStore, date],

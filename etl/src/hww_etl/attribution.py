@@ -26,7 +26,7 @@ def build_attribution(*, era5_enabled: bool = False, year: int = 2026) -> dict[s
             {
                 "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
                 "license": "Copernicus License",
-                "notice": f"Contains modified Copernicus Climate Change Service information {year} (1991-2020 climatology baselines via Google Earth Engine).",
+                "notice": f"Contains modified Copernicus Climate Change Service information {year} (1991-2020 normals via Open-Meteo Historical Weather API).",
                 "url": "https://cds.climate.copernicus.eu/",
             }
         )

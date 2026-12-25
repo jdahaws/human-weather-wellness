@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -57,11 +57,9 @@ class RuntimeSettings:
     schemas_dir: Path
     state_dir: Path
     r2_endpoint_url: str | None
-    r2_access_key_id: str | None
-    r2_secret_access_key: str | None
+    r2_access_key_id: str | None = field(repr=False)  # kept out of logs and test output
+    r2_secret_access_key: str | None = field(repr=False)
     r2_bucket_name: str | None
-    gee_project_id: str | None
-    gee_service_account_key_path: str | None
     healthcheck_ping_url: str | None
 
 
@@ -136,8 +134,6 @@ def load_config(repo_root: Path | None = None) -> AppConfig:
         r2_access_key_id=os.getenv("R2_ACCESS_KEY_ID") or None,
         r2_secret_access_key=os.getenv("R2_SECRET_ACCESS_KEY") or None,
         r2_bucket_name=os.getenv("R2_BUCKET_NAME") or None,
-        gee_project_id=os.getenv("GEE_PROJECT_ID") or None,
-        gee_service_account_key_path=os.getenv("GEE_SERVICE_ACCOUNT_KEY_PATH") or None,
         healthcheck_ping_url=os.getenv("HEALTHCHECK_PING_URL") or None,
     )
 

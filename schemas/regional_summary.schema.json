@@ -147,7 +147,14 @@
               "temp_zscore": { "type": ["number", "null"] },
               "wind_zscore": { "type": ["number", "null"] },
               "risk_p50_baseline": { "type": ["number", "null"] },
-              "risk_p90_baseline": { "type": ["number", "null"] }
+              "risk_p90_baseline": { "type": ["number", "null"] },
+              "temp_normal_c": { "type": ["number", "null"] },
+              "temp_departure_c": { "type": ["number", "null"] },
+              "temp_comparison": { "type": ["string", "null"] },
+              "rh_normal_pct": { "type": ["number", "null"] },
+              "rh_departure_pts": { "type": ["number", "null"] },
+              "rh_comparison": { "type": ["string", "null"] },
+              "text": { "type": ["string", "null"] }
             }
           },
           "outlook_14d": {

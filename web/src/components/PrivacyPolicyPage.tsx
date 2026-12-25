@@ -161,8 +161,8 @@ export function PrivacyPolicyPage({ onBackToMonitor }: PrivacyPolicyPageProps) {
           </p>
           <p>
             <strong className="text-[var(--color-ink)]">3. Upstream Weather Sources:</strong> Your
-            browser never connects directly to Open-Meteo, Copernicus, or Google Earth Engine. All
-            upstream weather and air quality fetches run offline on our maintainer&apos;s daily ETL
+            browser never connects directly to Open-Meteo or Copernicus. All upstream
+            weather and air quality fetches run offline on our maintainer&apos;s daily ETL
             pipeline and are published as pre-aggregated static JSON/CSV files.
           </p>
           <p>

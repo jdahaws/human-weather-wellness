@@ -14,7 +14,7 @@ from hww_etl.indices.harmattan import (
     tier_for_score,
 )
 from hww_etl.models import DailyObservation
-from hww_etl.sources.gee_era5 import BaselineStore
+from hww_etl.sources.era5_baselines import BaselineStore
 
 
 def test_aridity_rh_inflection_thresholds() -> None:

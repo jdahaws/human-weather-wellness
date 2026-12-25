@@ -21,11 +21,25 @@
             "minItems": 1,
             "items": {
               "type": "object",
-              "required": ["slug", "name", "country", "date", "data_status", "risk_score", "tier", "primary_driver", "text", "outlook"],
+              "required": ["slug", "name", "country", "date", "data_status", "risk_score", "tier", "primary_driver", "text", "vs_normal", "outlook"],
               "properties": {
                 "data_status": { "enum": ["ok", "stale", "unavailable"] },
                 "risk_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
                 "tier": { "enum": ["Low", "Moderate", "High", "Extreme", null] },
+                "vs_normal": {
+                  "type": ["object", "null"],
+                  "required": ["text", "baseline_period"],
+                  "properties": {
+                    "temp_normal_c": { "type": ["number", "null"] },
+                    "temp_departure_c": { "type": ["number", "null"] },
+                    "temp_comparison": { "type": ["string", "null"] },
+                    "rh_normal_pct": { "type": ["number", "null"] },
+                    "rh_departure_pts": { "type": ["number", "null"] },
+                    "rh_comparison": { "type": ["string", "null"] },
+                    "text": { "type": "string" },
+                    "baseline_period": { "type": "string" }
+                  }
+                },
                 "outlook": {
                   "type": "array",
                   "items": {

@@ -28,7 +28,7 @@ from hww_etl.indices.common import (
     weighted_score,
 )
 from hww_etl.models import DailyObservation
-from hww_etl.sources.gee_era5 import BaselineStore
+from hww_etl.sources.era5_baselines import BaselineStore
 
 
 def _effective_tw_max(obs: DailyObservation) -> float | None:

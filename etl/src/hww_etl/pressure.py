@@ -25,6 +25,17 @@ PLAIN_NAMES = {
     "urban-smoke-basins": ("Smoke and trapped air", "South and Southeast Asia"),
 }
 
+VS_NORMAL_KEYS = (
+    "text",
+    "baseline_period",
+    "temp_normal_c",
+    "temp_departure_c",
+    "temp_comparison",
+    "rh_normal_pct",
+    "rh_departure_pts",
+    "rh_comparison",
+)
+
 NOTE = (
     "Scores show weather and air exposure, not illness. Each region uses its own formula, "
     "so scores can't be compared between regions. A null score means missing data, never low risk."
@@ -90,6 +101,14 @@ def region_text(reference_date: str, cities: list[dict[str, Any]]) -> str:
     return text
 
 
+def _vs_normal(city: dict[str, Any]) -> dict[str, Any] | None:
+    """How the city's day compares with its 1991-2020 normal, or None if that isn't known."""
+    anomaly = city["climatology_anomaly"]
+    if not anomaly.get("text"):
+        return None
+    return {k: anomaly[k] for k in VS_NORMAL_KEYS}
+
+
 def _city_entry(hazard: str, city: dict[str, Any]) -> dict[str, Any]:
     now = city["current"]
     return {
@@ -102,6 +121,7 @@ def _city_entry(hazard: str, city: dict[str, Any]) -> dict[str, Any]:
         "tier": now["tier"],
         "primary_driver": now["primary_driver"],
         "text": city_text(hazard, city),
+        "vs_normal": _vs_normal(city),
         "outlook": [{k: d[k] for k in ("date", "risk_score", "tier", "data_coverage")} for d in city["outlook_14d"]],
     }
 

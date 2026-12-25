@@ -16,7 +16,13 @@ from hww_etl.indices.arbovirus import _describe_rain, _describe_temp, sum_precip
 from hww_etl.indices.common import build_trend, fill_calendar_gaps
 from hww_etl.indices.registry import get_city_scorer
 from hww_etl.models import DailyObservation
-from hww_etl.sources.gee_era5 import BaselineStore
+from hww_etl.sources.era5_baselines import (
+    MEASURED_MODE,
+    BaselineStore,
+    build_monthly_climatology,
+    compare_to_normal,
+    normal_text,
+)
 from hww_etl.sources.mock_generator import generate_mock_city_series
 from hww_etl.sources.open_meteo import AIR_QUALITY_API_URL, OpenMeteoClient
 from hww_etl.storage.r2_uploader import upload_directory_to_r2
@@ -139,14 +145,69 @@ def test_arbovirus_driver_text_matches_the_numbers() -> None:
     assert "above" in _describe_rain(300)
 
 
-def test_seeded_baselines_are_not_published(cfg: AppConfig) -> None:
-    month = {"rh_mean": 20, "rh_std": 5, "temp_mean": 25, "temp_std": 2, "risk_p10": None}
-    raw = {"cities": {"niamey": {"monthly": {str(m): month for m in range(1, 13)}}}}
-    seeded = BaselineStore({**raw, "mode": "seeded_climatology"})
-    measured = BaselineStore({**raw, "mode": "gee_computed"})
-    assert seeded.for_date("niamey", REF).rh_mean is None
-    assert measured.for_date("niamey", REF).rh_mean == 20.0
-    assert measured.for_date("niamey", REF).risk_p10 is None
+def _baseline(mode: str = MEASURED_MODE, **values: float | None) -> BaselineStore:
+    month = {"rh_mean": 20.0, "rh_std": 5.0, "temp_mean": 25.0, "temp_std": 2.0, **values}
+    return BaselineStore({"mode": mode, "cities": {"niamey": {"monthly": {str(m): month for m in range(1, 13)}}}})
+
+
+def test_only_measured_baselines_are_published() -> None:
+    assert _baseline("seeded_climatology").for_date("niamey", REF).rh_mean is None
+    assert _baseline().for_date("niamey", REF).rh_mean == 20.0
+    assert _baseline().for_date("niamey", REF).risk_p10 is None
+
+
+def _overlap(feed_shift: dict[int, float]) -> tuple[Any, Any, Any]:
+    """30 years of climate, then four overlap years whose feed differs by `feed_shift[year]`."""
+
+    def days(first: int, last: int) -> dict[str, tuple[float, float]]:
+        start = date(first, 1, 1)
+        count = (date(last + 1, 1, 1) - start).days
+        return {(start + timedelta(days=i)).isoformat(): (20.0 + (i % 5), 50.0 + (i % 5) * 4) for i in range(count)}
+
+    era5 = days(2022, 2025)
+    feed = {d: (t, rh + feed_shift[int(d[:4])]) for d, (t, rh) in era5.items()}
+    return days(1991, 2020), era5, feed
+
+
+def test_normals_are_shifted_onto_the_feed_scale() -> None:
+    jan = build_monthly_climatology(*_overlap(dict.fromkeys(range(2022, 2026), -13.0)))["1"]
+    assert jan["rh_feed_offset"] == -13.0
+    assert jan["rh_mean"] == pytest.approx(45.0, abs=0.1)
+    assert (jan["temp_feed_offset"], jan["temp_mean"]) == (0.0, pytest.approx(22.0, abs=0.1))
+
+
+def test_unstable_feed_difference_leaves_normal_blank() -> None:
+    jan = build_monthly_climatology(*_overlap({2022: -15.0, 2023: 0.0, 2024: 15.0, 2025: 0.0}))["1"]
+    assert jan["rh_mean"] is None and jan["rh_feed_offset"] is None
+    assert jan["temp_mean"] is not None
+
+
+def test_comparison_wording_and_missing_values() -> None:
+    clim = _baseline().for_date("niamey", REF)
+    result = compare_to_normal(29.5, 14.0, clim)
+    assert (result["temp_departure_c"], result["temp_comparison"]) == (4.5, "much warmer than normal")
+    assert (result["rh_departure_pts"], result["rh_comparison"]) == (-6.0, "drier than normal")
+    text = normal_text("Niamey, Niger", REF, 29.5, 14.0, result)
+    assert text is not None and "4.5°C above the usual 25.0°C" in text and "6 points below the usual 20%" in text
+    assert compare_to_normal(25.5, None, clim)["temp_comparison"] == "near normal"
+
+    partial = compare_to_normal(29.5, 14.0, _baseline(rh_mean=None).for_date("niamey", REF))
+    text = normal_text("Niamey, Niger", REF, 29.5, 14.0, partial)
+    assert partial["rh_comparison"] is None and text is not None and "humidity" not in text
+
+    none = compare_to_normal(29.5, 14.0, BaselineStore({}).for_date("niamey", REF))
+    assert set(none.values()) == {None}
+    assert normal_text("Niamey, Niger", REF, 29.5, 14.0, none) is None
+
+
+def test_committed_baselines_cover_every_city(cfg: AppConfig) -> None:
+    for region in cfg.active_regions():
+        assert region.baseline_file
+        store = BaselineStore.from_file(cfg.settings.repo_root / region.baseline_file)
+        assert store.is_measured
+        for city in region.cities:
+            months = [store.for_date(city.slug, date(2026, m, 15)) for m in range(1, 13)]
+            assert any(m.temp_mean is not None for m in months), city.slug
 
 
 # --- Open-Meteo request window and daily rollups ------------------------------------------

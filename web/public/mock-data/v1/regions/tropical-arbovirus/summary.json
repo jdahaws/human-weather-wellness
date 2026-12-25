@@ -4,7 +4,7 @@
   "region_name": "Tropical Arbovirus Windows",
   "index_module": "arbovirus_v1",
   "index_name": "Vector Climate Suitability Index",
-  "generated_at_utc": "2026-12-25T00:17:47Z",
+  "generated_at_utc": "2026-12-25T16:25:47Z",
   "reference_date_utc": "2026-12-24",
   "latest_archive_date": "2026-12-24",
   "disclaimer": "Tracks meteorological climate suitability windows (optimal Aedes temperature band 25–32°C, 14-day lagged breeding rainfall, ambient humidity, and multi-day persistence). Does NOT measure mosquito density or dengue/Zika/chikungunya clinical case counts.",
@@ -24,6 +24,12 @@
         "license": "Copernicus License",
         "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
         "url": "https://atmosphere.copernicus.eu/"
+      },
+      {
+        "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
+        "license": "Copernicus License",
+        "notice": "Contains modified Copernicus Climate Change Service information 2026 (1991-2020 normals via Open-Meteo Historical Weather API).",
+        "url": "https://cds.climate.copernicus.eu/"
       }
     ]
   },
@@ -119,12 +125,19 @@
         "peak_date": "2026-12-26"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": -0.92,
+        "temp_zscore": 0.44,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 26.69,
+        "temp_departure_c": 0.4,
+        "temp_comparison": "near normal",
+        "rh_normal_pct": 83.3,
+        "rh_departure_pts": -3.5,
+        "rh_comparison": "near normal",
+        "text": "Manaus, Brazil on Dec 24: average temperature 27.1°C, near normal (0.4°C above the usual 26.7°C); average humidity 80%, near normal (4 points below the usual 83%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -395,12 +408,19 @@
         "peak_date": "2027-01-03"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": 0.29,
+        "temp_zscore": 2.33,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 25.82,
+        "temp_departure_c": 2.0,
+        "temp_comparison": "much warmer than normal",
+        "rh_normal_pct": 74.82,
+        "rh_departure_pts": 1.7,
+        "rh_comparison": "near normal",
+        "text": "Guayaquil, Ecuador on Dec 24: average temperature 27.8°C, much warmer than normal (2.0°C above the usual 25.8°C); average humidity 76%, near normal (2 points above the usual 75%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -671,12 +691,19 @@
         "peak_date": "2027-01-03"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": -0.98,
+        "temp_zscore": 1.07,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 25.58,
+        "temp_departure_c": 2.3,
+        "temp_comparison": "warmer than normal",
+        "rh_normal_pct": 82.04,
+        "rh_departure_pts": -6.6,
+        "rh_comparison": "near normal",
+        "text": "Rio de Janeiro, Brazil on Dec 24: average temperature 27.9°C, warmer than normal (2.3°C above the usual 25.6°C); average humidity 75%, near normal (7 points below the usual 82%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -947,12 +974,19 @@
         "peak_date": "2026-12-25"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": -0.81,
+        "temp_zscore": 2.42,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 25.01,
+        "temp_departure_c": 1.9,
+        "temp_comparison": "much warmer than normal",
+        "rh_normal_pct": 79.1,
+        "rh_departure_pts": -3.9,
+        "rh_comparison": "near normal",
+        "text": "San Juan, Puerto Rico on Dec 24: average temperature 26.9°C, much warmer than normal (1.9°C above the usual 25.0°C); average humidity 75%, near normal (4 points below the usual 79%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
@@ -1222,12 +1256,19 @@
         "peak_date": "2027-01-03"
       },
       "climatology_anomaly": {
-        "baseline_period": null,
-        "rh_zscore": null,
-        "temp_zscore": null,
+        "baseline_period": "1991-2020",
+        "rh_zscore": -2.21,
+        "temp_zscore": 1.75,
         "wind_zscore": null,
         "risk_p50_baseline": null,
-        "risk_p90_baseline": null
+        "risk_p90_baseline": null,
+        "temp_normal_c": 19.95,
+        "temp_departure_c": 1.4,
+        "temp_comparison": "warmer than normal",
+        "rh_normal_pct": 81.59,
+        "rh_departure_pts": -13.1,
+        "rh_comparison": "much drier than normal",
+        "text": "Medellín, Colombia on Dec 24: average temperature 21.4°C, warmer than normal (1.4°C above the usual 19.9°C); average humidity 68%, much drier than normal (13 points below the usual 82%). Usual means the 1991-2020 average for the time of year."
       },
       "outlook_14d": [
         {
