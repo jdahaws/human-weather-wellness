@@ -42,14 +42,9 @@ export function HeaderBar({
               <Wind className="h-5 w-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="font-serif text-xl font-bold tracking-tight text-[var(--color-ink)] sm:text-2xl">
-                  Human Weather Wellness Monitor
-                </h1>
-                <span className="hidden rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--color-ink-muted)] sm:inline-block">
-                  NON-COMMERCIAL · CC BY 4.0
-                </span>
-              </div>
+              <h1 className="font-serif text-xl font-bold tracking-tight text-[var(--color-ink)] sm:text-2xl">
+                Human Weather Wellness Monitor
+              </h1>
               <p className="text-xs text-[var(--color-ink-muted)] sm:text-sm">
                 The heat, smoke, dry air and mosquito weather people are living with
               </p>
