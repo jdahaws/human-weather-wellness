@@ -191,7 +191,19 @@ export function PrivacyPolicyPage({ onBackToMonitor }: PrivacyPolicyPageProps) {
             If we ever introduce privacy-preserving aggregated traffic metrics or optional functional
             cookies in a future version, we will update this page and its effective date accordingly.
             As an open-source project, all client and server source code governing data handling is
-            publicly inspectable in the project repository.
+            publicly inspectable in the{" "}
+            <a href="https://github.com/jdahaws/human-weather-wellness" target="_blank" rel="noreferrer" className="text-[#8f3d1e] underline">
+              project repository
+            </a>
+            .
+          </p>
+          <p>
+            For questions or corrections,{" "}
+            <a href="https://github.com/jdahaws/human-weather-wellness/issues/new" target="_blank" rel="noreferrer" className="text-[#8f3d1e] underline">
+              open an issue on GitHub
+            </a>
+            . Issues are public and need a GitHub account, so please leave out personal or health
+            information.
           </p>
         </div>
       </section>

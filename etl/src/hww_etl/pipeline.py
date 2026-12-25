@@ -15,7 +15,6 @@ from hww_etl.indices.registry import get_city_scorer
 from hww_etl.sources.gee_era5 import BaselineStore
 from hww_etl.sources.mock_generator import generate_mock_city_series
 from hww_etl.sources.open_meteo import OpenMeteoClient
-from hww_etl.sources.weathernext2 import WeatherNext2Adapter
 from hww_etl.storage.r2_uploader import upload_directory_to_r2
 from hww_etl.storage.state_cache import RollingStateCache
 from hww_etl.storage.writer import (
@@ -85,11 +84,9 @@ def run_pipeline(
     forecast_days = int(config.defaults.get("forecast_days", 14))
     aq_forecast_days = int(config.defaults.get("air_quality_forecast_days", 5))
 
-    wn2 = WeatherNext2Adapter(config.settings, mock_mode=mock)
     region_baselines = {r.id: _load_region_baselines(config, r) for r in config.active_regions()}
     measured_regions = [rid for rid, b in region_baselines.items() if b.is_measured]
     attribution = build_attribution(
-        weathernext2_enabled=wn2.is_enabled,
         era5_enabled=bool(measured_regions),
         year=ref_date.year,
     )
@@ -121,7 +118,6 @@ def run_pipeline(
                 else "No measured climatology baselines yet, so no seasonal comparison is published."
             ),
         },
-        "weathernext_2": wn2.feed_status_entry(now_iso),
     }
 
     region_archive_map: dict[str, list[str]] = {}
@@ -184,16 +180,12 @@ def run_pipeline(
                             region.id, city.slug, fresh_records, ref_date, save=not is_backfill
                         )
 
-                forecast_only = [r for r in combined if r.date > ref_str]
-                exceedance = wn2.get_exceedance(region, city, ref_date, forecast_only)
-
                 scored = scorer(
                     region,
                     city,
                     combined,
                     baselines,
                     ref_date,
-                    exceedance,
                 )
                 city_summaries.append(scored.summary)
                 archive_rows.append(scored.archive_row)
@@ -325,8 +317,6 @@ def run_pipeline(
     ]
     if measured_regions:
         sources_used.append("ECMWF ERA5-Land 1991-2020 Baselines (Google Earth Engine / Copernicus C3S)")
-    if wn2.is_enabled:
-        sources_used.append("Google DeepMind WeatherNext 2 (15-day meteorological ensemble)")
 
     manifest_payload = {
         "schema_version": config.schema_version,

@@ -150,23 +150,6 @@
               "risk_p90_baseline": { "type": ["number", "null"] }
             }
           },
-          "ensemble_exceedance": {
-            "type": ["object", "null"],
-            "properties": {
-              "source": { "type": "string" },
-              "available": { "type": "boolean" },
-              "primary_label": { "type": "string" },
-              "prob_primary_7d": { "type": ["number", "null"] },
-              "prob_primary_10d": { "type": ["number", "null"] },
-              "prob_primary_14d": { "type": ["number", "null"] },
-              "prob_rh_below_20_7d": { "type": ["number", "null"] },
-              "prob_rh_below_20_10d": { "type": ["number", "null"] },
-              "prob_rh_below_20_14d": { "type": ["number", "null"] },
-              "prob_harmattan_wind_7d": { "type": ["number", "null"] },
-              "prob_harmattan_wind_14d": { "type": ["number", "null"] },
-              "note": { "type": "string" }
-            }
-          },
           "outlook_14d": {
             "type": "array",
             "items": {

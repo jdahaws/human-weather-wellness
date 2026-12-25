@@ -17,7 +17,7 @@ import { HeaderBar } from "./components/HeaderBar";
 import { MethodologyMcpTab } from "./components/MethodologyMcpTab";
 import { PrivacyPolicyPage } from "./components/PrivacyPolicyPage";
 import { RegionMap } from "./components/RegionMap";
-import { type ActiveTab, parseInitialRoute, syncSeoHead } from "./lib/seo";
+import { type ActiveTab, parseRoute, syncSeoHead } from "./lib/seo";
 import { tierStyle } from "./lib/tiers";
 
 const MODULE_NUMBERS: Record<string, string> = {
@@ -28,13 +28,37 @@ const MODULE_NUMBERS: Record<string, string> = {
 };
 
 export default function App() {
-  const initial = parseInitialRoute();
-  const [activeRegionId, setActiveRegionId] = useState(initial.regionId);
-  const [activeTab, setActiveTab] = useState<ActiveTab>(initial.tab);
+  // The URL is the source of truth. `monitor` is the last monitor page, so leaving the
+  // methodology or privacy page returns to it.
+  const [nav, setNav] = useState(() => {
+    const route = parseRoute(window.location.pathname);
+    return { route, monitor: route.tab === "monitor" ? route : parseRoute("/") };
+  });
+  const { route, monitor } = nav;
+  const activeTab = route.tab;
+  const activeRegionId = monitor.regionId;
+
+  const showPath = (path: string) =>
+    setNav((prev) => {
+      const next = parseRoute(path);
+      return { route: next, monitor: next.tab === "monitor" ? next : prev.monitor };
+    });
+  const navigate = (path: string) => {
+    if (path !== window.location.pathname) window.history.pushState(null, "", path);
+    showPath(path);
+  };
+  const selectTab = (tab: ActiveTab) =>
+    navigate(tab === "methodology" ? "/methodology" : tab === "privacy" ? "/privacy-policy" : monitor.path);
+  const selectCity = (slug: string) => navigate(`/regions/${activeRegionId}/${slug}`);
+
+  useEffect(() => {
+    const onPopState = () => showPath(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   const [manifest, setManifest] = useState<ManifestPayload | null>(null);
-  const [summary, setSummary] = useState<RegionalSummaryPayload | null>(null);
-  const [selectedCitySlug, setSelectedCitySlug] = useState<string>(initial.citySlug ?? "");
+  const [loadedSummary, setSummary] = useState<RegionalSummaryPayload | null>(null);
   const [series, setSeries] = useState<CitySeriesPayload | null>(null);
 
   const [dataSource, setDataSource] = useState<"worker_api" | "local_fallback">("worker_api");
@@ -54,13 +78,6 @@ export default function App() {
         setManifest(manifestRes.data);
         setSummary(summaryRes.data);
         setDataSource(summaryRes.source);
-        if (summaryRes.data.cities.length > 0) {
-          setSelectedCitySlug((prev) =>
-            summaryRes.data.cities.some((c) => c.slug === prev)
-              ? prev
-              : summaryRes.data.cities[0].slug
-          );
-        }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -75,6 +92,12 @@ export default function App() {
       cancelled = true;
     };
   }, [activeRegionId]);
+
+  // Never show one region's data under another region's URL
+  const summary = loadedSummary?.region_id === activeRegionId ? loadedSummary : null;
+  const cityFromUrl = summary?.cities.find((c) => c.slug === monitor.citySlug) ?? null;
+  const selectedCity = cityFromUrl ?? summary?.cities[0] ?? null;
+  const selectedCitySlug = summary ? (selectedCity?.slug ?? "") : (monitor.citySlug ?? "");
 
   // Load 90-day time series for selected city
   useEffect(() => {
@@ -102,26 +125,18 @@ export default function App() {
     };
   }, [activeRegionId, selectedCitySlug]);
 
-  const regionSummary = summary?.region_id === activeRegionId ? summary : null;
-  const selectedCity =
-    regionSummary?.cities.find((c) => c.slug === selectedCitySlug) ??
-    regionSummary?.cities[0] ??
-    null;
-
-  // Keep browser URL, document title, meta description, and canonical synced for SEO
+  // Keep document title, meta description, and canonical synced for SEO
   useEffect(() => {
     syncSeoHead({
-      tab: activeTab,
-      regionId: activeRegionId,
-      regionName: regionSummary?.region_name,
-      indexName: regionSummary?.index_name,
-      citySlug: selectedCity?.slug ?? null,
-      cityName: selectedCity?.name,
-      cityCountry: selectedCity?.country,
-      riskScore: selectedCity?.current.risk_score,
-      tier: selectedCity?.current.tier,
+      route,
+      regionName: summary?.region_name,
+      indexName: summary?.index_name,
+      cityName: cityFromUrl?.name,
+      cityCountry: cityFromUrl?.country,
+      riskScore: cityFromUrl?.current.risk_score,
+      tier: cityFromUrl?.current.tier,
     });
-  }, [activeTab, activeRegionId, regionSummary, selectedCity]);
+  }, [route, summary, cityFromUrl]);
 
   const overviewTier = summary ? tierStyle(summary.regional_overview.dominant_tier) : null;
   const moduleLabel = MODULE_NUMBERS[activeRegionId] ?? "Active Module";
@@ -131,12 +146,9 @@ export default function App() {
       <HeaderBar
         manifest={manifest}
         activeRegionId={activeRegionId}
-        onSelectRegion={(id) => {
-          setActiveRegionId(id);
-          setSelectedCitySlug("");
-        }}
+        onSelectRegion={(id) => navigate(`/regions/${id}`)}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
         dataSource={dataSource}
       />
 
@@ -154,8 +166,8 @@ export default function App() {
         {activeTab === "methodology" ? (
           <MethodologyMcpTab manifest={manifest} />
         ) : activeTab === "privacy" ? (
-          <PrivacyPolicyPage onBackToMonitor={() => setActiveTab("monitor")} />
-        ) : loading || !summary ? (
+          <PrivacyPolicyPage onBackToMonitor={() => selectTab("monitor")} />
+        ) : error && !summary ? null : loading || !summary ? (
           <div className="surface-card flex h-72 items-center justify-center rounded-2xl text-sm text-[var(--color-ink-muted)]">
             Loading regional atmospheric exposure summary…
           </div>
@@ -228,7 +240,7 @@ export default function App() {
               regionName={summary.region_name}
               cities={summary.cities}
               selectedSlug={selectedCity?.slug ?? ""}
-              onSelectCity={setSelectedCitySlug}
+              onSelectCity={selectCity}
             />
 
             {/* Overview Grid: 5 Regional City Cards */}
@@ -248,7 +260,7 @@ export default function App() {
                     city={city}
                     indexModule={summary.index_module}
                     selected={city.slug === selectedCity?.slug}
-                    onSelect={() => setSelectedCitySlug(city.slug)}
+                    onSelect={() => selectCity(city.slug)}
                   />
                 ))}
               </div>
@@ -271,7 +283,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer manifest={manifest} onOpenPrivacy={() => setActiveTab("privacy")} />
+      <Footer manifest={manifest} onOpenPrivacy={() => selectTab("privacy")} />
     </div>
   );
 }

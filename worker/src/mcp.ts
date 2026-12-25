@@ -41,7 +41,7 @@ const MCP_TOOLS = [
   {
     name: "get_data_freshness",
     description:
-      "Return the platform manifest including last_updated_utc, schema_version, per-feed health flags (Open-Meteo, CAMS, climatology, WeatherNext 2), and CC BY 4.0 attribution metadata.",
+      "Return the platform manifest including last_updated_utc, schema_version, per-feed health flags (Open-Meteo, CAMS, climatology), and CC BY 4.0 attribution metadata.",
     inputSchema: {
       type: "object",
       properties: {},

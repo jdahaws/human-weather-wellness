@@ -1,11 +1,11 @@
-"""Canonical data attribution metadata (CC BY 4.0 Open-Meteo + Copernicus + optional WeatherNext 2)."""
+"""Canonical data attribution metadata (CC BY 4.0 Open-Meteo + Copernicus)."""
 
 from __future__ import annotations
 
 from typing import Any
 
 
-def build_attribution(*, weathernext2_enabled: bool = False, era5_enabled: bool = False, year: int = 2026) -> dict[str, Any]:
+def build_attribution(*, era5_enabled: bool = False, year: int = 2026) -> dict[str, Any]:
     """Return structured attribution required across API responses, MCP outputs, and web UI."""
     sources = [
         {
@@ -30,16 +30,6 @@ def build_attribution(*, weathernext2_enabled: bool = False, era5_enabled: bool 
                 "url": "https://cds.climate.copernicus.eu/",
             }
         )
-    if weathernext2_enabled:
-        sources.append(
-            {
-                "name": "Google DeepMind WeatherNext 2",
-                "license": "WeatherNext Data Terms",
-                "notice": "Probabilistic meteorological ensemble exceedance guidance incorporates WeatherNext 2 forecasts.",
-                "url": "https://deepmind.google/science/weathernext/",
-            }
-        )
-
     return {
         "license": "CC BY 4.0",
         "non_commercial": True,

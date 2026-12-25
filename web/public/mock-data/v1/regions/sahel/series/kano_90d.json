@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "region_id": "sahel",
   "index_module": "harmattan_v1",
-  "generated_at_utc": "2026-12-24T23:50:04Z",
+  "generated_at_utc": "2026-12-25T00:04:57Z",
   "reference_date_utc": "2026-12-24",
   "attribution": {
     "license": "CC BY 4.0",
@@ -20,12 +20,6 @@
         "license": "Copernicus License",
         "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
         "url": "https://atmosphere.copernicus.eu/"
-      },
-      {
-        "name": "Google DeepMind WeatherNext 2",
-        "license": "WeatherNext Data Terms",
-        "notice": "Probabilistic meteorological ensemble exceedance guidance incorporates WeatherNext 2 forecasts.",
-        "url": "https://deepmind.google/science/weathernext/"
       }
     ]
   },

@@ -138,7 +138,6 @@ def assemble_city_output(
     scored_days: list[dict[str, Any]],
     baselines: BaselineStore,
     reference_date: date,
-    ensemble_exceedance: dict[str, Any] | None,
 ) -> ScoredCityOutput:
     """Assemble standardized summary, 90-day series, and flat CSV archive row for any region."""
     past_days = [d for d in scored_days if d["dt"] <= reference_date]
@@ -233,7 +232,6 @@ def assemble_city_output(
             "risk_p50_baseline": c_clim.risk_p50,
             "risk_p90_baseline": c_clim.risk_p90,
         },
-        "ensemble_exceedance": ensemble_exceedance,
         "outlook_14d": outlook_payload,
     }
 

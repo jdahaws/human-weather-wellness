@@ -4,7 +4,7 @@
   "region_name": "South Asia Wet-Bulb Heat",
   "index_module": "wet_bulb_v1",
   "index_name": "Humid Heat Stress Index",
-  "generated_at_utc": "2026-12-24T23:50:04Z",
+  "generated_at_utc": "2026-12-25T00:04:57Z",
   "reference_date_utc": "2026-12-24",
   "latest_archive_date": "2026-12-24",
   "disclaimer": "Tracks outdoor atmospheric humid-heat stress (Stull wet-bulb temperature, overnight thermal recovery deficit, multi-day heatwave persistence, and peak solar/thermal load). This is NOT a clinical heat-stroke surveillance system or medical guidance.",
@@ -24,12 +24,6 @@
         "license": "Copernicus License",
         "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
         "url": "https://atmosphere.copernicus.eu/"
-      },
-      {
-        "name": "Google DeepMind WeatherNext 2",
-        "license": "WeatherNext Data Terms",
-        "notice": "Probabilistic meteorological ensemble exceedance guidance incorporates WeatherNext 2 forecasts.",
-        "url": "https://deepmind.google/science/weathernext/"
       }
     ]
   },
@@ -131,20 +125,6 @@
         "wind_zscore": null,
         "risk_p50_baseline": null,
         "risk_p90_baseline": null
-      },
-      "ensemble_exceedance": {
-        "source": "WeatherNext 2 (mock)",
-        "available": true,
-        "primary_label": "14d Tw ≥ 27.5°C Odds",
-        "prob_primary_7d": 0.98,
-        "prob_primary_10d": 0.98,
-        "prob_primary_14d": 0.98,
-        "prob_rh_below_20_7d": null,
-        "prob_rh_below_20_10d": null,
-        "prob_rh_below_20_14d": null,
-        "prob_harmattan_wind_7d": null,
-        "prob_harmattan_wind_14d": null,
-        "note": "Ensemble probability of daily max Stull wet-bulb temperature exceeding 27.5°C."
       },
       "outlook_14d": [
         {
@@ -422,20 +402,6 @@
         "risk_p50_baseline": null,
         "risk_p90_baseline": null
       },
-      "ensemble_exceedance": {
-        "source": "WeatherNext 2 (mock)",
-        "available": true,
-        "primary_label": "14d Tw ≥ 27.5°C Odds",
-        "prob_primary_7d": 0.98,
-        "prob_primary_10d": 0.98,
-        "prob_primary_14d": 0.98,
-        "prob_rh_below_20_7d": null,
-        "prob_rh_below_20_10d": null,
-        "prob_rh_below_20_14d": null,
-        "prob_harmattan_wind_7d": null,
-        "prob_harmattan_wind_14d": null,
-        "note": "Ensemble probability of daily max Stull wet-bulb temperature exceeding 27.5°C."
-      },
       "outlook_14d": [
         {
           "date": "2026-12-25",
@@ -711,20 +677,6 @@
         "wind_zscore": null,
         "risk_p50_baseline": null,
         "risk_p90_baseline": null
-      },
-      "ensemble_exceedance": {
-        "source": "WeatherNext 2 (mock)",
-        "available": true,
-        "primary_label": "14d Tw ≥ 27.5°C Odds",
-        "prob_primary_7d": 0.98,
-        "prob_primary_10d": 0.98,
-        "prob_primary_14d": 0.98,
-        "prob_rh_below_20_7d": null,
-        "prob_rh_below_20_10d": null,
-        "prob_rh_below_20_14d": null,
-        "prob_harmattan_wind_7d": null,
-        "prob_harmattan_wind_14d": null,
-        "note": "Ensemble probability of daily max Stull wet-bulb temperature exceeding 27.5°C."
       },
       "outlook_14d": [
         {
@@ -1002,20 +954,6 @@
         "risk_p50_baseline": null,
         "risk_p90_baseline": null
       },
-      "ensemble_exceedance": {
-        "source": "WeatherNext 2 (mock)",
-        "available": true,
-        "primary_label": "14d Tw ≥ 27.5°C Odds",
-        "prob_primary_7d": 0.98,
-        "prob_primary_10d": 0.98,
-        "prob_primary_14d": 0.98,
-        "prob_rh_below_20_7d": null,
-        "prob_rh_below_20_10d": null,
-        "prob_rh_below_20_14d": null,
-        "prob_harmattan_wind_7d": null,
-        "prob_harmattan_wind_14d": null,
-        "note": "Ensemble probability of daily max Stull wet-bulb temperature exceeding 27.5°C."
-      },
       "outlook_14d": [
         {
           "date": "2026-12-25",
@@ -1290,20 +1228,6 @@
         "wind_zscore": null,
         "risk_p50_baseline": null,
         "risk_p90_baseline": null
-      },
-      "ensemble_exceedance": {
-        "source": "WeatherNext 2 (mock)",
-        "available": true,
-        "primary_label": "14d Tw ≥ 27.5°C Odds",
-        "prob_primary_7d": 0.1,
-        "prob_primary_10d": 0.1,
-        "prob_primary_14d": 0.1,
-        "prob_rh_below_20_7d": null,
-        "prob_rh_below_20_10d": null,
-        "prob_rh_below_20_14d": null,
-        "prob_harmattan_wind_7d": null,
-        "prob_harmattan_wind_14d": null,
-        "note": "Ensemble probability of daily max Stull wet-bulb temperature exceeding 27.5°C."
       },
       "outlook_14d": [
         {

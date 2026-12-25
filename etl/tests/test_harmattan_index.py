@@ -95,7 +95,7 @@ def test_full_vs_met_only_coverage_transition() -> None:
         ),
     ]
 
-    out = score_harmattan_city(region, city, obs, baselines, date(2026, 12, 24), None)
+    out = score_harmattan_city(region, city, obs, baselines, date(2026, 12, 24))
     assert out.summary["current"]["data_coverage"] == "full"
     assert out.summary["current"]["tier"] in ("High", "Extreme")
     assert out.summary["outlook_14d"][0]["data_coverage"] == "met_only"

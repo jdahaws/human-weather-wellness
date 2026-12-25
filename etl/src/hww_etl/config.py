@@ -62,9 +62,6 @@ class RuntimeSettings:
     r2_bucket_name: str | None
     gee_project_id: str | None
     gee_service_account_key_path: str | None
-    weathernext2_enabled: bool
-    weathernext2_source: str
-    weathernext2_gee_collection: str
     healthcheck_ping_url: str | None
 
 
@@ -141,12 +138,6 @@ def load_config(repo_root: Path | None = None) -> AppConfig:
         r2_bucket_name=os.getenv("R2_BUCKET_NAME") or None,
         gee_project_id=os.getenv("GEE_PROJECT_ID") or None,
         gee_service_account_key_path=os.getenv("GEE_SERVICE_ACCOUNT_KEY_PATH") or None,
-        weathernext2_enabled=os.getenv("WEATHERNEXT2_ENABLED", "false").lower() in ("1", "true", "yes"),
-        weathernext2_source=os.getenv("WEATHERNEXT2_SOURCE", "gee"),
-        weathernext2_gee_collection=os.getenv(
-            "WEATHERNEXT2_GEE_COLLECTION",
-            "projects/gcp-public-data-weathernext/assets/weathernext_2_0_0",
-        ),
         healthcheck_ping_url=os.getenv("HEALTHCHECK_PING_URL") or None,
     )
 

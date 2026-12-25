@@ -109,21 +109,6 @@ export interface OutlookDay {
   precip_sum_mm?: number | null;
 }
 
-export interface EnsembleExceedance {
-  source: string;
-  available: boolean;
-  primary_label?: string;
-  prob_primary_7d?: number | null;
-  prob_primary_10d?: number | null;
-  prob_primary_14d?: number | null;
-  prob_rh_below_20_7d: number | null;
-  prob_rh_below_20_10d: number | null;
-  prob_rh_below_20_14d: number | null;
-  prob_harmattan_wind_7d: number | null;
-  prob_harmattan_wind_14d: number | null;
-  note?: string;
-}
-
 export interface CitySummary {
   slug: string;
   name: string;
@@ -158,7 +143,6 @@ export interface CitySummary {
     risk_p50_baseline: number | null;
     risk_p90_baseline: number | null;
   };
-  ensemble_exceedance: EnsembleExceedance | null;
   outlook_14d: OutlookDay[];
 }
 

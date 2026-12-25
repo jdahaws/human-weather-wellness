@@ -159,16 +159,16 @@ export function CityDetailPanel({
   };
 
   // Module-aware KPI stat tiles
-  const exceedancePct =
-    city.ensemble_exceedance?.available &&
-    (city.ensemble_exceedance.prob_primary_14d ?? city.ensemble_exceedance.prob_rh_below_20_14d) != null
-      ? `${Math.round(
-          ((city.ensemble_exceedance.prob_primary_14d ??
-            city.ensemble_exceedance.prob_rh_below_20_14d) as number) * 100
-        )}%`
-      : "N/A";
-
   const kpiTiles = useMemo(() => {
+    // Peak over the days scored the same way as today, so the number is comparable with today's score
+    const peakTile = {
+      label: "Forecast Peak",
+      value: city.trend_10d ? `${Math.round(city.trend_10d.peak_score)}/100` : "—",
+      sub: city.trend_10d
+        ? `${formatShortDate(city.trend_10d.peak_date)} · within next ${city.trend_10d.days_compared} days`
+        : "Not enough comparable forecast days",
+    };
+
     if (indexModule === "wet_bulb_v1") {
       return [
         {
@@ -186,11 +186,7 @@ export function CityDetailPanel({
           value: metrics.streak_days != null ? `${metrics.streak_days}d` : "—",
           sub: "Tw ≥ 26.5°C or Tmax ≥ 39°C",
         },
-        {
-          label: city.ensemble_exceedance?.primary_label ?? "14d Tw ≥ 27.5°C",
-          value: exceedancePct,
-          sub: city.ensemble_exceedance?.source ?? "WeatherNext 2",
-        },
+        peakTile,
       ];
     }
 
@@ -211,11 +207,7 @@ export function CityDetailPanel({
           value: metrics.streak_days != null ? `${metrics.streak_days}d` : "—",
           sub: `Mean RH ${metrics.rh_mean_pct?.toFixed(0) ?? "—"}%`,
         },
-        {
-          label: city.ensemble_exceedance?.primary_label ?? "14d Window Odds",
-          value: exceedancePct,
-          sub: city.ensemble_exceedance?.source ?? "WeatherNext 2",
-        },
+        peakTile,
       ];
     }
 
@@ -236,11 +228,7 @@ export function CityDetailPanel({
           value: metrics.diurnal_swing_c != null ? `${metrics.diurnal_swing_c.toFixed(1)}°C` : "—",
           sub: `Rain ${metrics.precip_sum_mm?.toFixed(1) ?? "—"} mm · ${metrics.temp_min_c?.toFixed(0) ?? "—"}–${metrics.temp_max_c?.toFixed(0) ?? "—"}°C`,
         },
-        {
-          label: city.ensemble_exceedance?.primary_label ?? "14d Stagnation",
-          value: exceedancePct,
-          sub: city.ensemble_exceedance?.source ?? "WeatherNext 2",
-        },
+        peakTile,
       ];
     }
 
@@ -261,13 +249,9 @@ export function CityDetailPanel({
         value: metrics.diurnal_swing_c !== null ? `${metrics.diurnal_swing_c.toFixed(1)}°C` : "—",
         sub: `${metrics.temp_min_c ?? "—"}°C – ${metrics.temp_max_c ?? "—"}°C`,
       },
-      {
-        label: city.ensemble_exceedance?.primary_label ?? "14d RH <20% Odds",
-        value: exceedancePct,
-        sub: city.ensemble_exceedance?.source ?? "WeatherNext 2",
-      },
+      peakTile,
     ];
-  }, [indexModule, metrics, city.ensemble_exceedance, exceedancePct]);
+  }, [indexModule, metrics, city.trend_10d]);
 
   const hasMetOnlyTail = Boolean(metOnlyStart);
   const hasClimatology = chartData.some((d) => d.clim_range !== null);

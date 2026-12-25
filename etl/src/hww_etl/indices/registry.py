@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
-from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
 from hww_etl.indices.arbovirus import score_arbovirus_city
@@ -16,7 +15,7 @@ from hww_etl.models import DailyObservation
 from hww_etl.sources.gee_era5 import BaselineStore
 
 CityScorer = Callable[
-    [RegionConfig, CityConfig, list[DailyObservation], BaselineStore, date, dict[str, Any] | None],
+    [RegionConfig, CityConfig, list[DailyObservation], BaselineStore, date],
     ScoredCityOutput,
 ]
 

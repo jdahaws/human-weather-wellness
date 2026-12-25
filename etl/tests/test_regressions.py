@@ -30,7 +30,7 @@ REGION_IDS = ["sahel", "south-asia-heat", "tropical-arbovirus", "urban-smoke-bas
 def cfg(tmp_path: Path) -> AppConfig:
     base = load_config()
     return dataclasses.replace(
-        base, settings=dataclasses.replace(base.settings, state_dir=tmp_path / "state", weathernext2_enabled=False)
+        base, settings=dataclasses.replace(base.settings, state_dir=tmp_path / "state")
     )
 
 
@@ -40,7 +40,7 @@ def _today() -> date:
 
 def _score(cfg: AppConfig, region_id: str, obs: list[DailyObservation], ref: date = REF) -> Any:
     region = cfg.get_region(region_id)
-    return get_city_scorer(region.index_module)(region, region.cities[0], obs, BaselineStore({}), ref, None)
+    return get_city_scorer(region.index_module)(region, region.cities[0], obs, BaselineStore({}), ref)
 
 
 def _mock_obs(cfg: AppConfig, region_id: str, ref: date = REF) -> list[DailyObservation]:

@@ -195,7 +195,6 @@ def score_arbovirus_city(
     observations: list[DailyObservation],
     baselines: BaselineStore,
     reference_date: date,
-    ensemble_exceedance: dict[str, Any] | None,
 ) -> ScoredCityOutput:
     """Score a city's full observed + forecast timeline under `arbovirus_v1`."""
     w = region.thresholds.get(
@@ -268,5 +267,4 @@ def score_arbovirus_city(
         scored_days=scored_days,
         baselines=baselines,
         reference_date=reference_date,
-        ensemble_exceedance=ensemble_exceedance,
     )

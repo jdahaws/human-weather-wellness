@@ -10,9 +10,12 @@
 
 export type ActiveTab = "monitor" | "methodology" | "privacy";
 
-export interface InitialRoute {
+export interface Route {
   tab: ActiveTab;
+  /** URL path this route is reached at. */
+  path: string;
   regionId: string;
+  /** Set only when the URL names a city; region pages show their top-ranked city instead. */
   citySlug: string | null;
 }
 
@@ -23,34 +26,25 @@ const KNOWN_REGIONS = new Set([
   "urban-smoke-basins",
 ]);
 
-export function parseInitialRoute(): InitialRoute {
-  if (typeof window === "undefined") {
-    return { tab: "monitor", regionId: "sahel", citySlug: null };
+const HOME: Route = { tab: "monitor", path: "/", regionId: "sahel", citySlug: null };
+
+export function parseRoute(pathname: string): Route {
+  const path = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  if (path === "/methodology") return { ...HOME, tab: "methodology", path };
+  if (path === "/privacy-policy") return { ...HOME, tab: "privacy", path };
+
+  const match = path.match(/^\/regions\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/);
+  if (match && KNOWN_REGIONS.has(match[1])) {
+    return { tab: "monitor", path, regionId: match[1], citySlug: match[2] ?? null };
   }
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/methodology") {
-    return { tab: "methodology", regionId: "sahel", citySlug: null };
-  }
-  if (path === "/privacy-policy") {
-    return { tab: "privacy", regionId: "sahel", citySlug: null };
-  }
-  const match = path.match(/^\/regions\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/i);
-  if (match) {
-    const reg = match[1].toLowerCase();
-    const city = match[2] ? match[2].toLowerCase() : null;
-    if (KNOWN_REGIONS.has(reg)) {
-      return { tab: "monitor", regionId: reg, citySlug: city };
-    }
-  }
-  return { tab: "monitor", regionId: "sahel", citySlug: null };
+  return HOME;
 }
 
 export function syncSeoHead(options: {
-  tab: ActiveTab;
-  regionId: string;
+  route: Route;
   regionName?: string;
   indexName?: string;
-  citySlug?: string | null;
+  /** Pass only when the URL names a city that exists. */
   cityName?: string;
   cityCountry?: string;
   riskScore?: number | null;
@@ -58,37 +52,31 @@ export function syncSeoHead(options: {
 }): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  let path = "/";
+  const { tab, regionId, citySlug } = options.route;
+  let path = options.route.path;
   let title = "Human Weather Wellness Monitor — Atmospheric Exposure Risk Across 4 Climate Belts";
   let description =
     "Strictly non-commercial atmospheric exposure monitor tracking West Africa Sahel Harmattan dust, South Asia wet-bulb heat stress, Tropical arbovirus windows, and Urban smoke inversion basins (CC BY 4.0).";
 
-  if (options.tab === "methodology") {
-    path = "/methodology";
+  if (tab === "methodology") {
     title = "Methodology, Formulas & Remote MCP — Human Weather Wellness Monitor";
     description =
       "Transparent 0-100 risk formulas for Harmattan dust, Stull wet-bulb heat, Aedes climate windows, and smoke basins, plus authless Streamable HTTP /mcp connection guide.";
-  } else if (options.tab === "privacy") {
-    path = "/privacy-policy";
+  } else if (tab === "privacy") {
     title = "Privacy Policy — Human Weather Wellness Monitor";
     description =
       "Privacy policy and cookie/site-state disclosure for the strictly non-commercial, zero-tracking Human Weather Wellness Monitor.";
-  } else if (options.regionName && options.citySlug && options.cityName) {
-    path = `/regions/${options.regionId}/${options.citySlug}`;
+  } else if (options.regionName && citySlug && options.cityName) {
     const scorePart =
       options.riskScore != null && options.tier
         ? ` (${Math.round(options.riskScore)}/100 ${options.tier})`
         : "";
     title = `${options.cityName}, ${options.cityCountry ?? ""} — ${options.indexName ?? options.regionName}${scorePart} | Human Weather Wellness Monitor`;
     description = `Daily atmospheric exposure telemetry and 14-day outlook for ${options.cityName} under ${options.indexName ?? options.regionName}. Non-commercial Open-Meteo CC BY 4.0 dataset.`;
-  } else if (options.regionName) {
-    path = `/regions/${options.regionId}`;
+  } else if (options.regionName && path !== "/") {
+    path = `/regions/${regionId}`; // also covers unknown city names in the URL
     title = `${options.regionName} (${options.indexName ?? "Atmospheric Risk"}) — Human Weather Wellness Monitor`;
     description = `Live 0-100 atmospheric exposure scores, 90-day curves, and 14-day forecast outlooks for ${options.regionName}. Open REST API, CSV archives, and Remote MCP.`;
-  }
-
-  if (window.location.pathname !== path) {
-    window.history.replaceState(null, "", path);
   }
 
   document.title = title;
@@ -98,8 +86,11 @@ export function syncSeoHead(options: {
     metaDesc.setAttribute("content", description);
   }
 
-  const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) {
-    canonical.setAttribute("href", `${window.location.origin}${path}`);
+  let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.appendChild(canonical);
   }
+  canonical.href = `${window.location.origin}${path}`;
 }

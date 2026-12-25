@@ -18,7 +18,6 @@ Ubuntu Desktop (Daily systemd timer / cron)
   └─ etl/ (Python + uv)
        ├─ Open-Meteo Forecast (14d ahead) & CAMS Air Quality (~4 full days ahead)  [CC BY 4.0, no key]
        ├─ Optional 1991–2020 ERA5-Land baselines (not published until really computed)
-       ├─ WeatherNext 2 (optional pluggable 15d meteorological ensemble adapter)
        ├─ Local rolling state cache (.hww-state/) so 90d history survives outages
        └─ Schema-validated JSON + archive CSV ─▶ Cloudflare R2 (hww-data, manifest uploaded last)
 
@@ -101,7 +100,6 @@ Optional keys:
   uv run hww-etl compute-baselines --region sahel
   ```
   This enables temperature and humidity anomalies only. Risk-score percentiles stay empty because ERA5-Land lacks the inputs the indices need.
-- **WeatherNext 2 (optional):** Set `WEATHERNEXT2_ENABLED=true` and `WEATHERNEXT2_GEE_COLLECTION=...` when provisioned.
 - **Dead-man's-switch alert (recommended):** Create a free check at [healthchecks.io](https://healthchecks.io/) and paste its ping URL into `HEALTHCHECK_PING_URL`.
 
 Test a live fetch locally before enabling uploads:

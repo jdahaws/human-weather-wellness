@@ -190,10 +190,7 @@ export function HeaderBar({
                 id={`region-pill-${region.id}`}
                 type="button"
                 disabled={isPlanned}
-                onClick={() => {
-                  onSelectRegion(region.id);
-                  onSelectTab("monitor");
-                }}
+                onClick={() => onSelectRegion(region.id)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   isSelected
                     ? "border-[#8f3d1e] bg-[#8f3d1e] text-white"

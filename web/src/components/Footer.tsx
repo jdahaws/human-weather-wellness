@@ -62,6 +62,23 @@ export function Footer({ manifest, onOpenPrivacy }: FooterProps) {
               Privacy Policy
             </a>
             <a
+              id="footer-feedback-link"
+              href="https://github.com/jdahaws/human-weather-wellness/issues/new"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[var(--color-ink)] underline-offset-2 hover:text-[#8f3d1e] hover:underline"
+            >
+              Questions, corrections or ideas
+            </a>
+            <a
+              href="https://github.com/jdahaws/human-weather-wellness"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#8f3d1e] underline-offset-2 hover:underline"
+            >
+              Source code
+            </a>
+            <a
               href="https://open-meteo.com/en/terms"
               target="_blank"
               rel="noreferrer"

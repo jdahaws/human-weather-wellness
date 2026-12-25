@@ -26,4 +26,3 @@ Meteorological and air quality data served by this platform incorporates:
 - Open-Meteo (https://open-meteo.com/) licensed under CC BY 4.0 (strictly non-commercial tier).
 - Copernicus Atmosphere Monitoring Service (CAMS) information (modified).
 - Copernicus Climate Change Service (C3S) ERA5-Land climatology baselines (modified).
-- Optional WeatherNext 2 ensemble guidance (Google DeepMind), when enabled.

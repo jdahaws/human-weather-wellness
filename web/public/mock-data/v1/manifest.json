@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
-  "generated_at_utc": "2026-12-24T23:50:04Z",
-  "last_updated_utc": "2026-12-24T23:50:04Z",
+  "generated_at_utc": "2026-12-25T00:04:57Z",
+  "last_updated_utc": "2026-12-25T00:04:57Z",
   "run_mode": "mock",
   "freshness_thresholds_hours": {
     "fresh_max": 30,
@@ -9,29 +9,23 @@
   },
   "sources_used": [
     "Open-Meteo Forecast API (CC BY 4.0)",
-    "Open-Meteo CAMS Air Quality API (CC BY 4.0 / Copernicus CAMS)",
-    "Google DeepMind WeatherNext 2 (15-day meteorological ensemble)"
+    "Open-Meteo CAMS Air Quality API (CC BY 4.0 / Copernicus CAMS)"
   ],
   "feed_status": {
     "open_meteo_forecast": {
       "status": "mock",
-      "checked_at_utc": "2026-12-24T23:50:04Z",
+      "checked_at_utc": "2026-12-25T00:04:57Z",
       "detail": "Synthetic 4-region atmospheric fixture (--mock)"
     },
     "open_meteo_air_quality": {
       "status": "mock",
-      "checked_at_utc": "2026-12-24T23:50:04Z",
+      "checked_at_utc": "2026-12-25T00:04:57Z",
       "detail": "Synthetic CAMS dust/PM2.5/CO fixture (5-day forecast horizon)"
     },
     "gee_era5_land_baselines": {
       "status": "disabled",
-      "checked_at_utc": "2026-12-24T23:50:04Z",
+      "checked_at_utc": "2026-12-25T00:04:57Z",
       "detail": "No measured climatology baselines yet, so no seasonal comparison is published."
-    },
-    "weathernext_2": {
-      "status": "mock",
-      "checked_at_utc": "2026-12-24T23:50:04Z",
-      "detail": "Synthetic 15-day meteorological ensemble exceedance odds across all active regions."
     }
   },
   "attribution": {
@@ -50,12 +44,6 @@
         "license": "Copernicus License",
         "notice": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (via Open-Meteo Air Quality API).",
         "url": "https://atmosphere.copernicus.eu/"
-      },
-      {
-        "name": "Google DeepMind WeatherNext 2",
-        "license": "WeatherNext Data Terms",
-        "notice": "Probabilistic meteorological ensemble exceedance guidance incorporates WeatherNext 2 forecasts.",
-        "url": "https://deepmind.google/science/weathernext/"
       }
     ]
   },
@@ -68,7 +56,7 @@
       "status": "active",
       "index_module": "harmattan_v1",
       "index_name": "Harmattan Health Risk Index",
-      "last_updated_utc": "2026-12-24T23:50:04Z",
+      "last_updated_utc": "2026-12-25T00:04:57Z",
       "latest_archive_date": "2026-12-24",
       "available_archives": [
         "2026-12-24"
@@ -124,7 +112,7 @@
       "status": "active",
       "index_module": "wet_bulb_v1",
       "index_name": "Humid Heat Stress Index",
-      "last_updated_utc": "2026-12-24T23:50:04Z",
+      "last_updated_utc": "2026-12-25T00:04:57Z",
       "latest_archive_date": "2026-12-24",
       "available_archives": [
         "2026-12-24"
@@ -180,7 +168,7 @@
       "status": "active",
       "index_module": "arbovirus_v1",
       "index_name": "Vector Climate Suitability Index",
-      "last_updated_utc": "2026-12-24T23:50:04Z",
+      "last_updated_utc": "2026-12-25T00:04:57Z",
       "latest_archive_date": "2026-12-24",
       "available_archives": [
         "2026-12-24"
@@ -236,7 +224,7 @@
       "status": "active",
       "index_module": "smoke_basin_v1",
       "index_name": "Basin Smoke Exposure Index",
-      "last_updated_utc": "2026-12-24T23:50:04Z",
+      "last_updated_utc": "2026-12-25T00:04:57Z",
       "latest_archive_date": "2026-12-24",
       "available_archives": [
         "2026-12-24"
