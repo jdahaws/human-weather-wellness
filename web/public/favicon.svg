@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The header's wind icon, reduced to two gusts so it stays clear at 16px -->
+  <rect width="32" height="32" rx="7" fill="#8f3d1e"/>
+  <g fill="none" stroke="#fbf3e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 14.5H20a4.5 4.5 0 1 0-4.5-4.5"/>
+    <path d="M5.5 20.5H23a3.25 3.25 0 1 1-3.25 3.25"/>
+  </g>
+</svg>
