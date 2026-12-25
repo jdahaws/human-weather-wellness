@@ -16,8 +16,8 @@ An open-source, strictly **non-commercial**, zero-cost atmospheric exposure plat
 ```text
 Ubuntu Desktop (Daily systemd timer / cron)
   └─ etl/ (Python + uv)
-       ├─ Open-Meteo Forecast (16d) & CAMS Air Quality (5d)  [CC BY 4.0, no key]
-       ├─ GEE ECMWF/ERA5_LAND/DAILY_AGGR (precomputed 1991–2020 baselines)
+       ├─ Open-Meteo Forecast (14d ahead) & CAMS Air Quality (~4 full days ahead)  [CC BY 4.0, no key]
+       ├─ Optional 1991–2020 ERA5-Land baselines (not published until really computed)
        ├─ WeatherNext 2 (optional pluggable 15d meteorological ensemble adapter)
        ├─ Local rolling state cache (.hww-state/) so 90d history survives outages
        └─ Schema-validated JSON + archive CSV ─▶ Cloudflare R2 (hww-data, manifest uploaded last)
@@ -39,7 +39,7 @@ Cloudflare Free Tier (Single Worker + Static Assets)
 | Path | Purpose |
 | :--- | :--- |
 | `config/regions.json` | Declarative regions (active & planned), city coordinates/buffers, and index thresholds |
-| `config/baselines/` | Precomputed 1991–2020 ERA5-Land climatology JSON baselines |
+| `config/baselines/` | Placeholder climatology (`seeded_climatology`), never published; replace with `compute-baselines` |
 | `schemas/` | Draft 2020-12 JSON Schemas + shared TypeScript definitions (`types.ts`) |
 | `etl/` | Python 3.12 (`uv`) daily ETL pipeline, `harmattan_v1` scorer, R2 uploader, and Ubuntu `systemd` units |
 | `worker/` | Unified Cloudflare Worker serving REST API v1, Remote `/mcp`, and Static Assets |
@@ -54,17 +54,17 @@ Cloudflare Free Tier (Single Worker + Static Assets)
 cd etl
 uv sync --extra dev
 uv run pytest
-uv run hww-etl run --mock --local-only
-uv run hww-etl validate
+uv run hww-etl run --mock
+uv run hww-etl validate --data-dir ../dist-data/mock
 ```
-Outputs are written to `dist-data/v1/` (regional summary, 5× 90-day city series, daily CSV archive, and `manifest.json`).
+Mock data is never uploaded. Outputs are written to `dist-data/mock/v1/` (regional summary, 5× 90-day city series, daily CSV archive, and `manifest.json`).
 
 ### Run the Cloudflare Worker Locally (REST + `/mcp`)
 ```bash
 cd worker
 npm install
 npm run test
-npm run seed:local-r2     # Loads dist-data/v1/ into local Wrangler R2 emulation
+npm run seed:local-r2 -- --mock   # Loads dist-data/mock/v1/ (omit --mock for live dist-data/v1/)
 npm run dev               # Starts Worker on http://127.0.0.1:8787
 ```
 
@@ -100,6 +100,7 @@ Optional keys:
   ```bash
   uv run hww-etl compute-baselines --region sahel
   ```
+  This enables temperature and humidity anomalies only. Risk-score percentiles stay empty because ERA5-Land lacks the inputs the indices need.
 - **WeatherNext 2 (optional):** Set `WEATHERNEXT2_ENABLED=true` and `WEATHERNEXT2_GEE_COLLECTION=...` when provisioned.
 - **Dead-man's-switch alert (recommended):** Create a free check at [healthchecks.io](https://healthchecks.io/) and paste its ping URL into `HEALTHCHECK_PING_URL`.
 
@@ -109,6 +110,12 @@ cd etl
 uv run hww-etl run --local-only   # Fetches live Open-Meteo Forecast + CAMS Air Quality
 uv run hww-etl run                # Fetches live data and uploads to Cloudflare R2
 ```
+
+What to expect from daily runs:
+- **One city fails:** its cached data is used, marked `stale` for up to 2 days and then `unavailable`. Other cities publish normally.
+- **Every city fails:** nothing is published, and the run exits with an error.
+- **Missing inputs:** the score is `null` (`unavailable`), never "Low".
+- **`--date YYYY-MM-DD`:** backfills a past day into `dist-data/backfill/<date>/`. It never uploads or changes the cache.
 
 ### Step B — Schedule Daily Runs (Recommended: `systemd` User Timer)
 A `systemd` user timer with `Persistent=true` is preferred over plain `cron` on a desktop because missed runs catch up automatically when the Ubuntu machine wakes up.
@@ -151,7 +158,7 @@ systemctl --user list-timers hww-etl.timer
    ```
 4. **Attach your custom domain** in Cloudflare Dashboard → Workers & Pages → `human-weather-wellness` → Settings → Domains & Routes.
 5. **Protect your free tier with a free Cloudflare WAF Rate Limit rule:**
-   In Cloudflare Dashboard → Security → WAF → Rate limiting rules, add one free rule matching URI Path starts with `/api/` OR equals `/mcp` (e.g., 60 requests / 10 seconds per IP → Block for 60s). Static assets are served ahead of the Worker (`run_worker_first = ["/api/*", "/mcp"]`) and remain free and unlimited.
+   In Cloudflare Dashboard → Security → WAF → Rate limiting rules, add one free rule matching URI Path starts with `/api/`, `/mcp`, `/llms` or `/.well-known/`, or equals `/sitemap.xml` or `/robots.txt` (e.g., 60 requests / 10 seconds per IP → Block for 60s). Static assets are served ahead of the Worker (see `run_worker_first` in `worker/wrangler.toml`) and remain free and unlimited.
 
 ---
 
@@ -168,4 +175,4 @@ To activate **South Asia Wet-Bulb Heat**, **Tropical Arbovirus Windows**, or **U
 
 - **Code:** MIT License (`LICENSE`).
 - **Open-Meteo (CC BY 4.0):** Weather & air quality forecast data provided by [Open-Meteo.com](https://open-meteo.com/en/terms) under **CC BY 4.0** (strictly non-commercial).
-- **Copernicus CAMS & C3S:** Contains modified Copernicus Atmosphere Monitoring Service (CAMS) and Copernicus Climate Change Service (C3S / ECMWF ERA5-Land) information.
+- **Copernicus CAMS & C3S:** Contains modified Copernicus Atmosphere Monitoring Service (CAMS) information.

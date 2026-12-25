@@ -49,7 +49,22 @@ export const TIER_STYLES: Record<RiskTier, TierStyle> = {
   },
 };
 
-export function trendMeta(direction: TrendDirection): {
+/** Neutral style for days with no score. Missing data must never look like "Low" risk. */
+export const NO_DATA_STYLE = {
+  label: "No data",
+  text: "text-[#59616c]",
+  bg: "bg-[#f0ece2]",
+  border: "border-[#dfd9cc]",
+  dot: "bg-[#8b919a]",
+  hex: "#8b919a",
+  barHex: "#8b919a",
+};
+
+export function tierStyle(tier: RiskTier | null) {
+  return tier ? TIER_STYLES[tier] : NO_DATA_STYLE;
+}
+
+export function trendMeta(direction: TrendDirection | undefined): {
   symbol: string;
   label: string;
   toneClass: string;
@@ -57,6 +72,8 @@ export function trendMeta(direction: TrendDirection): {
   switch (direction) {
     case "rising":
       return { symbol: "↗", label: "Rising", toneClass: "text-[#a93c0f]" };
+    case undefined:
+      return { symbol: "", label: "No trend", toneClass: "text-[#59616c]" };
     case "falling":
       return { symbol: "↘", label: "Easing", toneClass: "text-[#176450]" };
     default:

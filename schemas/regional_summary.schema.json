@@ -31,10 +31,10 @@
       "type": "object",
       "required": ["mean_score", "max_score", "highest_risk_city", "dominant_tier", "active_alerts_count"],
       "properties": {
-        "mean_score": { "type": "number", "minimum": 0, "maximum": 100 },
-        "max_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "mean_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "max_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
         "highest_risk_city": { "type": "string" },
-        "dominant_tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
+        "dominant_tier": { "type": ["string", "null"], "enum": ["Low", "Moderate", "High", "Extreme", null] },
         "active_alerts_count": { "type": "integer", "minimum": 0 }
       }
     },
@@ -64,6 +64,7 @@
             "type": "object",
             "required": [
               "date",
+              "data_status",
               "risk_score",
               "tier",
               "data_coverage",
@@ -75,9 +76,10 @@
             ],
             "properties": {
               "date": { "type": "string" },
-              "risk_score": { "type": "number", "minimum": 0, "maximum": 100 },
-              "tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
-              "data_coverage": { "type": "string", "enum": ["full", "met_only"] },
+              "data_status": { "type": "string", "enum": ["ok", "stale", "unavailable"] },
+              "risk_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "tier": { "type": ["string", "null"], "enum": ["Low", "Moderate", "High", "Extreme", null] },
+              "data_coverage": { "type": "string", "enum": ["full", "met_only", "unavailable"] },
               "primary_driver": { "type": "string" },
               "drivers": { "type": "array", "items": { "type": "string" } },
               "sub_scores": {
@@ -127,11 +129,12 @@
             }
           },
           "trend_10d": {
-            "type": "object",
-            "required": ["direction", "delta_points", "peak_score", "peak_date"],
+            "type": ["object", "null"],
+            "required": ["direction", "delta_points", "days_compared", "peak_score", "peak_date"],
             "properties": {
               "direction": { "type": "string", "enum": ["rising", "falling", "steady"] },
               "delta_points": { "type": "number" },
+              "days_compared": { "type": "integer", "minimum": 1 },
               "peak_score": { "type": "number" },
               "peak_date": { "type": "string" }
             }
@@ -139,7 +142,7 @@
           "climatology_anomaly": {
             "type": "object",
             "properties": {
-              "baseline_period": { "type": "string" },
+              "baseline_period": { "type": ["string", "null"] },
               "rh_zscore": { "type": ["number", "null"] },
               "temp_zscore": { "type": ["number", "null"] },
               "wind_zscore": { "type": ["number", "null"] },
@@ -172,9 +175,9 @@
               "properties": {
                 "date": { "type": "string" },
                 "day_offset": { "type": "integer" },
-                "risk_score": { "type": "number", "minimum": 0, "maximum": 100 },
-                "tier": { "type": "string", "enum": ["Low", "Moderate", "High", "Extreme"] },
-                "data_coverage": { "type": "string", "enum": ["full", "met_only"] },
+                "risk_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+                "tier": { "type": ["string", "null"], "enum": ["Low", "Moderate", "High", "Extreme", null] },
+                "data_coverage": { "type": "string", "enum": ["full", "met_only", "unavailable"] },
                 "rh_min_pct": { "type": ["number", "null"] },
                 "pm10_mean_ugm3": { "type": ["number", "null"] },
                 "pm25_mean_ugm3": { "type": ["number", "null"] },

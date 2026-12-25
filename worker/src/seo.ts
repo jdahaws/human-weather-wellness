@@ -29,7 +29,7 @@ function xmlEscape(str: string): string {
 export function handleRobotsTxt(origin: string): Response {
   const body = [
     "# Human Weather Wellness Monitor — Strictly Non-Commercial Open Atmospheric Data",
-    "# Data License: CC BY 4.0 (Open-Meteo + Copernicus CAMS/C3S ERA5-Land)",
+    "# Data License: CC BY 4.0 (Open-Meteo + Copernicus CAMS)",
     "",
     "User-agent: *",
     "Allow: /",
@@ -122,7 +122,7 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
   const lines: string[] = [
     "# Human Weather Wellness Monitor",
     "",
-    "> Strictly non-commercial, open-source atmospheric exposure platform tracking physiological weather stress across climate-vulnerable regions. Updated daily from Open-Meteo (CC BY 4.0), Copernicus CAMS, and 1991–2020 ECMWF ERA5-Land climatology baselines.",
+    "> Strictly non-commercial, open-source atmospheric exposure platform tracking physiological weather stress across climate-vulnerable regions. Updated daily from Open-Meteo (CC BY 4.0) and Copernicus CAMS.",
     "",
     `- **Disclaimer:** ${NON_CLINICAL_DISCLAIMER}`,
     `- **License & Attribution:** ${OPEN_METEO_ATTRIBUTION}`,
@@ -151,7 +151,7 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
     "",
     `- [Platform Manifest & Freshness](${origin}/api/v1/manifest): Feed health, timestamps, region catalog, and CC BY 4.0 attribution.`,
     `- [Regional Summary](${origin}/api/v1/regions/{region}/summary): Current 0–100 scores, vigilance tiers, drivers, sub-scores, and 14-day outlook.`,
-    `- [City 90-Day Time Series](${origin}/api/v1/regions/{region}/series/{city}): 76d observed + 14d forecast daily metrics + ERA5-Land P10–P90 climatology.`,
+    `- [City 90-Day Time Series](${origin}/api/v1/regions/{region}/series/{city}): 76d observed + 14d forecast daily metrics.`,
     `- [Raw Daily CSV Archive](${origin}/api/v1/regions/{region}/archive/{YYYY-MM-DD}.csv): Flat archival snapshot.`,
     "",
     "## Remote MCP Server (Authless Streamable HTTP)",
@@ -196,17 +196,25 @@ export async function handleLlmsFullTxt(origin: string, env: Env): Promise<Respo
 
   for (const summary of summaries) {
     if (!summary) continue;
+    const overview = summary.regional_overview;
     lines.push(`## ${summary.region_name} (\`${summary.region_id}\`) — ${summary.index_name}`);
     lines.push(
-      `Reference Date: ${summary.reference_date_utc} UTC | Regional Mean: **${summary.regional_overview.mean_score}/100 (${summary.regional_overview.dominant_tier})** | Peak: **${summary.regional_overview.highest_risk_city} (${summary.regional_overview.max_score})** | High/Extreme Cities: ${summary.regional_overview.active_alerts_count}/${summary.cities.length}`
+      `Reference Date: ${summary.reference_date_utc} UTC | Regional Mean: **${overview.mean_score === null ? "No data" : `${overview.mean_score}/100 (${overview.dominant_tier})`}** | Peak: **${overview.max_score === null ? "No data" : `${overview.highest_risk_city} (${overview.max_score})`}** | High/Extreme Cities: ${overview.active_alerts_count}/${summary.cities.length}`
     );
     lines.push("");
-    lines.push("| City | Country | Score (0-100) | Tier | Primary Driver | 10d Trend | API Series |");
+    lines.push("| City | Country | Score (0-100) | Tier | Primary Driver | Trend (points vs. today) | API Series |");
     lines.push("| :--- | :--- | :---: | :---: | :--- | :--- | :--- |");
     for (const c of summary.cities) {
       const seriesUrl = `${origin}/api/v1/regions/${summary.region_id}/series/${c.slug}`;
+      const { risk_score: score, data_status: status, date } = c.current;
+      const scoreCell =
+        score === null ? "No data" : `${score.toFixed(1)}${status === "stale" ? ` (from ${date})` : ""}`;
+      const trend = c.trend_10d;
+      const trendCell = trend
+        ? `${trend.direction} (${trend.delta_points >= 0 ? "+" : ""}${trend.delta_points.toFixed(0)}, next ${trend.days_compared}d)`
+        : "n/a";
       lines.push(
-        `| ${c.name} | ${c.country} | ${c.current.risk_score.toFixed(1)} | ${c.current.tier} | ${c.current.primary_driver} | ${c.trend_10d.direction} (${c.trend_10d.delta_points >= 0 ? "+" : ""}${c.trend_10d.delta_points.toFixed(0)}) | ${seriesUrl} |`
+        `| ${c.name} | ${c.country} | ${scoreCell} | ${c.current.tier ?? "Unavailable"} | ${c.current.primary_driver} | ${trendCell} | ${seriesUrl} |`
       );
     }
     lines.push("");

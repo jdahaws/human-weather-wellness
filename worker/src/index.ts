@@ -8,6 +8,7 @@ import {
   jsonResponse,
   r2Keys,
   serveR2Object,
+  withEdgeCache,
 } from "./r2";
 import {
   handleLlmsFullTxt,
@@ -37,13 +38,13 @@ export default {
         return handleRobotsTxt(origin);
       }
       if (pathname === "/sitemap.xml") {
-        return handleSitemapXml(origin, env);
+        return withEdgeCache(request, ctx, () => handleSitemapXml(origin, env));
       }
       if (pathname === "/llms.txt") {
-        return handleLlmsTxt(origin, env);
+        return withEdgeCache(request, ctx, () => handleLlmsTxt(origin, env));
       }
       if (pathname === "/llms-full.txt") {
-        return handleLlmsFullTxt(origin, env);
+        return withEdgeCache(request, ctx, () => handleLlmsFullTxt(origin, env));
       }
       if (pathname === "/.well-known/mcp.json") {
         return handleWellKnownMcp(origin);

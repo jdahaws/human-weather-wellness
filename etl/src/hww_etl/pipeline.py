@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import logging
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -22,6 +24,11 @@ from hww_etl.storage.writer import (
     write_region_artifacts,
 )
 
+logger = logging.getLogger(__name__)
+
+# Extra days fetched so the first published day already has a full 14-day rain window
+_WARMUP_DAYS = 14
+
 # Regions that require CAMS air quality API calls (others are 100% meteorological)
 _AEROSOL_MODULES = {"harmattan_v1", "smoke_basin_v1", "wet_bulb_v1"}
 
@@ -34,6 +41,11 @@ def _load_region_baselines(config: AppConfig, region: RegionConfig) -> BaselineS
     return BaselineStore({})
 
 
+def _load_previous_manifest(output_dir: Path) -> dict[str, Any]:
+    path = output_dir / "v1" / "manifest.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
 def run_pipeline(
     config: AppConfig,
     *,
@@ -43,18 +55,44 @@ def run_pipeline(
     region_filter: str | None = None,
     reference_date: date | None = None,
 ) -> dict[str, Any]:
-    """Run the daily ETL pipeline for active regions, write outputs, and optionally upload to R2."""
+    """Run the daily ETL pipeline for active regions, write outputs, and optionally upload to R2.
+
+    Mock runs and backfills (a past `reference_date`) are always local-only, and backfills leave
+    the rolling cache untouched.
+    """
     now_utc = datetime.now(UTC)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     ref_date = reference_date or now_utc.date()
     ref_str = ref_date.isoformat()
+    run_mode = "mock" if mock else "live"
+
+    if not mock and ref_date > now_utc.date():
+        raise ValueError(f"Reference date {ref_str} is in the future; forecasts can't be stored as observations.")
+    is_backfill = not mock and ref_date < now_utc.date()
+    if is_backfill and output_dir.resolve() == (config.settings.repo_root / "dist-data").resolve():
+        raise ValueError("Backfills can't write to dist-data, which holds the current live data. Use another --output-dir.")
+    if mock or is_backfill:
+        local_only = True
+
+    previous_manifest = _load_previous_manifest(output_dir)
+    if previous_manifest.get("run_mode", run_mode) != run_mode:
+        raise ValueError(
+            f"{output_dir} already holds {previous_manifest['run_mode']} data; "
+            f"use a different --output-dir for {run_mode} data so the two never mix."
+        )
 
     history_days = int(config.defaults.get("history_days", 76))
     forecast_days = int(config.defaults.get("forecast_days", 14))
     aq_forecast_days = int(config.defaults.get("air_quality_forecast_days", 5))
 
     wn2 = WeatherNext2Adapter(config.settings, mock_mode=mock)
-    attribution = build_attribution(weathernext2_enabled=wn2.is_enabled, year=ref_date.year)
+    region_baselines = {r.id: _load_region_baselines(config, r) for r in config.active_regions()}
+    measured_regions = [rid for rid, b in region_baselines.items() if b.is_measured]
+    attribution = build_attribution(
+        weathernext2_enabled=wn2.is_enabled,
+        era5_enabled=bool(measured_regions),
+        year=ref_date.year,
+    )
     state_cache = RollingStateCache(config.settings.state_dir)
 
     target_regions = (
@@ -75,9 +113,13 @@ def run_pipeline(
             "detail": "Synthetic CAMS dust/PM2.5/CO fixture (5-day forecast horizon)" if mock else "Open-Meteo CAMS /v1/air-quality",
         },
         "gee_era5_land_baselines": {
-            "status": "ok",
+            "status": "ok" if measured_regions else "disabled",
             "checked_at_utc": now_iso,
-            "detail": "Precomputed 1991-2020 ECMWF/ERA5_LAND/DAILY_AGGR baselines (4 regions)",
+            "detail": (
+                f"1991-2020 ERA5-Land baselines for: {', '.join(measured_regions)}"
+                if measured_regions
+                else "No measured climatology baselines yet, so no seasonal comparison is published."
+            ),
         },
         "weathernext_2": wn2.feed_status_entry(now_iso),
     }
@@ -85,6 +127,8 @@ def run_pipeline(
     region_archive_map: dict[str, list[str]] = {}
     written_files: list[Path] = []
     processed_regions: list[str] = []
+    weather_failures: list[str] = []
+    cities_fetched = 0
 
     with OpenMeteoClient() as om_client:
         for region in target_regions:
@@ -92,7 +136,7 @@ def run_pipeline(
                 continue
 
             scorer = get_city_scorer(region.index_module)
-            baselines = _load_region_baselines(config, region)
+            baselines = region_baselines[region.id]
             bearing_cfg = region.thresholds.get("harmattan_bearing_deg", {})
             bearing_min = float(bearing_cfg.get("min_cw", 345.0))
             bearing_max = float(bearing_cfg.get("max_cw", 75.0))
@@ -109,27 +153,36 @@ def run_pipeline(
                         city,
                         ref_date,
                         region=region,
-                        history_days=history_days,
+                        history_days=history_days + _WARMUP_DAYS,
                         forecast_days=forecast_days,
                         aq_forecast_days=aq_forecast_days,
                     )
                     combined = fresh_records
                 else:
-                    fresh_records, notes = om_client.fetch_city_daily(
-                        city,
-                        ref_date,
-                        past_days=history_days,
-                        forecast_days=forecast_days,
-                        aq_forecast_days=aq_forecast_days,
-                        include_air_quality=needs_aq,
-                        bearing_min_cw=bearing_min,
-                        bearing_max_cw=bearing_max,
-                    )
-                    if notes.get("air_quality", "ok") != "ok":
-                        aq_degraded = True
-                    combined = state_cache.merge_and_save(
-                        region.id, city.slug, fresh_records, ref_date
-                    )
+                    try:
+                        fresh_records, notes = om_client.fetch_city_daily(
+                            city,
+                            ref_date,
+                            past_days=history_days + _WARMUP_DAYS + (now_utc.date() - ref_date).days,
+                            forecast_days=forecast_days,
+                            aq_forecast_days=aq_forecast_days,
+                            include_air_quality=needs_aq,
+                            bearing_min_cw=bearing_min,
+                            bearing_max_cw=bearing_max,
+                        )
+                    except Exception as exc:  # noqa: BLE001
+                        # One city's outage must not stop the rest: publish its cached history instead
+                        logger.warning("Weather fetch failed for %s/%s: %s", region.id, city.slug, exc)
+                        weather_failures.append(f"{region.id}/{city.slug}")
+                        cached = state_cache.load_observed(region.id, city.slug)
+                        combined = [cached[d] for d in sorted(cached) if d <= ref_str]
+                    else:
+                        cities_fetched += 1
+                        if notes.get("air_quality", "ok") != "ok":
+                            aq_degraded = True
+                        combined = state_cache.merge_and_save(
+                            region.id, city.slug, fresh_records, ref_date, save=not is_backfill
+                        )
 
                 forecast_only = [r for r in combined if r.date > ref_str]
                 exceedance = wn2.get_exceedance(region, city, ref_date, forecast_only)
@@ -169,10 +222,14 @@ def run_pipeline(
                     "detail": "One or more CAMS air-quality queries fell back to meteorological-only scoring.",
                 }
 
-            city_summaries.sort(key=lambda c: c["current"]["risk_score"], reverse=True)
-            scores = [c["current"]["risk_score"] for c in city_summaries]
-            mean_score = round(sum(scores) / len(scores), 1) if scores else 0.0
-            max_city = city_summaries[0] if city_summaries else None
+            # Highest risk first; cities without a score go last and are left out of regional stats
+            city_summaries.sort(
+                key=lambda c: -1.0 if c["current"]["risk_score"] is None else c["current"]["risk_score"],
+                reverse=True,
+            )
+            scores = [c["current"]["risk_score"] for c in city_summaries if c["current"]["risk_score"] is not None]
+            mean_score = round(sum(scores) / len(scores), 1) if scores else None
+            max_city = city_summaries[0] if scores else None
             active_alerts = sum(1 for s in scores if s >= 50.0)
 
             summary_payload = {
@@ -188,9 +245,13 @@ def run_pipeline(
                 "attribution": attribution,
                 "regional_overview": {
                     "mean_score": mean_score,
-                    "max_score": max_city["current"]["risk_score"] if max_city else 0.0,
+                    "max_score": max_city["current"]["risk_score"] if max_city else None,
                     "highest_risk_city": max_city["name"] if max_city else "",
-                    "dominant_tier": tier_for_score(mean_score, region.thresholds.get("tiers")),
+                    "dominant_tier": (
+                        tier_for_score(mean_score, region.thresholds.get("tiers"))
+                        if mean_score is not None
+                        else None
+                    ),
                     "active_alerts_count": active_alerts,
                 },
                 "cities": city_summaries,
@@ -210,6 +271,25 @@ def run_pipeline(
             region_archive_map[region.id] = list_existing_archives(output_dir, region.id)
             processed_regions.append(region.id)
 
+    if weather_failures and not cities_fetched:
+        raise RuntimeError(f"Every weather fetch failed ({len(weather_failures)} cities); nothing was published.")
+    if weather_failures:
+        feed_status["open_meteo_forecast"] = {
+            "status": "degraded",
+            "checked_at_utc": now_iso,
+            "detail": f"No new weather data for: {', '.join(weather_failures)}. Showing recent cached days where possible.",
+        }
+
+    # Regions skipped by --region keep their own older timestamp instead of looking freshly updated
+    previous_updates = {
+        r["id"]: r.get("last_updated_utc") or (previous_manifest["last_updated_utc"] if r.get("latest_archive_date") else None)
+        for r in previous_manifest.get("regions", [])
+    }
+    refreshed = {
+        r.id
+        for r in config.regions
+        if r.id in processed_regions and any(f"{r.id}/{c.slug}" not in weather_failures for c in r.cities)
+    }
     manifest_regions: list[dict[str, Any]] = []
     for region in config.regions:
         archives = region_archive_map.get(region.id) or list_existing_archives(output_dir, region.id)
@@ -222,6 +302,7 @@ def run_pipeline(
                 "status": region.status,
                 "index_module": region.index_module,
                 "index_name": region.index_name,
+                "last_updated_utc": now_iso if region.id in refreshed else previous_updates.get(region.id),
                 "latest_archive_date": archives[-1] if archives else None,
                 "available_archives": archives[-30:],
                 "cities": [
@@ -241,16 +322,21 @@ def run_pipeline(
     sources_used = [
         "Open-Meteo Forecast API (CC BY 4.0)",
         "Open-Meteo CAMS Air Quality API (CC BY 4.0 / Copernicus CAMS)",
-        "ECMWF ERA5-Land 1991-2020 Baselines (Google Earth Engine / Copernicus C3S)",
     ]
+    if measured_regions:
+        sources_used.append("ECMWF ERA5-Land 1991-2020 Baselines (Google Earth Engine / Copernicus C3S)")
     if wn2.is_enabled:
         sources_used.append("Google DeepMind WeatherNext 2 (15-day meteorological ensemble)")
 
     manifest_payload = {
         "schema_version": config.schema_version,
         "generated_at_utc": now_iso,
-        "last_updated_utc": now_iso,
-        "run_mode": "mock" if mock else "live",
+        # The oldest active region decides overall freshness
+        "last_updated_utc": min(
+            (r["last_updated_utc"] for r in manifest_regions if r["status"] == "active" and r["last_updated_utc"]),
+            default=now_iso,
+        ),
+        "run_mode": run_mode,
         "freshness_thresholds_hours": config.defaults.get(
             "freshness_thresholds_hours", {"fresh_max": 30, "stale_max": 72}
         ),
@@ -269,8 +355,9 @@ def run_pipeline(
 
     return {
         "reference_date_utc": ref_str,
-        "mode": "mock" if mock else "live",
+        "mode": run_mode,
         "regions_processed": processed_regions,
+        "weather_failures": weather_failures,
         "output_dir": str(output_dir),
         "written_count": len(written_files),
         "uploaded_count": len(uploaded_keys),

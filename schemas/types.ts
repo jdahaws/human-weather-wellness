@@ -1,5 +1,6 @@
 export type RiskTier = "Low" | "Moderate" | "High" | "Extreme";
-export type DataCoverage = "full" | "met_only";
+export type DataCoverage = "full" | "met_only" | "unavailable";
+export type DataStatus = "ok" | "stale" | "unavailable";
 export type FeedHealth = "ok" | "degraded" | "unavailable" | "disabled" | "mock";
 export type RegionStatus = "active" | "planned";
 export type TrendDirection = "rising" | "falling" | "steady";
@@ -41,6 +42,7 @@ export interface RegionCatalogEntry {
   status: RegionStatus;
   index_module: string;
   index_name: string;
+  last_updated_utc?: string | null;
   latest_archive_date?: string | null;
   available_archives?: string[];
   cities: CityCatalogEntry[];
@@ -96,8 +98,8 @@ export interface DailyMetrics {
 export interface OutlookDay {
   date: string;
   day_offset: number;
-  risk_score: number;
-  tier: RiskTier;
+  risk_score: number | null;
+  tier: RiskTier | null;
   data_coverage: DataCoverage;
   rh_min_pct: number | null;
   pm10_mean_ugm3: number | null;
@@ -131,8 +133,9 @@ export interface CitySummary {
   lon: number;
   current: {
     date: string;
-    risk_score: number;
-    tier: RiskTier;
+    data_status: DataStatus;
+    risk_score: number | null;
+    tier: RiskTier | null;
     data_coverage: DataCoverage;
     primary_driver: string;
     drivers: string[];
@@ -143,11 +146,12 @@ export interface CitySummary {
   trend_10d: {
     direction: TrendDirection;
     delta_points: number;
+    days_compared: number;
     peak_score: number;
     peak_date: string;
-  };
+  } | null;
   climatology_anomaly: {
-    baseline_period: string;
+    baseline_period: string | null;
     rh_zscore: number | null;
     temp_zscore: number | null;
     wind_zscore: number | null;
@@ -170,10 +174,10 @@ export interface RegionalSummaryPayload {
   disclaimer: string;
   attribution: AttributionBlock;
   regional_overview: {
-    mean_score: number;
-    max_score: number;
+    mean_score: number | null;
+    max_score: number | null;
     highest_risk_city: string;
-    dominant_tier: RiskTier;
+    dominant_tier: RiskTier | null;
     active_alerts_count: number;
   };
   cities: CitySummary[];
@@ -183,11 +187,11 @@ export interface SeriesPoint {
   date: string;
   kind: "observed" | "forecast";
   data_coverage: DataCoverage;
-  risk_score: number;
-  tier: RiskTier;
-  clim_p10: number;
-  clim_p50: number;
-  clim_p90: number;
+  risk_score: number | null;
+  tier: RiskTier | null;
+  clim_p10: number | null;
+  clim_p50: number | null;
+  clim_p90: number | null;
   rh_min_pct: number | null;
   rh_mean_pct: number | null;
   temp_min_c: number | null;

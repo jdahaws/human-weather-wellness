@@ -18,7 +18,7 @@ import { MethodologyMcpTab } from "./components/MethodologyMcpTab";
 import { PrivacyPolicyPage } from "./components/PrivacyPolicyPage";
 import { RegionMap } from "./components/RegionMap";
 import { type ActiveTab, parseInitialRoute, syncSeoHead } from "./lib/seo";
-import { TIER_STYLES } from "./lib/tiers";
+import { tierStyle } from "./lib/tiers";
 
 const MODULE_NUMBERS: Record<string, string> = {
   sahel: "Module 1",
@@ -123,7 +123,7 @@ export default function App() {
     });
   }, [activeTab, activeRegionId, regionSummary, selectedCity]);
 
-  const overviewTier = summary ? TIER_STYLES[summary.regional_overview.dominant_tier] : null;
+  const overviewTier = summary ? tierStyle(summary.regional_overview.dominant_tier) : null;
   const moduleLabel = MODULE_NUMBERS[activeRegionId] ?? "Active Module";
 
   return (
@@ -173,8 +173,10 @@ export default function App() {
                       <span
                         className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${overviewTier.bg} ${overviewTier.text} ${overviewTier.border}`}
                       >
-                        Regional Mean: {summary.regional_overview.mean_score.toFixed(1)} (
-                        {summary.regional_overview.dominant_tier})
+                        Regional Mean:{" "}
+                        {summary.regional_overview.mean_score !== null
+                          ? `${summary.regional_overview.mean_score.toFixed(1)} (${summary.regional_overview.dominant_tier})`
+                          : "No data"}
                       </span>
                     )}
                   </div>
@@ -189,7 +191,9 @@ export default function App() {
                       Peak Exposure
                     </dt>
                     <dd className="mt-0.5 tabular-nums font-mono text-lg font-bold text-[var(--color-ink)]">
-                      {Math.round(summary.regional_overview.max_score)}
+                      {summary.regional_overview.max_score !== null
+                        ? Math.round(summary.regional_overview.max_score)
+                        : "—"}
                     </dd>
                     <div className="text-[11px] text-[var(--color-ink-muted)]">
                       {summary.regional_overview.highest_risk_city}

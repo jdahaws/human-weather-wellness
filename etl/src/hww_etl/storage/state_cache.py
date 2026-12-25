@@ -1,13 +1,13 @@
 """Local rolling state cache so 90-day city histories survive upstream API outages.
 
 Stores observed daily records in `<state_dir>/<region_id>/<city_slug>.json`, merges newly
-fetched observed days over older records (retaining non-null aerosol fields if an upstream
-air quality call degrades), and prunes records older than `retain_days`.
+fetched observed days over older records (keeping any cached value the new fetch is missing), and prunes records older than `retain_days`.
 """
 
 from __future__ import annotations
 
 import json
+from dataclasses import fields
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -42,8 +42,13 @@ class RollingStateCache:
         city_slug: str,
         fresh_records: list[DailyObservation],
         reference_date: date,
+        *,
+        save: bool = True,
     ) -> list[DailyObservation]:
-        """Merge cached observed history with freshly fetched observed + forecast records."""
+        """Merge cached observed history with freshly fetched observed + forecast records.
+
+        Pass `save=False` for backfills: saving would drop cached days after `reference_date`.
+        """
         cached = self.load_observed(region_id, city_slug)
         cutoff_str = (reference_date - timedelta(days=self.retain_days)).isoformat()
         ref_str = reference_date.isoformat()
@@ -58,22 +63,23 @@ class RollingStateCache:
                 continue
             if rec.date <= ref_str:
                 prev = merged.get(rec.date)
-                # Preserve previously observed aerosol fields if today's AQ call was degraded
-                if prev is not None and not rec.has_aerosol_data and prev.has_aerosol_data:
-                    rec.pm10_mean_ugm3 = prev.pm10_mean_ugm3
-                    rec.pm10_max_ugm3 = prev.pm10_max_ugm3
-                    rec.pm25_mean_ugm3 = prev.pm25_mean_ugm3
-                    rec.dust_mean_ugm3 = prev.dust_mean_ugm3
-                    rec.dust_max_ugm3 = prev.dust_max_ugm3
-                    rec.uv_index_max = prev.uv_index_max
+                # Keep cached values for anything today's fetch is missing (e.g. a failed AQ call)
+                if prev is not None:
+                    for f in fields(DailyObservation):
+                        if getattr(rec, f.name) is None:
+                            setattr(rec, f.name, getattr(prev, f.name))
                 rec.kind = "observed"
                 merged[rec.date] = rec
             else:
                 rec.kind = "forecast"
                 forecasts.append(rec)
 
-        # Persist observed records only (forecasts are always ephemeral)
         observed_sorted = [merged[k] for k in sorted(merged.keys())]
+        forecasts_sorted = sorted(forecasts, key=lambda r: r.date)
+        if not save:
+            return observed_sorted + forecasts_sorted
+
+        # Persist observed records only (forecasts are always ephemeral)
         path = self._path(region_id, city_slug)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
@@ -90,5 +96,4 @@ class RollingStateCache:
             encoding="utf-8",
         )
 
-        forecasts_sorted = sorted(forecasts, key=lambda r: r.date)
         return observed_sorted + forecasts_sorted

@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from hww_etl.config import load_config
@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_cmd.add_argument(
         "--mock",
         action="store_true",
-        help="Generate deterministic synthetic Sahel Harmattan data (no external API calls)",
+        help="Generate synthetic data into dist-data/mock (no external API calls, never uploaded)",
     )
     run_cmd.add_argument(
         "--local-only",
@@ -37,7 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--output-dir",
         type=Path,
         default=None,
-        help="Local staging output directory (default: <repo>/dist-data)",
+        help="Local staging output directory (default: <repo>/dist-data, or a subfolder for mock/backfill runs)",
     )
     run_cmd.add_argument(
         "--region",
@@ -49,7 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--date",
         type=str,
         default=None,
-        help="Override reference UTC date (YYYY-MM-DD)",
+        help="Backfill a past UTC date (YYYY-MM-DD) into dist-data/backfill/<date>; never uploaded",
     )
 
     base_cmd = sub.add_parser(
@@ -77,8 +77,16 @@ def main(argv: list[str] | None = None) -> int:
     config = load_config()
 
     if args.command == "run":
-        output_dir = args.output_dir or (config.settings.repo_root / "dist-data")
         ref_date = date.fromisoformat(args.date) if args.date else None
+        dist_data = config.settings.repo_root / "dist-data"
+        if args.output_dir:
+            output_dir = args.output_dir
+        elif args.mock:
+            output_dir = dist_data / "mock"
+        elif ref_date and ref_date < datetime.now(UTC).date():
+            output_dir = dist_data / "backfill" / ref_date.isoformat()
+        else:
+            output_dir = dist_data
         ping_healthcheck(config.settings.healthcheck_ping_url, state="start")
         try:
             result = run_pipeline(

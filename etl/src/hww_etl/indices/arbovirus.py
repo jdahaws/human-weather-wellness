@@ -16,20 +16,24 @@ from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
 from hww_etl.indices.common import (
+    UNAVAILABLE_DETAIL,
+    UNAVAILABLE_DRIVER,
     ScoredCityOutput,
     assemble_city_output,
     clamp,
+    fill_calendar_gaps,
     piecewise_linear,
     tier_for_score,
+    weighted_score,
 )
 from hww_etl.models import DailyObservation
 from hww_etl.sources.gee_era5 import BaselineStore
 
 
-def score_thermal_suitability(temp_mean_c: float | None) -> float:
+def score_thermal_suitability(temp_mean_c: float | None) -> float | None:
     """Unimodal Aedes aegypti thermal transmission suitability curve (peaks near 28.5°C)."""
     if temp_mean_c is None:
-        return 0.0
+        return None
     return round(
         clamp(
             piecewise_linear(
@@ -50,8 +54,16 @@ def score_thermal_suitability(temp_mean_c: float | None) -> float:
     )
 
 
-def score_lagged_rainfall(precip_14d_mm: float) -> float:
+def sum_precip_14d(window: list[DailyObservation]) -> float | None:
+    """14-day rain total, or None unless all 14 days are known (a partial total understates rain)."""
+    values = [item.precip_sum_mm for item in window if item.precip_sum_mm is not None]
+    return round(sum(values), 1) if len(values) == 14 else None
+
+
+def score_lagged_rainfall(precip_14d_mm: float | None) -> float | None:
     """Score 14-day cumulative precipitation for breeding habitat (penalizing drought & torrential washout)."""
+    if precip_14d_mm is None:
+        return None
     return round(
         clamp(
             piecewise_linear(
@@ -72,9 +84,9 @@ def score_lagged_rainfall(precip_14d_mm: float) -> float:
     )
 
 
-def score_vector_humidity(rh_mean_pct: float | None) -> float:
+def score_vector_humidity(rh_mean_pct: float | None) -> float | None:
     if rh_mean_pct is None:
-        return 0.0
+        return None
     return round(
         clamp(
             piecewise_linear(
@@ -102,9 +114,34 @@ def score_window_persistence(recent_14d: list[DailyObservation]) -> tuple[float,
     return round(clamp(score), 1), streak
 
 
+def _describe_temp(t_mean: float) -> str:
+    if t_mean < 25.0:
+        fit = "below the optimal Aedes band (25–32°C)"
+    elif t_mean > 32.0:
+        fit = "above the optimal Aedes band (25–32°C)"
+    else:
+        fit = "within the optimal Aedes band (25–32°C)"
+    return f"Mean temperature {t_mean:.1f}°C, {fit}"
+
+
+def _describe_rain(precip_14d: float) -> str:
+    if precip_14d < 40.0:
+        fit = "below the 40–190 mm range that best sustains breeding pools"
+    elif precip_14d > 190.0:
+        fit = "above the 40–190 mm range, where washout can flush breeding pools"
+    else:
+        fit = "within the 40–190 mm range that best sustains breeding pools"
+    return f"14-day rainfall {precip_14d:.0f} mm, {fit}"
+
+
+def _describe_humidity(rh_mean: float) -> str:
+    fit = "favoring" if rh_mean >= 64.0 else "drier than ideal for"
+    return f"Mean relative humidity {rh_mean:.0f}%, {fit} adult mosquito survival"
+
+
 def _describe_drivers(
     obs: DailyObservation,
-    precip_14d: float,
+    precip_14d: float | None,
     sub_scores: dict[str, float | None],
     streak: int,
 ) -> tuple[str, list[str]]:
@@ -115,15 +152,15 @@ def _describe_drivers(
             (
                 float(sub_scores["thermal_suitability"]),
                 f"Temp {t_mean:.1f}°C",
-                f"Mean temperature {t_mean:.1f}°C within Aedes optimal thermal band (25–32°C)",
+                _describe_temp(t_mean),
             )
         )
-    if sub_scores["lagged_rainfall"] is not None:
+    if sub_scores["lagged_rainfall"] is not None and precip_14d is not None:
         ranked.append(
             (
                 float(sub_scores["lagged_rainfall"]),
                 f"14d Rain {precip_14d:.0f}mm",
-                f"14-day accumulated rainfall {precip_14d:.0f} mm supporting breeding habitat pools",
+                _describe_rain(precip_14d),
             )
         )
     if sub_scores["vector_humidity"] is not None and obs.rh_mean_pct is not None:
@@ -131,7 +168,7 @@ def _describe_drivers(
             (
                 float(sub_scores["vector_humidity"]),
                 f"RH {obs.rh_mean_pct:.0f}%",
-                f"Mean relative humidity {obs.rh_mean_pct:.0f}% favoring adult vector survival",
+                _describe_humidity(obs.rh_mean_pct),
             )
         )
     if sub_scores["window_persistence"] is not None:
@@ -167,26 +204,27 @@ def score_arbovirus_city(
     )
     tiers_cfg = region.thresholds.get("tiers")
 
-    sorted_obs = sorted(observations, key=lambda o: o.date)
+    sorted_obs = fill_calendar_gaps(observations, reference_date)
     scored_days: list[dict[str, Any]] = []
 
     for idx, obs in enumerate(sorted_obs):
         window_14 = sorted_obs[max(0, idx - 13) : idx + 1]
-        precip_14d = round(sum((item.precip_sum_mm or 0.0) for item in window_14), 1)
+        precip_14d = sum_precip_14d(window_14)
 
         s_therm = score_thermal_suitability(obs.effective_temp_mean_c)
         s_rain = score_lagged_rainfall(precip_14d)
         s_rh = score_vector_humidity(obs.rh_mean_pct)
         s_persist, streak = score_window_persistence(window_14)
 
-        composite = (
-            w["thermal_suitability"] * s_therm
-            + w["lagged_rainfall"] * s_rain
-            + w["vector_humidity"] * s_rh
-            + w["window_persistence"] * s_persist
+        risk_score = weighted_score(
+            [
+                (w["thermal_suitability"], s_therm),
+                (w["lagged_rainfall"], s_rain),
+                (w["vector_humidity"], s_rh),
+                (w["window_persistence"], s_persist),
+            ]
         )
-        risk_score = round(clamp(composite), 1)
-        tier = tier_for_score(risk_score, tiers_cfg)
+        tier = tier_for_score(risk_score, tiers_cfg) if risk_score is not None else None
         dt = date.fromisoformat(obs.date)
         clim = baselines.for_date(city.slug, dt)
 
@@ -202,7 +240,10 @@ def score_arbovirus_city(
             {"key": "vector_humidity", "label": "Vector Humidity (RH)", "weight_pct": round(w["vector_humidity"] * 100), "score": s_rh},
             {"key": "window_persistence", "label": "Window Persistence", "weight_pct": round(w["window_persistence"] * 100), "score": s_persist},
         ]
-        primary_driver, drivers = _describe_drivers(obs, precip_14d, sub_scores, streak)
+        if risk_score is None:
+            primary_driver, drivers = UNAVAILABLE_DRIVER, [UNAVAILABLE_DETAIL]
+        else:
+            primary_driver, drivers = _describe_drivers(obs, precip_14d, sub_scores, streak)
 
         scored_days.append(
             {
@@ -211,7 +252,7 @@ def score_arbovirus_city(
                 "clim": clim,
                 "risk_score": risk_score,
                 "tier": tier,
-                "data_coverage": "full",
+                "data_coverage": "full" if risk_score is not None else "unavailable",
                 "sub_scores": sub_scores,
                 "components": components,
                 "precip_14d_mm": precip_14d,

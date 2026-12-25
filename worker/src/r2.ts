@@ -65,6 +65,37 @@ function getDefaultCache(): Cache | null {
   }
 }
 
+/**
+ * Edge-cache GET responses. The key drops the query string, which no route uses, so adding
+ * `?x=random` can't force extra R2 reads. Only 200 responses are stored.
+ */
+export async function withEdgeCache(
+  request: Request,
+  ctx: ExecutionContext | undefined,
+  build: () => Promise<Response>
+): Promise<Response> {
+  const cache = request.method === "GET" ? getDefaultCache() : null;
+  if (!cache) return build();
+
+  const url = new URL(request.url);
+  const cacheKey = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    const hit = new Response(cached.body, cached);
+    hit.headers.set("X-Cache-Status", "HIT");
+    return hit;
+  }
+
+  const response = await build();
+  if (response.status === 200) {
+    const store = cache.put(cacheKey, response.clone());
+    if (ctx) ctx.waitUntil(store);
+    else await store;
+  }
+  return response;
+}
+
 export async function serveR2Object(
   request: Request,
   ctx: ExecutionContext | undefined,
@@ -76,51 +107,30 @@ export async function serveR2Object(
     downloadFilename?: string;
   }
 ): Promise<Response> {
-  const cache = getDefaultCache();
-  const cacheKey = new Request(request.url, { method: "GET" });
-
-  if (cache && request.method === "GET") {
-    const cached = await cache.match(cacheKey);
-    if (cached) {
-      const hit = new Response(cached.body, cached);
-      hit.headers.set("X-Cache-Status", "HIT");
-      return hit;
+  return withEdgeCache(request, ctx, async () => {
+    const obj = await bucket.get(key);
+    if (!obj) {
+      return errorResponse(404, "not_found", `Resource not found for key ${key}`);
     }
-  }
 
-  const obj = await bucket.get(key);
-  if (!obj) {
-    return errorResponse(404, "not_found", `Resource not found for key ${key}`);
-  }
+    const headers = new Headers({
+      "Content-Type": options.contentType,
+      "Cache-Control": options.cacheControl,
+      "X-Cache-Status": "MISS",
+      ...CORS_HEADERS,
+      ...ATTRIBUTION_HEADERS,
+    });
 
-  const headers = new Headers({
-    "Content-Type": options.contentType,
-    "Cache-Control": options.cacheControl,
-    "X-Cache-Status": "MISS",
-    ...CORS_HEADERS,
-    ...ATTRIBUTION_HEADERS,
+    if (obj.httpEtag) {
+      headers.set("ETag", obj.httpEtag);
+    }
+    if (options.downloadFilename) {
+      headers.set(
+        "Content-Disposition",
+        `attachment; filename="${options.downloadFilename}"`
+      );
+    }
+
+    return new Response(obj.body, { status: 200, headers });
   });
-
-  if (obj.httpEtag) {
-    headers.set("ETag", obj.httpEtag);
-  }
-  if (options.downloadFilename) {
-    headers.set(
-      "Content-Disposition",
-      `attachment; filename="${options.downloadFilename}"`
-    );
-  }
-
-  const response = new Response(obj.body, { status: 200, headers });
-
-  if (cache && request.method === "GET") {
-    const toStore = response.clone();
-    if (ctx) {
-      ctx.waitUntil(cache.put(cacheKey, toStore));
-    } else {
-      await cache.put(cacheKey, toStore);
-    }
-  }
-
-  return response;
 }

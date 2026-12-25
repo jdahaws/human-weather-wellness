@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 
-def build_attribution(*, weathernext2_enabled: bool = False, year: int = 2026) -> dict[str, Any]:
+def build_attribution(*, weathernext2_enabled: bool = False, era5_enabled: bool = False, year: int = 2026) -> dict[str, Any]:
     """Return structured attribution required across API responses, MCP outputs, and web UI."""
     sources = [
         {
@@ -20,13 +20,16 @@ def build_attribution(*, weathernext2_enabled: bool = False, year: int = 2026) -
             "notice": f"Contains modified Copernicus Atmosphere Monitoring Service information {year} (via Open-Meteo Air Quality API).",
             "url": "https://atmosphere.copernicus.eu/",
         },
-        {
-            "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
-            "license": "Copernicus License",
-            "notice": f"Contains modified Copernicus Climate Change Service information {year} (1991-2020 climatology baselines via Google Earth Engine).",
-            "url": "https://cds.climate.copernicus.eu/",
-        },
     ]
+    if era5_enabled:
+        sources.append(
+            {
+                "name": "Copernicus Climate Change Service (C3S) / ECMWF ERA5-Land",
+                "license": "Copernicus License",
+                "notice": f"Contains modified Copernicus Climate Change Service information {year} (1991-2020 climatology baselines via Google Earth Engine).",
+                "url": "https://cds.climate.copernicus.eu/",
+            }
+        )
     if weathernext2_enabled:
         sources.append(
             {

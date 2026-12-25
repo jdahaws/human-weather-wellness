@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
@@ -59,6 +59,71 @@ def tier_for_score(score: float, tiers_cfg: list[dict[str, Any]] | None = None) 
     return "Low"
 
 
+UNAVAILABLE_DRIVER = "Data unavailable"
+UNAVAILABLE_DETAIL = "Required weather inputs are missing for this day, so no score is published"
+
+# How old the latest scored day may be and still be shown (flagged `stale`) as current conditions
+MAX_STALE_DAYS = 2
+# Fewest comparable forecast days needed to publish a trend
+MIN_TREND_DAYS = 3
+
+
+def fill_calendar_gaps(observations: list[DailyObservation], reference_date: date) -> list[DailyObservation]:
+    """Return one record per calendar day, sorted, always including `reference_date`.
+
+    Missing days become empty records so rolling windows and streaks span real days.
+    """
+    by_date = {date.fromisoformat(o.date): o for o in observations}
+    start = min([*by_date, reference_date])
+    end = max([*by_date, reference_date])
+    out: list[DailyObservation] = []
+    for offset in range((end - start).days + 1):
+        dt = start + timedelta(days=offset)
+        kind = "observed" if dt <= reference_date else "forecast"
+        out.append(by_date.get(dt) or DailyObservation(date=dt.isoformat(), kind=kind))
+    return out
+
+
+def weighted_score(parts: list[tuple[float, float | None]]) -> float | None:
+    """Weighted 0-100 composite, or None if any input is missing (missing never means low risk)."""
+    if any(score is None for _, score in parts):
+        return None
+    return round(clamp(sum(w * s for w, s in parts if s is not None)), 1)
+
+
+def build_trend(
+    current_day: dict[str, Any],
+    outlook_days: list[dict[str, Any]],
+    reference_date: date,
+) -> dict[str, Any] | None:
+    """Compare today with upcoming days scored by the same formula as today.
+
+    `full` and `met_only` scores use different weights, so mixing them would create false trends.
+    """
+    if current_day["risk_score"] is None or current_day["dt"] != reference_date:
+        return None
+    window = [
+        d
+        for d in outlook_days[:10]
+        if d["risk_score"] is not None and d["data_coverage"] == current_day["data_coverage"]
+    ]
+    if len(window) < MIN_TREND_DAYS:
+        return None
+
+    def comparable(d: dict[str, Any]) -> float:
+        return float(d.get("trend_score", d["risk_score"]))
+
+    delta = round(sum(comparable(d) for d in window) / len(window) - comparable(current_day), 1)
+    peak = max(window, key=lambda d: d["risk_score"])
+    return {
+        "direction": "rising" if delta >= 3.5 else "falling" if delta <= -3.5 else "steady",
+        "delta_points": delta,
+        "days_compared": len(window),
+        "peak_score": peak["risk_score"],
+        "peak_date": peak["obs"].date,
+    }
+
+
 @dataclass
 class ScoredCityOutput:
     summary: dict[str, Any]
@@ -76,16 +141,25 @@ def assemble_city_output(
     ensemble_exceedance: dict[str, Any] | None,
 ) -> ScoredCityOutput:
     """Assemble standardized summary, 90-day series, and flat CSV archive row for any region."""
-    ref_str = reference_date.isoformat()
-    current_candidates = [d for d in scored_days if d["obs"].date <= ref_str]
-    current_day = current_candidates[-1] if current_candidates else scored_days[0]
-    current_dt = current_day["dt"]
+    past_days = [d for d in scored_days if d["dt"] <= reference_date]
+    recent_scored = [
+        d
+        for d in past_days
+        if d["risk_score"] is not None and (reference_date - d["dt"]).days <= MAX_STALE_DAYS
+    ]
+    current_day = recent_scored[-1] if recent_scored else past_days[-1]
+    if current_day["risk_score"] is None:
+        data_status = "unavailable"
+    elif current_day["dt"] < reference_date:
+        data_status = "stale"
+    else:
+        data_status = "ok"
 
-    outlook_days = [d for d in scored_days if d["dt"] > current_dt][:14]
+    outlook_days = [d for d in scored_days if d["dt"] > reference_date][:14]
     outlook_payload = [
         {
             "date": d["obs"].date,
-            "day_offset": (d["dt"] - current_dt).days,
+            "day_offset": (d["dt"] - reference_date).days,
             "risk_score": d["risk_score"],
             "tier": d["tier"],
             "data_coverage": d["data_coverage"],
@@ -99,21 +173,13 @@ def assemble_city_output(
         for d in outlook_days
     ]
 
-    ten_day_window = outlook_days[:10] if outlook_days else [current_day]
-    peak_entry = max(ten_day_window, key=lambda d: d["risk_score"])
-    mean_next_10 = sum(d["risk_score"] for d in ten_day_window) / len(ten_day_window)
-    delta_10d = round(mean_next_10 - current_day["risk_score"], 1)
-    if delta_10d >= 3.5:
-        trend_dir = "rising"
-    elif delta_10d <= -3.5:
-        trend_dir = "falling"
-    else:
-        trend_dir = "steady"
+    trend = build_trend(current_day, outlook_days, reference_date)
 
     c_obs: DailyObservation = current_day["obs"]
     c_clim = current_day["clim"]
     temp_mean = c_obs.effective_temp_mean_c
-    streak_days = current_day.get("streak_days", 0)
+    has_score = current_day["risk_score"] is not None
+    streak_days = current_day.get("streak_days", 0) if has_score else None
     precip_14d = current_day.get("precip_14d_mm")
 
     city_summary = {
@@ -125,6 +191,7 @@ def assemble_city_output(
         "lon": city.lon,
         "current": {
             "date": c_obs.date,
+            "data_status": data_status,
             "risk_score": current_day["risk_score"],
             "tier": current_day["tier"],
             "data_coverage": current_day["data_coverage"],
@@ -146,7 +213,7 @@ def assemble_city_output(
                 "wind_speed_mean_kmh": c_obs.wind_speed_mean_kmh,
                 "wind_dir_dominant_deg": c_obs.wind_dir_dominant_deg,
                 "harmattan_wind_hours": c_obs.harmattan_wind_hours,
-                "consecutive_harmattan_days": current_day.get("consec_days"),
+                "consecutive_harmattan_days": current_day.get("consec_days") if has_score else None,
                 "streak_days": streak_days,
                 "pm10_mean_ugm3": c_obs.pm10_mean_ugm3,
                 "pm10_max_ugm3": c_obs.pm10_max_ugm3,
@@ -157,14 +224,9 @@ def assemble_city_output(
                 "uv_index_max": c_obs.uv_index_max,
             },
         },
-        "trend_10d": {
-            "direction": trend_dir,
-            "delta_points": delta_10d,
-            "peak_score": peak_entry["risk_score"],
-            "peak_date": peak_entry["obs"].date,
-        },
+        "trend_10d": trend,
         "climatology_anomaly": {
-            "baseline_period": baselines.period,
+            "baseline_period": baselines.period if baselines.is_measured else None,
             "rh_zscore": zscore(c_obs.rh_mean_pct, c_clim.rh_mean, c_clim.rh_std),
             "temp_zscore": zscore(temp_mean, c_clim.temp_mean, c_clim.temp_std),
             "wind_zscore": zscore(c_obs.wind_speed_mean_kmh, c_clim.wind_mean, c_clim.wind_std),
@@ -235,8 +297,8 @@ def assemble_city_output(
         "dust_mean_ugm3": c_obs.dust_mean_ugm3,
         "co_mean_ugm3": c_obs.co_mean_ugm3,
         "uv_index_max": c_obs.uv_index_max,
-        "trend_10d_direction": trend_dir,
-        "trend_10d_delta": delta_10d,
+        "trend_10d_direction": trend["direction"] if trend else None,
+        "trend_10d_delta": trend["delta_points"] if trend else None,
     }
 
     return ScoredCityOutput(

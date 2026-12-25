@@ -17,6 +17,9 @@ from hww_etl.models import DailyObservation
 WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast"
 AIR_QUALITY_API_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
+# A daily min/max/mean from only a few hours is misleading, so sparser days count as missing.
+MIN_HOURS_PER_DAY = 18
+
 
 def is_harmattan_bearing(deg: float, min_cw: float = 345.0, max_cw: float = 75.0) -> bool:
     """Return True if meteorological wind direction (coming FROM) is in the N/NE Harmattan sector."""
@@ -99,7 +102,11 @@ class OpenMeteoClient:
         bearing_min_cw: float = 345.0,
         bearing_max_cw: float = 75.0,
     ) -> tuple[list[DailyObservation], dict[str, str]]:
-        """Fetch weather (+ optional CAMS air quality) and aggregate into daily UTC records."""
+        """Fetch weather (+ optional CAMS air quality) and aggregate into daily UTC records.
+
+        `forecast_days` and `aq_forecast_days` count days AFTER today. Open-Meteo counts today as
+        forecast day 1, so one extra day is requested.
+        """
         status_notes: dict[str, str] = {"weather": "ok", "air_quality": "ok"}
 
         weather_params = {
@@ -109,7 +116,7 @@ class OpenMeteoClient:
             "wind_speed_unit": "kmh",
             "timezone": "UTC",
             "past_days": min(past_days, 92),
-            "forecast_days": min(forecast_days, 16),
+            "forecast_days": min(forecast_days + 1, 16),
         }
         weather_data = self._get_json(WEATHER_API_URL, weather_params)
 
@@ -122,7 +129,7 @@ class OpenMeteoClient:
                     "hourly": "pm10,pm2_5,dust,carbon_monoxide,uv_index",
                     "timezone": "UTC",
                     "past_days": min(past_days, 92),
-                    "forecast_days": min(aq_forecast_days, 7),
+                    "forecast_days": min(aq_forecast_days + 1, 7),
                 }
                 aq_data = self._get_json(AIR_QUALITY_API_URL, aq_params)
             except Exception as exc:  # noqa: BLE001
@@ -184,7 +191,10 @@ class OpenMeteoClient:
         ref_str = reference_date.isoformat()
         records: list[DailyObservation] = []
         for day_str in sorted(by_day.keys()):
-            buckets = by_day[day_str]
+            buckets: dict[str, list[float]] = defaultdict(
+                list,
+                {k: v for k, v in by_day[day_str].items() if len(v) >= MIN_HOURS_PER_DAY},
+            )
             kind = "observed" if day_str <= ref_str else "forecast"
             records.append(
                 DailyObservation(

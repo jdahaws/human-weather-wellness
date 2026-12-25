@@ -17,20 +17,24 @@ from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
 from hww_etl.indices.common import (
+    UNAVAILABLE_DETAIL,
+    UNAVAILABLE_DRIVER,
     ScoredCityOutput,
     assemble_city_output,
     clamp,
+    fill_calendar_gaps,
     piecewise_linear,
     tier_for_score,
+    weighted_score,
 )
 from hww_etl.models import DailyObservation
 from hww_etl.sources.gee_era5 import BaselineStore
 
 
-def score_aridity_rh(rh_min: float | None, rh_mean: float | None) -> float:
+def score_aridity_rh(rh_min: float | None, rh_mean: float | None) -> float | None:
     """Score 0-100 for low relative humidity with sharp meningitis-belt inflection below 20% and 10%."""
     if rh_min is None and rh_mean is None:
-        return 0.0
+        return None
     min_knots = [(5.0, 100.0), (10.0, 88.0), (15.0, 72.0), (20.0, 56.0), (30.0, 32.0), (45.0, 12.0), (70.0, 0.0)]
     mean_knots = [(10.0, 100.0), (15.0, 85.0), (20.0, 68.0), (28.0, 44.0), (40.0, 20.0), (65.0, 0.0)]
     s_min = piecewise_linear(rh_min, min_knots) if rh_min is not None else 0.0
@@ -71,10 +75,10 @@ def score_dust_pm(
     return round(clamp(sum(w * s for w, s in components) / total_w), 1)
 
 
-def score_diurnal_swing(swing_c: float | None) -> float:
+def score_diurnal_swing(swing_c: float | None) -> float | None:
     """Score 0-100 for diurnal temperature swing (cloudless dry Harmattan radiative cooling)."""
     if swing_c is None:
-        return 0.0
+        return None
     return round(
         clamp(
             piecewise_linear(
@@ -89,10 +93,12 @@ def score_diurnal_swing(swing_c: float | None) -> float:
 def score_wind_persistence(
     obs: DailyObservation,
     recent_window: list[DailyObservation],
-) -> tuple[float, int]:
+) -> tuple[float | None, int]:
     """Score 0-100 for N/NE Harmattan wind regime strength + multi-day persistence."""
-    hours = obs.harmattan_wind_hours or 0
-    speed = obs.wind_speed_mean_kmh or 0.0
+    if obs.harmattan_wind_hours is None or obs.wind_speed_mean_kmh is None:
+        return None, 0
+    hours = obs.harmattan_wind_hours
+    speed = obs.wind_speed_mean_kmh
 
     hour_factor = clamp((hours / 20.0) * 100.0)
     speed_factor = piecewise_linear(speed, [(4.0, 0.0), (10.0, 25.0), (16.0, 58.0), (22.0, 82.0), (30.0, 100.0)])
@@ -184,7 +190,7 @@ def score_harmattan_city(
     )
     tiers_cfg = thresholds.get("tiers")
 
-    sorted_obs = sorted(observations, key=lambda o: o.date)
+    sorted_obs = fill_calendar_gaps(observations, reference_date)
     scored_days: list[dict[str, Any]] = []
 
     for idx, obs in enumerate(sorted_obs):
@@ -196,11 +202,13 @@ def score_harmattan_city(
 
         if s_dust is not None:
             coverage = "full"
-            composite = (
-                w_full["dust_pm"] * s_dust
-                + w_full["aridity_rh"] * s_rh
-                + w_full["wind_persistence"] * s_wind
-                + w_full["diurnal_swing"] * s_swing
+            risk_score = weighted_score(
+                [
+                    (w_full["dust_pm"], s_dust),
+                    (w_full["aridity_rh"], s_rh),
+                    (w_full["wind_persistence"], s_wind),
+                    (w_full["diurnal_swing"], s_swing),
+                ]
             )
             components = [
                 {"key": "dust_pm", "label": "Dust / PM Load", "weight_pct": round(w_full["dust_pm"] * 100), "score": s_dust},
@@ -210,10 +218,12 @@ def score_harmattan_city(
             ]
         else:
             coverage = "met_only"
-            composite = (
-                w_met["aridity_rh"] * s_rh
-                + w_met["wind_persistence"] * s_wind
-                + w_met["diurnal_swing"] * s_swing
+            risk_score = weighted_score(
+                [
+                    (w_met["aridity_rh"], s_rh),
+                    (w_met["wind_persistence"], s_wind),
+                    (w_met["diurnal_swing"], s_swing),
+                ]
             )
             components = [
                 {"key": "dust_pm", "label": "Dust / PM Load", "weight_pct": 0, "score": None},
@@ -222,8 +232,9 @@ def score_harmattan_city(
                 {"key": "diurnal_swing", "label": "Diurnal Temp Swing", "weight_pct": round(w_met["diurnal_swing"] * 100), "score": s_swing},
             ]
 
-        risk_score = round(clamp(composite), 1)
-        tier = tier_for_score(risk_score, tiers_cfg)
+        if risk_score is None:
+            coverage = "unavailable"
+        tier = tier_for_score(risk_score, tiers_cfg) if risk_score is not None else None
         dt = date.fromisoformat(obs.date)
         clim = baselines.for_date(city.slug, dt)
 
@@ -233,7 +244,10 @@ def score_harmattan_city(
             "wind_persistence": s_wind,
             "diurnal_swing": s_swing,
         }
-        primary_driver, drivers = _describe_drivers(obs, sub_scores, consec_days)
+        if risk_score is None:
+            primary_driver, drivers = UNAVAILABLE_DRIVER, [UNAVAILABLE_DETAIL]
+        else:
+            primary_driver, drivers = _describe_drivers(obs, sub_scores, consec_days)
 
         scored_days.append(
             {

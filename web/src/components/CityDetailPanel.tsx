@@ -13,9 +13,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { CitySeriesPayload, CitySummary } from "../../../schemas/types";
+import type { CitySeriesPayload, CitySummary, DataCoverage } from "../../../schemas/types";
 import { archiveDownloadUrl } from "../api/client";
-import { TIER_STYLES, trendMeta } from "../lib/tiers";
+import { tierStyle, trendMeta } from "../lib/tiers";
 
 interface CityDetailPanelProps {
   regionId: string;
@@ -32,12 +32,12 @@ interface ChartDatum {
   date: string;
   shortDate: string;
   kind: "observed" | "forecast";
-  data_coverage: "full" | "met_only";
+  data_coverage: DataCoverage;
   risk_observed: number | null;
   risk_forecast_full: number | null;
   risk_forecast_met: number | null;
-  clim_range: [number, number];
-  clim_p50: number;
+  clim_range: [number, number] | null;
+  clim_p50: number | null;
   rh_min_pct: number | null;
   rh_mean_pct: number | null;
   temp_min_c: number | null;
@@ -82,8 +82,8 @@ export function CityDetailPanel({
   const [windowDays, setWindowDays] = useState<30 | 60 | 90>(60);
   const [copiedApi, setCopiedApi] = useState(false);
 
-  const tier = TIER_STYLES[city.current.tier];
-  const trend = trendMeta(city.trend_10d.direction);
+  const tier = tierStyle(city.current.tier);
+  const trend = trendMeta(city.trend_10d?.direction);
   const { metrics, sub_scores } = city.current;
   const components =
     Array.isArray(city.current.components) && city.current.components.length > 0
@@ -117,7 +117,7 @@ export function CityDetailPanel({
         risk_observed: isObserved ? p.risk_score : null,
         risk_forecast_full: isForecastFull || idx === lastObsIdx ? p.risk_score : null,
         risk_forecast_met: isForecastMet || idx === lastFullFcIdx ? p.risk_score : null,
-        clim_range: [p.clim_p10, p.clim_p90],
+        clim_range: p.clim_p10 !== null && p.clim_p90 !== null ? [p.clim_p10, p.clim_p90] : null,
         clim_p50: p.clim_p50,
         rh_min_pct: p.rh_min_pct,
         rh_mean_pct: p.rh_mean_pct,
@@ -183,8 +183,8 @@ export function CityDetailPanel({
         },
         {
           label: "Heatwave Streak",
-          value: `${metrics.streak_days ?? 0}d`,
-          sub: `Temp Anomaly ${city.climatology_anomaly.temp_zscore != null ? `${city.climatology_anomaly.temp_zscore > 0 ? "+" : ""}${city.climatology_anomaly.temp_zscore.toFixed(1)}σ` : "—"}`,
+          value: metrics.streak_days != null ? `${metrics.streak_days}d` : "—",
+          sub: "Tw ≥ 26.5°C or Tmax ≥ 39°C",
         },
         {
           label: city.ensemble_exceedance?.primary_label ?? "14d Tw ≥ 27.5°C",
@@ -204,11 +204,11 @@ export function CityDetailPanel({
         {
           label: "14-Day Rainfall",
           value: metrics.precip_14d_mm != null ? `${Math.round(metrics.precip_14d_mm)} mm` : "—",
-          sub: `Today ${metrics.precip_sum_mm?.toFixed(1) ?? "0"} mm · Optimal 40–190mm`,
+          sub: `Today ${metrics.precip_sum_mm?.toFixed(1) ?? "—"} mm · Optimal 40–190mm`,
         },
         {
           label: "Suitability Streak",
-          value: `${metrics.streak_days ?? 0}d`,
+          value: metrics.streak_days != null ? `${metrics.streak_days}d` : "—",
           sub: `Mean RH ${metrics.rh_mean_pct?.toFixed(0) ?? "—"}%`,
         },
         {
@@ -229,12 +229,12 @@ export function CityDetailPanel({
         {
           label: "Basin Ventilation",
           value: metrics.wind_speed_mean_kmh != null ? `${metrics.wind_speed_mean_kmh.toFixed(1)} km/h` : "—",
-          sub: `${metrics.streak_days ?? 0}d calm stagnation streak (≤8 km/h)`,
+          sub: `${metrics.streak_days ?? "—"}d calm stagnation streak (≤8 km/h)`,
         },
         {
           label: "Inversion Swing (ΔT)",
           value: metrics.diurnal_swing_c != null ? `${metrics.diurnal_swing_c.toFixed(1)}°C` : "—",
-          sub: `Rain ${metrics.precip_sum_mm?.toFixed(1) ?? "0"} mm · ${metrics.temp_min_c?.toFixed(0) ?? "—"}–${metrics.temp_max_c?.toFixed(0) ?? "—"}°C`,
+          sub: `Rain ${metrics.precip_sum_mm?.toFixed(1) ?? "—"} mm · ${metrics.temp_min_c?.toFixed(0) ?? "—"}–${metrics.temp_max_c?.toFixed(0) ?? "—"}°C`,
         },
         {
           label: city.ensemble_exceedance?.primary_label ?? "14d Stagnation",
@@ -247,17 +247,14 @@ export function CityDetailPanel({
     // Default: harmattan_v1
     return [
       {
-        label: "RH Anomaly (vs 91–20)",
-        value:
-          city.climatology_anomaly.rh_zscore !== null
-            ? `${city.climatology_anomaly.rh_zscore > 0 ? "+" : ""}${city.climatology_anomaly.rh_zscore.toFixed(1)}σ`
-            : "—",
-        sub: `Min ${metrics.rh_min_pct ?? "—"}% / Mean ${metrics.rh_mean_pct ?? "—"}%`,
+        label: "Minimum Humidity",
+        value: metrics.rh_min_pct !== null ? `${metrics.rh_min_pct.toFixed(0)}%` : "—",
+        sub: `Daily mean ${metrics.rh_mean_pct?.toFixed(0) ?? "—"}%`,
       },
       {
         label: "Harmattan Persistence",
-        value: `${metrics.consecutive_harmattan_days ?? metrics.streak_days ?? 0}d`,
-        sub: `${metrics.harmattan_wind_hours ?? 0}h N/NE · ${metrics.wind_dir_dominant_deg ?? "—"}°`,
+        value: metrics.streak_days != null ? `${metrics.streak_days}d` : "—",
+        sub: `${metrics.harmattan_wind_hours ?? "—"}h N/NE · ${metrics.wind_dir_dominant_deg ?? "—"}°`,
       },
       {
         label: "Diurnal Swing (ΔT)",
@@ -270,9 +267,10 @@ export function CityDetailPanel({
         sub: city.ensemble_exceedance?.source ?? "WeatherNext 2",
       },
     ];
-  }, [indexModule, metrics, city.climatology_anomaly, city.ensemble_exceedance, exceedancePct]);
+  }, [indexModule, metrics, city.ensemble_exceedance, exceedancePct]);
 
   const hasMetOnlyTail = Boolean(metOnlyStart);
+  const hasClimatology = chartData.some((d) => d.clim_range !== null);
 
   return (
     <section
@@ -291,14 +289,18 @@ export function CityDetailPanel({
               className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-semibold ${tier.bg} ${tier.text} ${tier.border}`}
             >
               <span className={`h-2 w-2 rounded-full ${tier.dot}`} />
-              {tier.label} Vigilance · {city.current.risk_score.toFixed(1)}/100
+              {city.current.risk_score !== null
+                ? `${tier.label} Vigilance · ${city.current.risk_score.toFixed(1)}/100`
+                : "Data unavailable"}
+              {city.current.data_status === "stale" && ` · from ${city.current.date}`}
             </span>
           </div>
           <p className="mt-1 font-mono text-xs text-[var(--color-ink-muted)]">
-            {formatCoords(city.lat, city.lon)} · Ref {city.current.date} UTC · 10d Trend:{" "}
+            {formatCoords(city.lat, city.lon)} · Ref {city.current.date} UTC · Trend:{" "}
             <span className={`font-semibold ${trend.toneClass}`}>
-              {trend.symbol} {trend.label} (peak {city.trend_10d.peak_score.toFixed(0)} on{" "}
-              {city.trend_10d.peak_date})
+              {trend.symbol} {trend.label}
+              {city.trend_10d &&
+                ` over next ${city.trend_10d.days_compared}d (peak ${city.trend_10d.peak_score.toFixed(0)} on ${city.trend_10d.peak_date})`}
             </span>
           </p>
         </div>
@@ -385,17 +387,18 @@ export function CityDetailPanel({
           </div>
         ) : (
           <>
-            {/* Chart 1: Composite Risk Score + 1991-2020 Climatology Band */}
+            {/* Chart 1: Composite Risk Score, plus a climatology band once measured baselines exist */}
             <div className="rounded-xl border border-[var(--color-border)] bg-[#fdfbf7] p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-[var(--color-ink)]">
-                    1. {indexName} (0–100) &amp; 1991–2020 Climatology Envelope
+                    1. {indexName} (0–100){hasClimatology && " & 1991–2020 Climatology Envelope"}
                   </h3>
                   <p className="text-xs text-[var(--color-ink-muted)]">
+                    {hasClimatology && "Shaded band shows the ERA5-Land P10–P90 seasonal norm. "}
                     {hasMetOnlyTail
-                      ? "Shaded band shows ERA5-Land P10–P90 seasonal norm; days +6 to +14 switch to meteorological-only scoring beyond the 5-day CAMS aerosol horizon"
-                      : "Shaded band shows ERA5-Land P10–P90 seasonal norm; all 14 forecast days carry full meteorological coverage"}
+                      ? "The grey area uses weather-only scoring, after the air quality forecast ends. Its scores aren't directly comparable with earlier days."
+                      : "All forecast days use the same weather-based scoring."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--color-ink-muted)]">
@@ -404,11 +407,11 @@ export function CityDetailPanel({
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#c94a16]" />{" "}
-                    {hasMetOnlyTail ? "Forecast (1–5d Full)" : "Forecast (1–14d Full)"}
+                    {hasMetOnlyTail ? "Forecast (with air quality)" : "Forecast"}
                   </span>
                   {hasMetOnlyTail && (
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block h-0.5 w-4 border-t-2 border-dotted border-[#59616c]" /> Outlook (6–14d Met-Only)
+                      <span className="inline-block h-0.5 w-4 border-t-2 border-dotted border-[#59616c]" /> Outlook (weather only)
                     </span>
                   )}
                 </div>
@@ -452,25 +455,29 @@ export function CityDetailPanel({
                     <ReferenceLine y={50} stroke="#c94a16" strokeOpacity={0.3} strokeDasharray="2 4" />
                     <ReferenceLine y={75} stroke="#a71e25" strokeOpacity={0.3} strokeDasharray="2 4" />
 
-                    <Area
-                      type="monotone"
-                      dataKey="clim_range"
-                      name="1991–2020 P10–P90"
-                      fill="#d9cdb8"
-                      fillOpacity={0.42}
-                      stroke="none"
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="clim_p50"
-                      name="Climatology P50"
-                      stroke="#9c8f78"
-                      strokeWidth={1.25}
-                      strokeDasharray="4 4"
-                      dot={false}
-                      isAnimationActive={false}
-                    />
+                    {hasClimatology && (
+                      <Area
+                        type="monotone"
+                        dataKey="clim_range"
+                        name="1991–2020 P10–P90"
+                        fill="#d9cdb8"
+                        fillOpacity={0.42}
+                        stroke="none"
+                        isAnimationActive={false}
+                      />
+                    )}
+                    {hasClimatology && (
+                      <Line
+                        type="monotone"
+                        dataKey="clim_p50"
+                        name="Climatology P50"
+                        stroke="#9c8f78"
+                        strokeWidth={1.25}
+                        strokeDasharray="4 4"
+                        dot={false}
+                        isAnimationActive={false}
+                      />
+                    )}
                     <Line
                       type="monotone"
                       dataKey="risk_observed"
@@ -496,7 +503,7 @@ export function CityDetailPanel({
                       <Line
                         type="monotone"
                         dataKey="risk_forecast_met"
-                        name="Outlook (Met-Only 6–14d)"
+                        name="Outlook (weather only)"
                         stroke="#4b5563"
                         strokeWidth={2}
                         strokeDasharray="2 4"
@@ -669,7 +676,7 @@ function SecondaryDriverChart({
               2. Basin Ventilation Wind (km/h) vs. Fine Smoke PM2.5 (µg/m³) &amp; CO Tracer
             </h3>
             <p className="text-xs text-[var(--color-ink-muted)]">
-              Synchronized hover cursor · Dashed blue line marks 8 km/h calm stagnation trap; CAMS smoke curves terminate after Day +5
+              Synchronized hover cursor · Dashed blue line marks 8 km/h calm stagnation trap; CAMS smoke curves end when the air quality forecast does (about 4 days)
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--color-ink-muted)]">
@@ -713,7 +720,7 @@ function SecondaryDriverChart({
             2. Relative Humidity (%) vs. Mineral Dust, PM10 &amp; PM2.5 (µg/m³)
           </h3>
           <p className="text-xs text-[var(--color-ink-muted)]">
-            Synchronized hover cursor · Dashed cyan line marks 20% RH aridity threshold; CAMS aerosol lines terminate after Day +5
+            Synchronized hover cursor · Dashed cyan line marks 20% RH aridity threshold; CAMS aerosol lines end when the air quality forecast does (about 4 days)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--color-ink-muted)]">

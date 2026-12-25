@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * Seeds local Wrangler R2 emulation (`--local`) with generated files from ../dist-data/v1/
+ * (or synthetic ones from ../dist-data/mock/v1/ with `--mock`)
  * so `wrangler dev` immediately serves realistic ETL outputs.
  */
 
@@ -11,11 +12,16 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const workerDir = path.resolve(__dirname, "..");
-const distDataDir = path.resolve(workerDir, "..", "dist-data");
+const distDataDir = path.resolve(
+  workerDir,
+  "..",
+  "dist-data",
+  process.argv.includes("--mock") ? "mock" : ""
+);
 const v1Dir = path.join(distDataDir, "v1");
 
 if (!fs.existsSync(v1Dir)) {
-  console.error(`Missing ${v1Dir}. Run \`uv run hww-etl run --mock --local-only\` in etl/ first.`);
+  console.error(`Missing ${v1Dir}. Run \`uv run hww-etl run --mock\` in etl/ first and seed with \`-- --mock\`, or do a live run.`);
   process.exit(1);
 }
 

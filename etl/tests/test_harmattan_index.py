@@ -80,7 +80,7 @@ def test_full_vs_met_only_coverage_transition() -> None:
             uv_index_max=8.5,
         ),
         DailyObservation(
-            date="2026-12-30",
+            date="2026-12-25",
             kind="forecast",
             rh_min_pct=12.0,
             rh_mean_pct=17.0,

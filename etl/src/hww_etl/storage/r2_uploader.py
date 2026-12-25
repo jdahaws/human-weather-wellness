@@ -7,6 +7,7 @@ to missing or partially published objects.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import boto3
@@ -25,6 +26,10 @@ def _content_type_and_cache(key: str) -> tuple[str, str]:
 
 def upload_directory_to_r2(output_dir: Path, settings: RuntimeSettings) -> list[str]:
     """Upload every file under `<output_dir>/v1/` to Cloudflare R2, manifest last."""
+    manifest = json.loads((output_dir / "v1" / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("run_mode") != "live":
+        raise RuntimeError(f"Refusing to upload {manifest.get('run_mode')!r} data from {output_dir} to R2.")
+
     missing = [
         name
         for name, val in [

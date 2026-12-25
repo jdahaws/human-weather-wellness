@@ -1,5 +1,5 @@
 import type { CitySummary } from "../../../schemas/types";
-import { TIER_STYLES, trendMeta } from "../lib/tiers";
+import { tierStyle, trendMeta } from "../lib/tiers";
 
 interface CityCardProps {
   city: CitySummary;
@@ -40,9 +40,9 @@ function getCardMetrics(city: CitySummary, indexModule: string) {
 }
 
 export function CityCard({ city, indexModule, selected, onSelect }: CityCardProps) {
-  const tier = TIER_STYLES[city.current.tier];
-  const trend = trendMeta(city.trend_10d.direction);
-  const roundedDelta = Math.round(city.trend_10d.delta_points);
+  const tier = tierStyle(city.current.tier);
+  const trend = trendMeta(city.trend_10d?.direction);
+  const roundedDelta = Math.round(city.trend_10d?.delta_points ?? 0);
   const displayDelta = roundedDelta === 0 ? "0" : roundedDelta > 0 ? `+${roundedDelta}` : `${roundedDelta}`;
   const cardMetrics = getCardMetrics(city, indexModule);
 
@@ -62,6 +62,9 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold text-[var(--color-ink)]">{city.name}</h3>
             <p className="truncate text-xs text-[var(--color-ink-muted)]">{city.country}</p>
+            {city.current.data_status === "stale" && (
+              <p className="text-[11px] font-semibold text-[#925506]">Data from {city.current.date}</p>
+            )}
           </div>
           <span
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${tier.bg} ${tier.text} ${tier.border}`}
@@ -75,7 +78,7 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
         <div className="mt-4 flex items-end justify-between">
           <div className="flex items-baseline gap-1.5">
             <span className="tabular-nums font-mono text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
-              {Math.round(city.current.risk_score)}
+              {city.current.risk_score !== null ? Math.round(city.current.risk_score) : "—"}
             </span>
             <span className="font-mono text-xs text-[var(--color-ink-muted)]">/ 100</span>
           </div>
@@ -84,7 +87,8 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
               {trend.symbol}
             </span>
             <span>
-              {trend.label} ({displayDelta} 10d)
+              {trend.label}
+              {city.trend_10d && ` (${displayDelta}, next ${city.trend_10d.days_compared}d)`}
             </span>
           </div>
         </div>
@@ -94,7 +98,10 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
           <div
             className="h-full rounded-full transition-all"
             style={{
-              width: `${Math.max(4, Math.min(100, city.current.risk_score))}%`,
+              width:
+                city.current.risk_score !== null
+                  ? `${Math.max(4, Math.min(100, city.current.risk_score))}%`
+                  : "0%",
               backgroundColor: tier.barHex,
             }}
           />

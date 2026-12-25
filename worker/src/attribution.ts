@@ -3,15 +3,16 @@
  */
 
 export const OPEN_METEO_ATTRIBUTION =
-  "Weather & air quality data by Open-Meteo.com (CC BY 4.0 - strictly non-commercial); contains modified Copernicus CAMS/C3S ERA5-Land information.";
+  "Weather & air quality data by Open-Meteo.com (CC BY 4.0 - strictly non-commercial); contains modified Copernicus Atmosphere Monitoring Service information.";
 
 export const NON_CLINICAL_DISCLAIMER =
-  "Tracks atmospheric exposure risk (wind, humidity, diurnal temperature swing, and mineral dust/PM loading). Not clinical case counts or medical advice.";
+  "Tracks atmospheric exposure risk (heat, humidity, wind, rainfall, and dust/smoke loading). Not clinical case counts or medical advice.";
 
 export const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id",
+  "Access-Control-Allow-Headers": 
+    "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
   "Access-Control-Expose-Headers": "X-Data-License, X-Data-Attribution, X-Cache-Status",
 };
 

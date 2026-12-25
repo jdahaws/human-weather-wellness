@@ -41,7 +41,7 @@ const MCP_TOOLS = [
   {
     name: "get_data_freshness",
     description:
-      "Return the platform manifest including last_updated_utc, schema_version, per-feed health flags (Open-Meteo, CAMS, ERA5-Land, WeatherNext 2), and CC BY 4.0 attribution metadata.",
+      "Return the platform manifest including last_updated_utc, schema_version, per-feed health flags (Open-Meteo, CAMS, climatology, WeatherNext 2), and CC BY 4.0 attribution metadata.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -51,7 +51,7 @@ const MCP_TOOLS = [
   {
     name: "get_regional_health_summary",
     description:
-      "Return current 0-100 atmospheric exposure risk scores, vigilance tiers (Low/Moderate/High/Extreme), primary drivers, component sub-scores, and 14-day outlook for every city in an active region ('sahel', 'south-asia-heat', 'tropical-arbovirus', or 'urban-smoke-basins'). Tracks atmospheric exposure, not clinical case counts.",
+      "Return current 0-100 atmospheric exposure risk scores, vigilance tiers (Low/Moderate/High/Extreme), primary drivers, component sub-scores, and 14-day outlook for every city in an active region ('sahel', 'south-asia-heat', 'tropical-arbovirus', or 'urban-smoke-basins'). A null risk_score means data is missing, NOT low risk; data_status 'stale' means the score is from an earlier date. Tracks atmospheric exposure, not clinical case counts.",
     inputSchema: {
       type: "object",
       required: ["region"],
@@ -68,7 +68,7 @@ const MCP_TOOLS = [
   {
     name: "get_city_exposure_series",
     description:
-      "Return daily observed + forecast exposure time series (risk score, 1991-2020 climatology P10/P50/P90 band, relative humidity, wet-bulb temperature, precipitation, wind, and CAMS dust/PM10/PM2.5/CO) for a city. Note: aerosol modules ('sahel', 'urban-smoke-basins') switch to met_only after Day +5.",
+      "Return daily observed + forecast exposure time series (risk score, relative humidity, wet-bulb temperature, precipitation, wind, and CAMS dust/PM10/PM2.5/CO) for a city. Note: aerosol modules ('sahel', 'urban-smoke-basins') switch to met_only when CAMS forecasts end (about 4 full days ahead). A null risk_score with data_coverage 'unavailable' means data is missing, NOT low risk.",
     inputSchema: {
       type: "object",
       required: ["region", "city"],
@@ -275,8 +275,11 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
-  if (request.method === "GET") {
-    // Stateless Streamable HTTP MCP discovery banner for human/browser inspection
+  // MCP clients GET this endpoint to open an event stream. This server has none, and the spec's
+  // answer is 405: a 200 makes clients reconnect about once a second, burning the request quota.
+  // Only people opening the link in a browser get the discovery banner.
+  const wantsHtml = (request.headers.get("Accept") ?? "").includes("text/html");
+  if (request.method === "GET" && wantsHtml) {
     return new Response(
       JSON.stringify(
         {
@@ -296,6 +299,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           "Cache-Control": "public, max-age=300",
+          Vary: "Accept",
           ...CORS_HEADERS,
           ...ATTRIBUTION_HEADERS,
         },
@@ -304,7 +308,9 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
   }
 
   if (request.method !== "POST") {
-    return rpcError(null, -32600, "Method not allowed. Use POST /mcp for JSON-RPC 2.0.", 405);
+    const res = rpcError(null, -32600, "Method not allowed. Use POST /mcp for JSON-RPC 2.0.", 405);
+    res.headers.set("Allow", "POST, OPTIONS");
+    return res;
   }
 
   const contentLength = Number(request.headers.get("Content-Length") || "0");
@@ -328,6 +334,11 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
     return rpcError(body?.id ?? null, -32600, "Invalid JSON-RPC 2.0 request.", 400);
   }
 
+  // Notifications carry no id and must never get a JSON-RPC reply
+  if (body.id === undefined) {
+    return new Response(null, { status: 202, headers: CORS_HEADERS });
+  }
+
   const id = body.id ?? null;
 
   switch (body.method) {
@@ -342,13 +353,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
           version: "1.0.0",
         },
         instructions:
-          "Read-only atmospheric exposure risk monitor (West Africa / Sahel Harmattan). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts.",
-      });
-
-    case "notifications/initialized":
-      return new Response(null, {
-        status: 202,
-        headers: CORS_HEADERS,
+          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk.",
       });
 
     case "ping":

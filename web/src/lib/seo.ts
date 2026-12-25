@@ -53,8 +53,8 @@ export function syncSeoHead(options: {
   citySlug?: string | null;
   cityName?: string;
   cityCountry?: string;
-  riskScore?: number;
-  tier?: string;
+  riskScore?: number | null;
+  tier?: string | null;
 }): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
@@ -76,7 +76,7 @@ export function syncSeoHead(options: {
   } else if (options.regionName && options.citySlug && options.cityName) {
     path = `/regions/${options.regionId}/${options.citySlug}`;
     const scorePart =
-      options.riskScore !== undefined && options.tier
+      options.riskScore != null && options.tier
         ? ` (${Math.round(options.riskScore)}/100 ${options.tier})`
         : "";
     title = `${options.cityName}, ${options.cityCountry ?? ""} — ${options.indexName ?? options.regionName}${scorePart} | Human Weather Wellness Monitor`;

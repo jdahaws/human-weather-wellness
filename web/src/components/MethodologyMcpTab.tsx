@@ -25,7 +25,7 @@ const MODULE_SPECS: ModuleSpec[] = [
     summary:
       "Tracks dry N/NE Harmattan wind regimes, sharp relative humidity drops, diurnal cooling swings, and Saharan/Bodélé mineral dust loading across the West African Meningitis Belt.",
     coverageNote:
-      "CAMS dust/PM forecasts extend ~5 days; forecast days 6–14 switch transparently to renormalized met_only scoring.",
+      "CAMS dust/PM forecasts cover about 4 full days; later forecast days switch to weather-only (met_only) scoring, so their scores are not directly comparable.",
     rows: [
       { component: "Mineral Dust & PM", full: "35%", metOnly: "— (N/A)", trigger: "CAMS PM10 (>150 / 300 µg/m³), Dust (>200 µg/m³), PM2.5 (>55 µg/m³)" },
       { component: "Aridity / RH Drop", full: "30%", metOnly: "46%", trigger: "2m Min & Mean RH with sharp inflection below 20% and 10%" },
@@ -73,7 +73,7 @@ const MODULE_SPECS: ModuleSpec[] = [
     summary:
       "Tracks fine particulate smoke loading (CAMS PM2.5 and carbon monoxide biomass tracers) coupled with valley wind stagnation, clear-sky radiative inversion traps, and dry washout deficits.",
     coverageNote:
-      "CAMS PM2.5/CO forecasts extend ~5 days; forecast days 6–14 switch to met_only stagnation and inversion trapping weights.",
+      "CAMS PM2.5/CO forecasts cover about 4 full days; later forecast days switch to weather-only (met_only) stagnation and inversion weights, so their scores are not directly comparable.",
     rows: [
       { component: "Fine PM2.5 & CO Smoke", full: "45%", metOnly: "— (N/A)", trigger: "CAMS PM2.5 (high >55, extreme >120 µg/m³) + CO biomass burning tracer" },
       { component: "Valley Air Stagnation", full: "25%", metOnly: "46%", trigger: "Weak 10m wind speed (≤8 km/h) × multi-day calm stagnation streak" },
@@ -179,7 +179,7 @@ export function MethodologyMcpTab({ manifest }: MethodologyMcpTabProps) {
                 <tr className="border-b border-[var(--color-border)] text-[var(--color-ink-muted)]">
                   <th className="py-2 pr-3 font-semibold">Component</th>
                   <th className="py-2 px-3 font-semibold">Full Weight</th>
-                  <th className="py-2 px-3 font-semibold">Days 6–14</th>
+                  <th className="py-2 px-3 font-semibold">Weather-Only Weight</th>
                   <th className="py-2 pl-3 font-semibold">Key Physical Triggers</th>
                 </tr>
               </thead>

@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/r2";
 
-const DIST_DATA_DIR = path.resolve(__dirname, "..", "..", "dist-data");
+// Committed synthetic fixtures, so tests never depend on whatever live data is on this machine
+const DIST_DATA_DIR = path.resolve(__dirname, "..", "..", "web", "public", "mock-data");
 
 function createMockR2Bucket(baseDir: string): R2Bucket {
   return {
@@ -188,5 +189,65 @@ describe("Human Weather Wellness Cloudflare Worker", () => {
     expect(callJson.result.structuredContent.returned_points).toBe(21);
     expect(callJson.result.structuredContent._meta.license).toBe("CC BY 4.0");
     expect(callJson.result.structuredContent._meta.non_commercial).toBe(true);
+  });
+
+  const mcp = (init: RequestInit) => worker.fetch(new Request("https://example.org/mcp", init), env);
+
+  it("answers MCP event-stream GETs with 405 so clients don't reconnect in a loop", async () => {
+    const stream = await mcp({ headers: { Accept: "text/event-stream" } });
+    expect(stream.status).toBe(405);
+    expect(stream.headers.get("Allow")).toContain("POST");
+    expect((await mcp({ headers: { Accept: "text/html" } })).status).toBe(200);
+  });
+
+  it("accepts any MCP notification with an empty 202", async () => {
+    const res = await mcp({
+      method: "POST",
+      body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled" }),
+    });
+    expect(res.status).toBe(202);
+    expect(await res.text()).toBe("");
+  });
+
+  it("allows the MCP-Protocol-Version header in browser preflights", async () => {
+    const res = await mcp({ method: "OPTIONS" });
+    expect(res.headers.get("Access-Control-Allow-Headers")).toContain("MCP-Protocol-Version");
+  });
+
+  describe("edge cache", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("ignores query strings and caches the digest, but never caches errors", async () => {
+      const store = new Map<string, Response>();
+      vi.stubGlobal("caches", {
+        default: {
+          match: async (req: Request) => store.get(req.url)?.clone(),
+          put: async (req: Request, res: Response) => void store.set(req.url, res),
+        },
+      });
+      let reads = 0;
+      const counting: Env = {
+        DATA_BUCKET: {
+          get: (key: string) => {
+            reads += 1;
+            return env.DATA_BUCKET.get(key);
+          },
+        } as unknown as R2Bucket,
+      };
+      const get = (p: string) => worker.fetch(new Request(`https://example.org${p}`), counting);
+
+      await get("/api/v1/manifest?x=1");
+      const hit = await get("/api/v1/manifest?x=2");
+      expect(hit.headers.get("X-Cache-Status")).toBe("HIT");
+      expect(reads).toBe(1);
+
+      await get("/llms-full.txt");
+      const afterDigest = reads;
+      await get("/llms-full.txt?x=3");
+      expect(reads).toBe(afterDigest);
+
+      expect((await get("/api/v1/regions/nowhere/summary")).status).toBe(404);
+      expect([...store.keys()].some((k) => k.includes("nowhere"))).toBe(false);
+    });
   });
 });

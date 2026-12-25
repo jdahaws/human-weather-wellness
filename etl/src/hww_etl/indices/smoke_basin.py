@@ -17,32 +17,35 @@ from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
 from hww_etl.indices.common import (
+    UNAVAILABLE_DETAIL,
+    UNAVAILABLE_DRIVER,
     ScoredCityOutput,
     assemble_city_output,
     clamp,
+    fill_calendar_gaps,
     piecewise_linear,
     tier_for_score,
+    weighted_score,
 )
 from hww_etl.models import DailyObservation
 from hww_etl.sources.gee_era5 import BaselineStore
 
 
 def score_fine_pm_smoke(pm25_mean: float | None, co_mean: float | None) -> float | None:
-    parts: list[tuple[float, float]] = []
-    if pm25_mean is not None:
-        s_pm25 = piecewise_linear(
-            pm25_mean,
-            [(0.0, 0.0), (15.0, 18.0), (35.0, 44.0), (55.0, 66.0), (95.0, 86.0), (145.0, 100.0)],
-        )
-        parts.append((0.75, s_pm25))
+    # CO is only a supporting tracer: without PM2.5 there is no smoke score (day becomes met_only)
+    if pm25_mean is None:
+        return None
+    s_pm25 = piecewise_linear(
+        pm25_mean,
+        [(0.0, 0.0), (15.0, 18.0), (35.0, 44.0), (55.0, 66.0), (95.0, 86.0), (145.0, 100.0)],
+    )
+    parts: list[tuple[float, float]] = [(0.75, s_pm25)]
     if co_mean is not None:
         s_co = piecewise_linear(
             co_mean,
             [(150.0, 0.0), (350.0, 24.0), (650.0, 56.0), (1000.0, 82.0), (1500.0, 1000.0 / 10.0)],
         )
         parts.append((0.25, s_co))
-    if not parts:
-        return None
     total_w = sum(w for w, _ in parts)
     return round(clamp(sum(w * s for w, s in parts) / total_w), 1)
 
@@ -50,16 +53,14 @@ def score_fine_pm_smoke(pm25_mean: float | None, co_mean: float | None) -> float
 def score_air_stagnation(
     obs: DailyObservation,
     recent_window: list[DailyObservation],
-) -> tuple[float, int]:
+) -> tuple[float | None, int]:
     wind = obs.wind_speed_mean_kmh
-    base = (
-        piecewise_linear(wind, [(2.0, 100.0), (4.5, 84.0), (7.0, 62.0), (10.5, 34.0), (16.0, 8.0), (24.0, 0.0)])
-        if wind is not None
-        else 30.0
-    )
+    if wind is None:
+        return None, 0
+    base = piecewise_linear(wind, [(2.0, 100.0), (4.5, 84.0), (7.0, 62.0), (10.5, 34.0), (16.0, 8.0), (24.0, 0.0)])
     streak = 0
     for item in reversed(recent_window):
-        if (item.wind_speed_mean_kmh or 99.0) <= 8.0:
+        if item.wind_speed_mean_kmh is not None and item.wind_speed_mean_kmh <= 8.0:
             streak += 1
         else:
             break
@@ -67,21 +68,23 @@ def score_air_stagnation(
     return round(clamp(base * mult), 1), streak
 
 
-def score_inversion_trap(obs: DailyObservation) -> float:
+def score_inversion_trap(obs: DailyObservation) -> float | None:
     swing = obs.diurnal_swing_c
-    wind = obs.wind_speed_mean_kmh or 10.0
-    if swing is None:
-        return 0.0
+    wind = obs.wind_speed_mean_kmh
+    if swing is None or wind is None:
+        return None
     swing_s = piecewise_linear(swing, [(5.0, 0.0), (9.0, 28.0), (13.0, 62.0), (17.0, 88.0), (20.0, 100.0)])
     # Calm nights strengthen thermal inversions; strong winds break them up
     calm_factor = piecewise_linear(wind, [(3.0, 1.12), (7.0, 1.00), (12.0, 0.72), (20.0, 0.35)])
     return round(clamp(swing_s * calm_factor), 1)
 
 
-def score_dry_no_washout(recent_10d: list[DailyObservation]) -> tuple[float, int]:
+def score_dry_no_washout(recent_10d: list[DailyObservation]) -> tuple[float | None, int]:
+    if recent_10d[-1].precip_sum_mm is None:
+        return None, 0
     dry_streak = 0
     for item in reversed(recent_10d):
-        if (item.precip_sum_mm or 0.0) < 2.0:
+        if item.precip_sum_mm is not None and item.precip_sum_mm < 2.0:
             dry_streak += 1
         else:
             break
@@ -149,7 +152,7 @@ def score_smoke_basin_city(
     )
     tiers_cfg = region.thresholds.get("tiers")
 
-    sorted_obs = sorted(observations, key=lambda o: o.date)
+    sorted_obs = fill_calendar_gaps(observations, reference_date)
     scored_days: list[dict[str, Any]] = []
 
     for idx, obs in enumerate(sorted_obs):
@@ -163,11 +166,13 @@ def score_smoke_basin_city(
 
         if s_smoke is not None:
             coverage = "full"
-            composite = (
-                w_full["fine_pm_smoke"] * s_smoke
-                + w_full["air_stagnation"] * s_stag
-                + w_full["inversion_trap"] * s_inv
-                + w_full["dry_no_washout"] * s_dry
+            risk_score = weighted_score(
+                [
+                    (w_full["fine_pm_smoke"], s_smoke),
+                    (w_full["air_stagnation"], s_stag),
+                    (w_full["inversion_trap"], s_inv),
+                    (w_full["dry_no_washout"], s_dry),
+                ]
             )
             components = [
                 {"key": "fine_pm_smoke", "label": "Fine PM2.5 & CO Smoke", "weight_pct": round(w_full["fine_pm_smoke"] * 100), "score": s_smoke},
@@ -177,10 +182,12 @@ def score_smoke_basin_city(
             ]
         else:
             coverage = "met_only"
-            composite = (
-                w_met["air_stagnation"] * s_stag
-                + w_met["inversion_trap"] * s_inv
-                + w_met["dry_no_washout"] * s_dry
+            risk_score = weighted_score(
+                [
+                    (w_met["air_stagnation"], s_stag),
+                    (w_met["inversion_trap"], s_inv),
+                    (w_met["dry_no_washout"], s_dry),
+                ]
             )
             components = [
                 {"key": "fine_pm_smoke", "label": "Fine PM2.5 & CO Smoke", "weight_pct": 0, "score": None},
@@ -189,8 +196,9 @@ def score_smoke_basin_city(
                 {"key": "dry_no_washout", "label": "Dry Washout Deficit", "weight_pct": round(w_met["dry_no_washout"] * 100), "score": s_dry},
             ]
 
-        risk_score = round(clamp(composite), 1)
-        tier = tier_for_score(risk_score, tiers_cfg)
+        if risk_score is None:
+            coverage = "unavailable"
+        tier = tier_for_score(risk_score, tiers_cfg) if risk_score is not None else None
         dt = date.fromisoformat(obs.date)
         clim = baselines.for_date(city.slug, dt)
 
@@ -200,7 +208,10 @@ def score_smoke_basin_city(
             "inversion_trap": s_inv,
             "dry_no_washout": s_dry,
         }
-        primary_driver, drivers = _describe_drivers(obs, sub_scores, stag_streak, dry_streak)
+        if risk_score is None:
+            primary_driver, drivers = UNAVAILABLE_DRIVER, [UNAVAILABLE_DETAIL]
+        else:
+            primary_driver, drivers = _describe_drivers(obs, sub_scores, stag_streak, dry_streak)
 
         scored_days.append(
             {

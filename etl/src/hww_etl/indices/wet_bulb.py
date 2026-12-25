@@ -16,12 +16,16 @@ from typing import Any
 
 from hww_etl.config import CityConfig, RegionConfig
 from hww_etl.indices.common import (
+    UNAVAILABLE_DETAIL,
+    UNAVAILABLE_DRIVER,
     ScoredCityOutput,
     assemble_city_output,
     clamp,
+    fill_calendar_gaps,
     piecewise_linear,
     stull_wet_bulb_c,
     tier_for_score,
+    weighted_score,
 )
 from hww_etl.models import DailyObservation
 from hww_etl.sources.gee_era5 import BaselineStore
@@ -35,9 +39,9 @@ def _effective_tw_max(obs: DailyObservation) -> float | None:
     return None
 
 
-def score_wet_bulb_peak(tw_max: float | None) -> float:
+def score_wet_bulb_peak(tw_max: float | None) -> float | None:
     if tw_max is None:
-        return 0.0
+        return None
     return round(
         clamp(
             piecewise_linear(
@@ -49,9 +53,9 @@ def score_wet_bulb_peak(tw_max: float | None) -> float:
     )
 
 
-def score_overnight_recovery(temp_min_c: float | None) -> float:
+def score_overnight_recovery(temp_min_c: float | None) -> float | None:
     if temp_min_c is None:
-        return 0.0
+        return None
     return round(
         clamp(
             piecewise_linear(
@@ -63,14 +67,12 @@ def score_overnight_recovery(temp_min_c: float | None) -> float:
     )
 
 
-def score_thermal_solar(temp_max_c: float | None, uv_max: float | None) -> float:
-    s_tmax = (
-        piecewise_linear(
-            temp_max_c,
-            [(24.0, 0.0), (31.0, 22.0), (36.0, 48.0), (40.0, 72.0), (44.0, 90.0), (48.0, 100.0)],
-        )
-        if temp_max_c is not None
-        else 0.0
+def score_thermal_solar(temp_max_c: float | None, uv_max: float | None) -> float | None:
+    if temp_max_c is None:
+        return None
+    s_tmax = piecewise_linear(
+        temp_max_c,
+        [(24.0, 0.0), (31.0, 22.0), (36.0, 48.0), (40.0, 72.0), (44.0, 90.0), (48.0, 100.0)],
     )
     if uv_max is not None:
         s_uv = piecewise_linear(uv_max, [(3.0, 0.0), (6.0, 35.0), (8.5, 68.0), (11.0, 100.0)])
@@ -81,7 +83,10 @@ def score_thermal_solar(temp_max_c: float | None, uv_max: float | None) -> float
 def score_heat_persistence(
     obs: DailyObservation,
     recent_window: list[DailyObservation],
-) -> tuple[float, int]:
+) -> tuple[float | None, int]:
+    tw_now = _effective_tw_max(obs)
+    if tw_now is None:
+        return None, 0
     streak = 0
     for item in reversed(recent_window):
         tw = _effective_tw_max(item) or 0.0
@@ -91,7 +96,6 @@ def score_heat_persistence(
         else:
             break
 
-    tw_now = _effective_tw_max(obs) or 0.0
     base = piecewise_linear(tw_now, [(18.0, 5.0), (24.0, 32.0), (27.0, 62.0), (30.0, 88.0), (32.0, 100.0)])
     mult = piecewise_linear(float(streak), [(0.0, 0.40), (1.0, 0.68), (2.0, 0.85), (3.0, 1.00), (5.0, 1.15), (7.0, 1.22)])
     return round(clamp(base * mult), 1), streak
@@ -161,7 +165,7 @@ def score_wet_bulb_city(
     )
     tiers_cfg = region.thresholds.get("tiers")
 
-    sorted_obs = sorted(observations, key=lambda o: o.date)
+    sorted_obs = fill_calendar_gaps(observations, reference_date)
     scored_days: list[dict[str, Any]] = []
 
     for idx, obs in enumerate(sorted_obs):
@@ -175,14 +179,20 @@ def score_wet_bulb_city(
         s_persist, streak = score_heat_persistence(obs, window)
         s_solar = score_thermal_solar(obs.temp_max_c, obs.uv_index_max)
 
-        composite = (
-            w["wet_bulb_peak"] * s_tw
-            + w["overnight_recovery"] * s_night
-            + w["heat_persistence"] * s_persist
-            + w["thermal_solar_load"] * s_solar
-        )
-        risk_score = round(clamp(composite), 1)
-        tier = tier_for_score(risk_score, tiers_cfg)
+        def composite(solar: float | None) -> float | None:
+            return weighted_score(
+                [
+                    (w["wet_bulb_peak"], s_tw),
+                    (w["overnight_recovery"], s_night),
+                    (w["heat_persistence"], s_persist),
+                    (w["thermal_solar_load"], solar),
+                ]
+            )
+
+        risk_score = composite(s_solar)
+        # UV forecasts end before temperature forecasts, so trends compare scores without UV
+        trend_score = composite(score_thermal_solar(obs.temp_max_c, None))
+        tier = tier_for_score(risk_score, tiers_cfg) if risk_score is not None else None
         dt = date.fromisoformat(obs.date)
         clim = baselines.for_date(city.slug, dt)
 
@@ -198,7 +208,10 @@ def score_wet_bulb_city(
             {"key": "heat_persistence", "label": "Multi-Day Heat Persistence", "weight_pct": round(w["heat_persistence"] * 100), "score": s_persist},
             {"key": "thermal_solar_load", "label": "Peak Thermal / UV Load", "weight_pct": round(w["thermal_solar_load"] * 100), "score": s_solar},
         ]
-        primary_driver, drivers = _describe_drivers(obs, tw_max, sub_scores, streak)
+        if risk_score is None:
+            primary_driver, drivers = UNAVAILABLE_DRIVER, [UNAVAILABLE_DETAIL]
+        else:
+            primary_driver, drivers = _describe_drivers(obs, tw_max, sub_scores, streak)
 
         scored_days.append(
             {
@@ -207,7 +220,8 @@ def score_wet_bulb_city(
                 "clim": clim,
                 "risk_score": risk_score,
                 "tier": tier,
-                "data_coverage": "full",
+                "data_coverage": "full" if risk_score is not None else "unavailable",
+                "trend_score": trend_score,
                 "sub_scores": sub_scores,
                 "components": components,
                 "streak_days": streak,

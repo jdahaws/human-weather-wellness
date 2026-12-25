@@ -81,6 +81,7 @@
           "status": { "type": "string", "enum": ["active", "planned"] },
           "index_module": { "type": "string" },
           "index_name": { "type": "string" },
+          "last_updated_utc": { "type": ["string", "null"], "format": "date-time" },
           "latest_archive_date": { "type": ["string", "null"] },
           "available_archives": {
             "type": "array",

@@ -1,5 +1,5 @@
 import type { CitySummary } from "../../../schemas/types";
-import { TIER_STYLES } from "../lib/tiers";
+import { tierStyle } from "../lib/tiers";
 
 interface RegionMapProps {
   regionId: string;
@@ -290,13 +290,13 @@ export function RegionMap({
           {/* Interactive City Markers */}
           {cities.map((city) => {
             const { x, y } = project(vp, city.lon, city.lat);
-            const tier = TIER_STYLES[city.current.tier];
+            const tier = tierStyle(city.current.tier);
             const isSelected = city.slug === selectedSlug;
             const radius = isSelected ? 10 : 7.5;
             const labelAbove = vp.aboveSlugs.has(city.slug) || y > HEIGHT - 42;
             const labelY = Math.max(18, Math.min(HEIGHT - 16, labelAbove ? y - 17 : y + 23));
             const labelX = Math.max(58, Math.min(WIDTH - 58, x));
-            const labelText = `${city.name} · ${Math.round(city.current.risk_score)}`;
+            const labelText = `${city.name} · ${city.current.risk_score !== null ? Math.round(city.current.risk_score) : "No data"}`;
             const boxWidth = Math.max(88, labelText.length * 6.4 + 18);
 
             return (
@@ -306,7 +306,7 @@ export function RegionMap({
                 className="cursor-pointer"
                 role="button"
                 tabIndex={0}
-                aria-label={`${city.name}, ${city.country}: risk score ${city.current.risk_score} (${city.current.tier})`}
+                aria-label={`${city.name}, ${city.country}: ${city.current.risk_score !== null ? `risk score ${city.current.risk_score} (${city.current.tier})` : "no data available"}`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();

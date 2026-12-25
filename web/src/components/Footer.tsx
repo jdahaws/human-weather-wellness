@@ -47,8 +47,8 @@ export function Footer({ manifest, onOpenPrivacy }: FooterProps) {
                 "Weather & air quality data by Open-Meteo.com (CC BY 4.0 — strictly non-commercial)."}
             </p>
             <p className="text-[11px]">
-              Contains modified Copernicus Atmosphere Monitoring Service (CAMS) and Copernicus
-              Climate Change Service (C3S / ERA5-Land) information.
+              Contains modified Copernicus Atmosphere Monitoring Service (CAMS)
+              information.
             </p>
           </div>
 
