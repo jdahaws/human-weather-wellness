@@ -1,4 +1,5 @@
 import type { CitySummary } from "../../../schemas/types";
+import { normalShort } from "../lib/normal";
 import { tierStyle, trendMeta } from "../lib/tiers";
 
 interface CityCardProps {
@@ -45,6 +46,7 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
   const roundedDelta = Math.round(city.trend_10d?.delta_points ?? 0);
   const displayDelta = roundedDelta === 0 ? "0" : roundedDelta > 0 ? `+${roundedDelta}` : `${roundedDelta}`;
   const cardMetrics = getCardMetrics(city, indexModule);
+  const versusNormal = normalShort(city.climatology_anomaly);
 
   return (
     <button
@@ -117,6 +119,15 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
             {city.current.primary_driver}
           </div>
         </div>
+
+        {versusNormal && (
+          <div className="mt-2.5 px-2.5">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+              Compared to normal
+            </div>
+            <div className="mt-0.5 text-xs font-semibold text-[var(--color-ink)]">{versusNormal}</div>
+          </div>
+        )}
       </div>
 
       {/* Region-Aware Compact Telemetry Row */}

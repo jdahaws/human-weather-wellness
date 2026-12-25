@@ -16,6 +16,7 @@ import {
 import type { CitySeriesPayload, CitySummary, DataCoverage } from "../../../schemas/types";
 import { archiveDownloadUrl } from "../api/client";
 import { formatShortDate, tierStyle, trendMeta } from "../lib/tiers";
+import { normalSentence, normalShareSuffix } from "../lib/normal";
 import { ShareButton } from "./ShareButton";
 
 interface CityDetailPanelProps {
@@ -249,6 +250,7 @@ export function CityDetailPanel({
     ];
   }, [indexModule, metrics, city.trend_10d]);
 
+  const versusNormal = normalSentence(city.climatology_anomaly);
   const hasMetOnlyTail = Boolean(metOnlyStart);
   const hasClimatology = chartData.some((d) => d.clim_range !== null);
 
@@ -283,12 +285,20 @@ export function CityDetailPanel({
                 ` over next ${city.trend_10d.days_compared}d (peak ${city.trend_10d.peak_score.toFixed(0)} on ${city.trend_10d.peak_date})`}
             </span>
           </p>
+          {versusNormal && (
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--color-ink)]">
+              <strong>Compared to normal:</strong> {versusNormal}{" "}
+              <span className="text-xs text-[var(--color-ink-muted)]">
+                Daily averages, against 1991–2020 for the time of year.
+              </span>
+            </p>
+          )}
         </div>
 
         {/* Time Window Selector */}
         <div className="flex flex-wrap items-center gap-2">
           {shareText && (
-            <ShareButton text={shareText} path={`/regions/${regionId}/${city.slug}`} subject={city.name} />
+            <ShareButton text={shareText + normalShareSuffix(city.climatology_anomaly)} path={`/regions/${regionId}/${city.slug}`} subject={city.name} />
           )}
           <span className="text-xs font-medium text-[var(--color-ink-muted)]">Window:</span>
           <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-0.5">
