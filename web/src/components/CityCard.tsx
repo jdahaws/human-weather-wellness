@@ -51,9 +51,10 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
       id={`city-card-${city.slug}`}
       type="button"
       onClick={onSelect}
-      className={`surface-card group flex w-full flex-col justify-between rounded-2xl p-4 text-left transition-all ${
+      aria-pressed={selected}
+      className={`surface-card group relative flex w-full flex-col justify-between rounded-2xl p-4 text-left transition-all ${
         selected
-          ? "border-[#1b2026] bg-[#fffdf9] ring-1 ring-[#1b2026]"
+          ? "border-[#8f3d1e] bg-[#fffdf9] ring-2 ring-[#8f3d1e]"
           : "hover:border-[var(--color-border-strong)] hover:bg-[#fffefa]"
       }`}
     >
@@ -132,6 +133,14 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
           </div>
         ))}
       </dl>
+
+      {/* Pointer toward the charts below, where the cards sit in one row */}
+      {selected && (
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-2.5 left-1/2 hidden h-4 w-4 -translate-x-1/2 rotate-45 border-b-[3px] border-r-[3px] border-[#8f3d1e] bg-[#fffdf9] lg:block"
+        />
+      )}
     </button>
   );
 }

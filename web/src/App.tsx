@@ -275,7 +275,7 @@ export default function App() {
                   Monitoring Cities (Ranked by Current Atmospheric Stress)
                 </h2>
                 <span className="font-mono text-xs text-[var(--color-ink-muted)]">
-                  Select a city to inspect 90-day curves
+                  Select a city to update the charts below
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">

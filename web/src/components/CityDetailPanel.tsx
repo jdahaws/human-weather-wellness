@@ -256,7 +256,7 @@ export function CityDetailPanel({
     <section
       id="city-detail-panel"
       aria-label={`${city.name} detailed telemetry`}
-      className="surface-card rounded-2xl p-5 sm:p-6"
+      className="surface-card rounded-2xl border-[#8f3d1e] p-5 ring-2 ring-[#8f3d1e] sm:p-6"
     >
       {/* Detail Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-border)] pb-5">
