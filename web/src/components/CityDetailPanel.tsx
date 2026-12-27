@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import type { CitySeriesPayload, CitySummary, DataCoverage } from "../../../schemas/types";
 import { archiveDownloadUrl } from "../api/client";
+import { MOSQUITO_REGION_ID } from "../../../schemas/tier-labels";
 import { formatShortDate, tierStyle, trendMeta } from "../lib/tiers";
 import { normalSentence, normalShareSuffix } from "../lib/normal";
 import { ShareButton } from "./ShareButton";
@@ -79,7 +80,7 @@ export function CityDetailPanel({
   const [windowDays, setWindowDays] = useState<30 | 60 | 90>(60);
   const [copiedApi, setCopiedApi] = useState(false);
 
-  const tier = tierStyle(city.current.tier);
+  const tier = tierStyle(city.current.tier, regionId);
   const trend = trendMeta(city.trend_10d?.direction);
   const { metrics, sub_scores } = city.current;
   const components =
@@ -272,7 +273,7 @@ export function CityDetailPanel({
             >
               <span className={`h-2 w-2 rounded-full ${tier.dot}`} />
               {city.current.risk_score !== null
-                ? `${tier.label} Vigilance · ${city.current.risk_score.toFixed(1)}/100`
+                ? `${tier.label} ${regionId === MOSQUITO_REGION_ID ? "for mosquitoes" : "Vigilance"} · ${city.current.risk_score.toFixed(1)}/100`
                 : "Data unavailable"}
               {city.current.data_status === "stale" && ` · from ${city.current.date}`}
             </span>

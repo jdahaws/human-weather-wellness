@@ -1,5 +1,5 @@
 import type { CitySummary } from "../../../schemas/types";
-import { tierStyle } from "../lib/tiers";
+import { tierStyle, TIERS } from "../lib/tiers";
 
 interface RegionMapProps {
   regionId: string;
@@ -142,19 +142,15 @@ export function RegionMap({
           <h2 className="font-serif text-base font-bold text-[var(--color-ink)]">{vp.title}</h2>
           <p className="text-xs text-[var(--color-ink-muted)]">{vp.subtitle}</p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-[var(--color-ink-muted)]">
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#1f7a63]" /> Low
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#c67b12]" /> Moderate
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#c94a16]" /> High
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#a71e25]" /> Extreme
-          </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--color-ink-muted)]">
+          {TIERS.map((t) => {
+            const { dot, label } = tierStyle(t, regionId);
+            return (
+              <span key={t} className="inline-flex items-center gap-1">
+                <span className={`inline-block h-2 w-2 rounded-full ${dot}`} /> {label}
+              </span>
+            );
+          })}
         </div>
       </div>
 
@@ -290,7 +286,7 @@ export function RegionMap({
           {/* Interactive City Markers */}
           {cities.map((city) => {
             const { x, y } = project(vp, city.lon, city.lat);
-            const tier = tierStyle(city.current.tier);
+            const tier = tierStyle(city.current.tier, regionId);
             const isSelected = city.slug === selectedSlug;
             const radius = isSelected ? 10 : 7.5;
             const labelAbove = vp.aboveSlugs.has(city.slug) || y > HEIGHT - 42;
@@ -306,7 +302,7 @@ export function RegionMap({
                 className="cursor-pointer"
                 role="button"
                 tabIndex={0}
-                aria-label={`${city.name}, ${city.country}: ${city.current.risk_score !== null ? `risk score ${city.current.risk_score} (${city.current.tier})` : "no data available"}`}
+                aria-label={`${city.name}, ${city.country}: ${city.current.risk_score !== null ? `risk score ${city.current.risk_score} (${tier.label})` : "no data available"}`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();

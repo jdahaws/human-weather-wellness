@@ -32,7 +32,7 @@ const MCP_TOOLS = [
   {
     name: "get_pressure_overview",
     description:
-      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?' or 'where is it hotter or drier than normal?'. One call returns all 20 cities in all 4 regions: a plain-language sentence, 0-100 exposure score, tier, main driver, and vs_normal (average temperature and humidity against the 1991-2020 average for the time of year) for each. vs_normal is null, or one of its values is, when no trustworthy comparison exists; say so rather than guessing. There is no normal for risk scores, wind, rain, dust or smoke. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness.",
+      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?' or 'where is it hotter or drier than normal?'. One call returns all 20 cities in all 4 regions: a plain-language sentence, 0-100 exposure score, tier, main driver, and vs_normal (average temperature and humidity against the 1991-2020 average for the time of year) for each. vs_normal is null, or one of its values is, when no trustworthy comparison exists; say so rather than guessing. There is no normal for risk scores, wind, rain, dust or smoke. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness. In 'tropical-arbovirus', describe tiers as Unfavorable, Less favorable, Favorable and Very favorable for mosquitoes (for Low, Moderate, High and Extreme): the top tier is common in the tropics and does not predict dengue cases.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -62,7 +62,7 @@ const MCP_TOOLS = [
   {
     name: "get_regional_health_summary",
     description:
-      "Return current 0-100 atmospheric exposure risk scores, vigilance tiers (Low/Moderate/High/Extreme), primary drivers, component sub-scores, comparison with the 1991-2020 normal (climatology_anomaly), and 14-day outlook for every city in an active region ('sahel', 'south-asia-heat', 'tropical-arbovirus', or 'urban-smoke-basins'). A null risk_score means data is missing, NOT low risk; data_status 'stale' means the score is from an earlier date. Tracks atmospheric exposure, not clinical case counts.",
+      "Return current 0-100 atmospheric exposure risk scores, vigilance tiers (Low/Moderate/High/Extreme), primary drivers, component sub-scores, comparison with the 1991-2020 normal (climatology_anomaly), and 14-day outlook for every city in an active region ('sahel', 'south-asia-heat', 'tropical-arbovirus', or 'urban-smoke-basins'). A null risk_score means data is missing, NOT low risk; data_status 'stale' means the score is from an earlier date. Tracks atmospheric exposure, not clinical case counts. In 'tropical-arbovirus', describe tiers as Unfavorable, Less favorable, Favorable and Very favorable for mosquitoes (for Low, Moderate, High and Extreme): the top tier is common in the tropics and does not predict dengue cases.",
     inputSchema: {
       type: "object",
       required: ["region"],

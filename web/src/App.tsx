@@ -1,3 +1,4 @@
+import { MOSQUITO_NOTE, MOSQUITO_REGION_ID } from "../../schemas/tier-labels";
 import { AlertCircle, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import type {
@@ -24,6 +25,11 @@ import { WhyItMatters } from "./components/WhyItMatters";
 import { WHY_IT_MATTERS } from "./content/whyItMatters";
 import { type ActiveTab, parseRoute, syncSeoHead } from "./lib/seo";
 import { tierStyle } from "./lib/tiers";
+
+const INFODENGUE_LINKS = [
+  { city: "Manaus", url: "https://info.dengue.mat.br/alerta/1302603/dengue" },
+  { city: "Rio de Janeiro", url: "https://info.dengue.mat.br/alerta/3304557/dengue" },
+];
 
 const MODULE_NUMBERS: Record<string, string> = {
   sahel: "Module 1",
@@ -153,7 +159,7 @@ export default function App() {
 
   useEffect(() => syncSeoHead(route, pressure), [route, pressure]);
 
-  const overviewTier = summary ? tierStyle(summary.regional_overview.dominant_tier) : null;
+  const overviewTier = summary ? tierStyle(summary.regional_overview.dominant_tier, summary.region_id) : null;
   const moduleLabel = MODULE_NUMBERS[activeRegionId] ?? "Active Module";
 
   return (
@@ -212,7 +218,7 @@ export default function App() {
                       >
                         Regional Mean:{" "}
                         {summary.regional_overview.mean_score !== null
-                          ? `${summary.regional_overview.mean_score.toFixed(1)} (${summary.regional_overview.dominant_tier})`
+                          ? `${summary.regional_overview.mean_score.toFixed(1)} (${overviewTier.label})`
                           : "No data"}
                       </span>
                     )}
@@ -220,6 +226,25 @@ export default function App() {
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
                     {summary.disclaimer}
                   </p>
+                  {summary.region_id === MOSQUITO_REGION_ID && (
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink)]">
+                      {MOSQUITO_NOTE} For reported cases and alert levels in Brazil, see InfoDengue:{" "}
+                      {INFODENGUE_LINKS.map(({ city, url }, i) => (
+                        <span key={url}>
+                          {i > 0 && ", "}
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-[#8f3d1e] underline underline-offset-2"
+                          >
+                            {city}
+                          </a>
+                        </span>
+                      ))}{" "}
+                      (in Portuguese).
+                    </p>
+                  )}
                 </div>
 
                 <dl className="grid shrink-0 grid-cols-3 gap-3 sm:gap-5">
@@ -238,7 +263,7 @@ export default function App() {
                   </div>
                   <div className="rounded-xl bg-[var(--color-surface-muted)]/75 px-3.5 py-2.5">
                     <dt className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-                      High/Extreme Cities
+                      {summary.region_id === MOSQUITO_REGION_ID ? "Favorable or Higher" : "High/Extreme Cities"}
                     </dt>
                     <dd className="mt-0.5 flex items-center gap-1.5 tabular-nums font-mono text-lg font-bold text-[var(--color-ink)]">
                       <ShieldAlert className="h-4 w-4 text-[#a71e25]" />
@@ -283,6 +308,7 @@ export default function App() {
                   <CityCard
                     key={city.slug}
                     city={city}
+                    regionId={summary.region_id}
                     indexModule={summary.index_module}
                     selected={city.slug === selectedCity?.slug}
                     onSelect={() => selectCity(city.slug)}

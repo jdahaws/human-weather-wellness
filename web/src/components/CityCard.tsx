@@ -1,9 +1,11 @@
+import { MOSQUITO_REGION_ID } from "../../../schemas/tier-labels";
 import type { CitySummary } from "../../../schemas/types";
 import { normalShort } from "../lib/normal";
 import { tierStyle, trendMeta } from "../lib/tiers";
 
 interface CityCardProps {
   city: CitySummary;
+  regionId: string;
   indexModule: string;
   selected: boolean;
   onSelect: () => void;
@@ -40,8 +42,8 @@ function getCardMetrics(city: CitySummary, indexModule: string) {
   ];
 }
 
-export function CityCard({ city, indexModule, selected, onSelect }: CityCardProps) {
-  const tier = tierStyle(city.current.tier);
+export function CityCard({ city, regionId, indexModule, selected, onSelect }: CityCardProps) {
+  const tier = tierStyle(city.current.tier, regionId);
   const trend = trendMeta(city.trend_10d?.direction);
   const roundedDelta = Math.round(city.trend_10d?.delta_points ?? 0);
   const displayDelta = roundedDelta === 0 ? "0" : roundedDelta > 0 ? `+${roundedDelta}` : `${roundedDelta}`;
@@ -61,8 +63,13 @@ export function CityCard({ city, indexModule, selected, onSelect }: CityCardProp
       }`}
     >
       <div>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
+        {/* Mosquito labels are too long to sit beside the name in the five-column layout */}
+        <div
+          className={`flex items-start justify-between gap-2 ${
+            regionId === MOSQUITO_REGION_ID ? "lg:flex-col" : ""
+          }`}
+        >
+          <div className="min-w-0 max-w-full">
             <h3 className="truncate text-base font-bold text-[var(--color-ink)]">{city.name}</h3>
             <p className="truncate text-xs text-[var(--color-ink-muted)]">{city.country}</p>
             {city.current.data_status === "stale" && (

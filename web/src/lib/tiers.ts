@@ -1,7 +1,8 @@
+import { tierLabel } from "../../../schemas/tier-labels";
 import type { RiskTier, TrendDirection } from "../../../schemas/types";
 
 export interface TierStyle {
-  label: RiskTier;
+  label: string;
   text: string;
   bg: string;
   border: string;
@@ -9,6 +10,8 @@ export interface TierStyle {
   hex: string;
   barHex: string;
 }
+
+export const TIERS: RiskTier[] = ["Low", "Moderate", "High", "Extreme"];
 
 export const TIER_STYLES: Record<RiskTier, TierStyle> = {
   Low: {
@@ -60,8 +63,9 @@ export const NO_DATA_STYLE = {
   barHex: "#8b919a",
 };
 
-export function tierStyle(tier: RiskTier | null) {
-  return tier ? TIER_STYLES[tier] : NO_DATA_STYLE;
+/** Colors and the label to show; mosquito tiers are worded differently. */
+export function tierStyle(tier: RiskTier | null, regionId: string): TierStyle {
+  return tier ? { ...TIER_STYLES[tier], label: tierLabel(regionId, tier) } : NO_DATA_STYLE;
 }
 
 export function trendMeta(direction: TrendDirection | undefined): {

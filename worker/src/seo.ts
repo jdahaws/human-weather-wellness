@@ -7,6 +7,7 @@
  * - GET /.well-known/mcp.json (machine-readable Remote MCP server discovery card)
  */
 
+import { MOSQUITO_NOTE, MOSQUITO_REGION_ID, tierLabel } from "../../schemas/tier-labels";
 import type { ManifestPayload, RegionalSummaryPayload } from "../../schemas/types";
 import {
   ATTRIBUTION_HEADERS,
@@ -200,7 +201,7 @@ export async function handleLlmsFullTxt(origin: string, env: Env): Promise<Respo
     const overview = summary.regional_overview;
     lines.push(`## ${summary.region_name} (\`${summary.region_id}\`) — ${summary.index_name}`);
     lines.push(
-      `Reference Date: ${summary.reference_date_utc} UTC | Regional Mean: **${overview.mean_score === null ? "No data" : `${overview.mean_score}/100 (${overview.dominant_tier})`}** | Peak: **${overview.max_score === null ? "No data" : `${overview.highest_risk_city} (${overview.max_score})`}** | High/Extreme Cities: ${overview.active_alerts_count}/${summary.cities.length}`
+      `Reference Date: ${summary.reference_date_utc} UTC | Regional Mean: **${overview.mean_score === null ? "No data" : `${overview.mean_score}/100 (${overview.dominant_tier && tierLabel(summary.region_id, overview.dominant_tier)})`}** | Peak: **${overview.max_score === null ? "No data" : `${overview.highest_risk_city} (${overview.max_score})`}** | ${summary.region_id === MOSQUITO_REGION_ID ? "Favorable or Very favorable" : "High/Extreme"} Cities: ${overview.active_alerts_count}/${summary.cities.length}`
     );
     lines.push("");
     lines.push("| City | Country | Score (0-100) | Tier | Primary Driver | Trend (points vs. today) | API Series |");
@@ -215,11 +216,12 @@ export async function handleLlmsFullTxt(origin: string, env: Env): Promise<Respo
         ? `${trend.direction} (${trend.delta_points >= 0 ? "+" : ""}${trend.delta_points.toFixed(0)}, next ${trend.days_compared}d)`
         : "n/a";
       lines.push(
-        `| ${c.name} | ${c.country} | ${scoreCell} | ${c.current.tier ?? "Unavailable"} | ${c.current.primary_driver} | ${trendCell} | ${seriesUrl} |`
+        `| ${c.name} | ${c.country} | ${scoreCell} | ${c.current.tier ? tierLabel(summary.region_id, c.current.tier) : "Unavailable"} | ${c.current.primary_driver} | ${trendCell} | ${seriesUrl} |`
       );
     }
     lines.push("");
     lines.push(`- Disclaimer: ${summary.disclaimer}`);
+    if (summary.region_id === MOSQUITO_REGION_ID) lines.push(`- Note: ${MOSQUITO_NOTE}`);
     lines.push(`- Summary JSON: ${origin}/api/v1/regions/${summary.region_id}/summary`);
     if (summary.latest_archive_date) {
       lines.push(

@@ -25,6 +25,24 @@ PLAIN_NAMES = {
     "urban-smoke-basins": ("Smoke and trapped air", "South and Southeast Asia"),
 }
 
+MOSQUITO_HAZARD = PLAIN_NAMES["tropical-arbovirus"][0]
+
+# The top mosquito tier is common in the tropics, so "Extreme" would read as an emergency.
+# Keep in step with schemas/tier-labels.ts. The `tier` values themselves don't change.
+TIER_WORDS = {
+    MOSQUITO_HAZARD: {
+        "Low": "Unfavorable",
+        "Moderate": "Less favorable",
+        "High": "Favorable",
+        "Extreme": "Very favorable",
+    }
+}
+
+
+def _tier_word(hazard: str, tier: str) -> str:
+    return TIER_WORDS.get(hazard, {}).get(tier, tier)
+
+
 VS_NORMAL_KEYS = (
     "text",
     "baseline_period",
@@ -70,22 +88,23 @@ def city_text(hazard: str, city: dict[str, Any]) -> str:
     if now["risk_score"] is None:
         return f"{place}: no current data for {hazard.lower()}."
     return (
-        f"{place}: {hazard.lower()} scored {_points(now['risk_score'])}/100 ({now['tier']}) on {_day(now['date'])}"
+        f"{place}: {hazard.lower()} scored {_points(now['risk_score'])}/100 ({_tier_word(hazard, now['tier'])}) on {_day(now['date'])}"
         f"{_outlook_phrase(city['trend_10d'])}."
     )
 
 
-def region_text(reference_date: str, cities: list[dict[str, Any]]) -> str:
+def region_text(hazard: str, reference_date: str, cities: list[dict[str, Any]]) -> str:
     """Counts only cities with a score for the reference day; older cached scores are left out."""
     fresh = [c for c in cities if c["current"]["data_status"] == "ok"]
     if not fresh:
         return f"No current data for {_day(reference_date)}."
     high = sum(1 for c in fresh if c["current"]["tier"] in ("High", "Extreme"))
+    top_tiers = f"{_tier_word(hazard, 'High')} or {_tier_word(hazard, 'Extreme')}"
     total = f"{len(fresh)} cities" + (" with data" if len(fresh) < len(cities) else "")
     if high == len(cities):
-        count = f"All {total} scored High or Extreme"
+        count = f"All {total} scored {top_tiers}"
     else:
-        count = f"{high or 'None'} of {total} scored High or Extreme"
+        count = f"{high or 'None'} of {total} scored {top_tiers}"
     top = max(fresh, key=lambda c: c["current"]["risk_score"])
     text = (
         f"{count} on {_day(reference_date)}. {top['name']} was highest at "
@@ -151,7 +170,7 @@ def write_pressure(
                 "hazard": hazard,
                 "place": place,
                 "reference_date_utc": summary["reference_date_utc"],
-                "text": region_text(summary["reference_date_utc"], summary["cities"]),
+                "text": region_text(hazard, summary["reference_date_utc"], summary["cities"]),
                 "cities": [_city_entry(hazard, c) for c in summary["cities"]],
             }
         )

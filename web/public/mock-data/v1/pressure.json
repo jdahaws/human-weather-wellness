@@ -1128,7 +1128,7 @@
       "hazard": "Mosquito-friendly weather",
       "place": "the tropical Americas",
       "reference_date_utc": "2026-12-24",
-      "text": "4 of 5 cities scored High or Extreme on Dec 24. Manaus was highest at 90/100, holding steady over the next 10 days.",
+      "text": "4 of 5 cities scored Favorable or Very favorable on Dec 24. Manaus was highest at 90/100, holding steady over the next 10 days.",
       "cities": [
         {
           "slug": "manaus",
@@ -1139,7 +1139,7 @@
           "risk_score": 90.1,
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 27.1°C",
-          "text": "Manaus, Brazil: mosquito-friendly weather scored 90/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "text": "Manaus, Brazil: mosquito-friendly weather scored 90/100 (Very favorable) on Dec 24, holding steady over the next 10 days.",
           "vs_normal": {
             "text": "Manaus, Brazil on Dec 24: average temperature 27.1°C, near normal (0.4°C above the usual 26.7°C); average humidity 80%, near normal (4 points below the usual 83%). Usual means the 1991-2020 average for the time of year.",
             "baseline_period": "1991-2020",
@@ -1246,7 +1246,7 @@
           "risk_score": 89.7,
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 27.8°C",
-          "text": "Guayaquil, Ecuador: mosquito-friendly weather scored 90/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "text": "Guayaquil, Ecuador: mosquito-friendly weather scored 90/100 (Very favorable) on Dec 24, holding steady over the next 10 days.",
           "vs_normal": {
             "text": "Guayaquil, Ecuador on Dec 24: average temperature 27.8°C, much warmer than normal (2.0°C above the usual 25.8°C); average humidity 76%, near normal (2 points above the usual 75%). Usual means the 1991-2020 average for the time of year.",
             "baseline_period": "1991-2020",
@@ -1353,7 +1353,7 @@
           "risk_score": 86.4,
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 27.9°C",
-          "text": "Rio de Janeiro, Brazil: mosquito-friendly weather scored 86/100 (Extreme) on Dec 24, holding steady over the next 10 days.",
+          "text": "Rio de Janeiro, Brazil: mosquito-friendly weather scored 86/100 (Very favorable) on Dec 24, holding steady over the next 10 days.",
           "vs_normal": {
             "text": "Rio de Janeiro, Brazil on Dec 24: average temperature 27.9°C, warmer than normal (2.3°C above the usual 25.6°C); average humidity 75%, near normal (7 points below the usual 82%). Usual means the 1991-2020 average for the time of year.",
             "baseline_period": "1991-2020",
@@ -1460,7 +1460,7 @@
           "risk_score": 76.1,
           "tier": "Extreme",
           "primary_driver": "Window (14d) + Temp 26.9°C",
-          "text": "San Juan, Puerto Rico: mosquito-friendly weather scored 76/100 (Extreme) on Dec 24, easing over the next 10 days.",
+          "text": "San Juan, Puerto Rico: mosquito-friendly weather scored 76/100 (Very favorable) on Dec 24, easing over the next 10 days.",
           "vs_normal": {
             "text": "San Juan, Puerto Rico on Dec 24: average temperature 26.9°C, much warmer than normal (1.9°C above the usual 25.0°C); average humidity 75%, near normal (4 points below the usual 79%). Usual means the 1991-2020 average for the time of year.",
             "baseline_period": "1991-2020",
@@ -1567,7 +1567,7 @@
           "risk_score": 32.7,
           "tier": "Moderate",
           "primary_driver": "RH 68% + Temp 21.4°C",
-          "text": "Medellín, Colombia: mosquito-friendly weather scored 33/100 (Moderate) on Dec 24, holding steady over the next 10 days.",
+          "text": "Medellín, Colombia: mosquito-friendly weather scored 33/100 (Less favorable) on Dec 24, holding steady over the next 10 days.",
           "vs_normal": {
             "text": "Medellín, Colombia on Dec 24: average temperature 21.4°C, warmer than normal (1.4°C above the usual 19.9°C); average humidity 68%, much drier than normal (13 points below the usual 82%). Usual means the 1991-2020 average for the time of year.",
             "baseline_period": "1991-2020",

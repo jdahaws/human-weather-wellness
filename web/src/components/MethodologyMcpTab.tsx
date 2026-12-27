@@ -1,3 +1,5 @@
+import { tierLabel } from "../../../schemas/tier-labels";
+import type { RiskTier } from "../../../schemas/types";
 import { AlertTriangle, Check, Copy, Cpu, ExternalLink, Scale, Search, Terminal } from "lucide-react";
 import { useState } from "react";
 import type { ManifestPayload } from "../../../schemas/types";
@@ -204,7 +206,7 @@ export function MethodologyMcpTab({ manifest }: MethodologyMcpTabProps) {
               { tier: "Extreme", range: "75–100", bg: "bg-[#fce9ea] text-[#8e1a20] border-[#eab9bc]" },
             ].map((t) => (
               <div key={t.tier} className={`rounded-lg border px-3 py-2 text-center ${t.bg}`}>
-                <div className="text-xs font-bold">{t.tier}</div>
+                <div className="text-xs font-bold">{tierLabel(spec.id, t.tier as RiskTier)}</div>
                 <div className="font-mono text-xs">{t.range}</div>
               </div>
             ))}

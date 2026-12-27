@@ -1,23 +1,23 @@
 import { ArrowRight } from "lucide-react";
-import type { PressureCity, PressurePayload, PressureRegion, RiskTier } from "../../../schemas/types";
+import type { PressureCity, PressurePayload, PressureRegion } from "../../../schemas/types";
 import { TAGLINE } from "../../../schemas/page-meta";
+import { MOSQUITO_NOTE, MOSQUITO_REGION_ID } from "../../../schemas/tier-labels";
 import { WHY_IT_MATTERS } from "../content/whyItMatters";
-import { formatShortDate, tierStyle } from "../lib/tiers";
+import { formatShortDate, tierStyle, TIERS } from "../lib/tiers";
 import { ShareButton } from "./ShareButton";
 
 // Marks days scored from weather alone, after the air quality forecast ends
 const HATCH =
   "repeating-linear-gradient(135deg, rgba(255,255,255,0.55) 0 2px, transparent 2px 5px)";
-const TIERS: RiskTier[] = ["Low", "Moderate", "High", "Extreme"];
 
 interface PressureViewProps {
   pressure: PressurePayload;
   onNavigate: (path: string) => void;
 }
 
-function OutlookStrip({ city }: { city: PressureCity }) {
+function OutlookStrip({ city, regionId }: { city: PressureCity; regionId: string }) {
   const summary = city.outlook
-    .map((d) => `${formatShortDate(d.date)} ${d.tier ?? "no data"}`)
+    .map((d) => `${formatShortDate(d.date)} ${tierStyle(d.tier, regionId).label}`)
     .join(", ");
   return (
     <div role="img" aria-label={`Outlook: ${summary}`} className="flex gap-0.5">
@@ -27,11 +27,11 @@ function OutlookStrip({ city }: { city: PressureCity }) {
           <span
             key={d.date}
             title={`${formatShortDate(d.date)}: ${
-              d.risk_score === null ? "no data" : `${Math.round(d.risk_score)}/100 ${d.tier}`
+              d.risk_score === null ? "no data" : `${Math.round(d.risk_score)}/100 ${tierStyle(d.tier, regionId).label}`
             }${weatherOnly ? " (weather only)" : ""}`}
             className="h-5 flex-1 rounded-sm"
             style={{
-              backgroundColor: tierStyle(d.tier).hex,
+              backgroundColor: tierStyle(d.tier, regionId).hex,
               backgroundImage: weatherOnly ? HATCH : undefined,
             }}
           />
@@ -41,14 +41,14 @@ function OutlookStrip({ city }: { city: PressureCity }) {
   );
 }
 
-function CityRow({ city, onOpen }: { city: PressureCity; onOpen: () => void }) {
-  const tier = tierStyle(city.tier);
+function CityRow({ city, regionId, onOpen }: { city: PressureCity; regionId: string; onOpen: () => void }) {
+  const tier = tierStyle(city.tier, regionId);
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
-        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--color-surface-muted)] sm:grid-cols-[9rem_7.5rem_minmax(0,1fr)]"
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[var(--color-surface-muted)] sm:grid-cols-[9rem_9rem_minmax(0,1fr)]"
       >
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-[var(--color-ink)]">{city.name}</span>
@@ -63,7 +63,7 @@ function CityRow({ city, onOpen }: { city: PressureCity; onOpen: () => void }) {
           {city.risk_score === null ? "No data" : `${Math.round(city.risk_score)} ${tier.label}`}
         </span>
         <span className="col-span-2 sm:col-span-1">
-          <OutlookStrip city={city} />
+          <OutlookStrip city={city} regionId={regionId} />
         </span>
       </button>
     </li>
@@ -93,9 +93,12 @@ function RegionCard({ region, onNavigate }: { region: PressureRegion; onNavigate
         />
       </div>
       <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-ink)]">{region.text}</p>
+      {region.region_id === MOSQUITO_REGION_ID && (
+        <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">{MOSQUITO_NOTE}</p>
+      )}
       <ul className="-mx-2 mt-3">
         {region.cities.map((city) => (
-          <CityRow key={city.slug} city={city} onOpen={() => onNavigate(`${path}/${city.slug}`)} />
+          <CityRow key={city.slug} city={city} regionId={region.region_id} onOpen={() => onNavigate(`${path}/${city.slug}`)} />
         ))}
       </ul>
       {days.length > 0 && (
@@ -127,7 +130,7 @@ export function PressureView({ pressure, onNavigate }: PressureViewProps) {
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--color-ink-muted)]">
           {TIERS.map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: tierStyle(t).hex }} />
+              <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: tierStyle(t, "").hex }} />
               {t}
             </span>
           ))}

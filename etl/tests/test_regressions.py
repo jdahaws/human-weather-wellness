@@ -344,15 +344,16 @@ def test_overview_sentences_name_dates_and_never_hide_missing_data() -> None:
     assert city_text("Humid heat", kano) == (
         "Kano, X: humid heat scored 70/100 (High) on Dec 24, rising to about 81 around Dec 26."
     )
+    assert "scored 90/100 (Very favorable)" in city_text("Mosquito-friendly weather", city("Manaus", 90, "Extreme"))
     assert "scored 7/100" in city_text("Humid heat", city("Dhaka", 6.5, "Low"))
     missing = city("Gao", None, None, "unavailable")
     assert "no current data" in city_text("Humid heat", missing)
     stale = city("Mopti", 95.0, "Extreme", "stale")
-    text = region_text("2026-12-24", [stale, kano, missing])
+    text = region_text("Humid heat", "2026-12-24", [stale, kano, missing])
     assert text.startswith("1 of 1 cities with data scored High or Extreme on Dec 24. Kano was highest at 70/100")
     calm = city("Lagos", 90.0, "Extreme")
-    assert region_text("2026-12-24", [calm, kano]) == (
+    assert region_text("Humid heat", "2026-12-24", [calm, kano]) == (
         "All 2 cities scored High or Extreme on Dec 24. Lagos was highest at 90/100. "
         "Kano is forecast to rise from 70 to about 81 around Dec 26."
     )
-    assert region_text("2026-12-24", [missing]) == "No current data for Dec 24."
+    assert region_text("Humid heat", "2026-12-24", [missing]) == "No current data for Dec 24."
