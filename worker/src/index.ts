@@ -20,6 +20,9 @@ import {
   handleWellKnownMcp,
 } from "./seo";
 
+// Public key that proves to the MCP Registry that this domain may publish server.json
+const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=vnQkYRaAM6snovDJtVZRHCdeKIbxOa8ib9iSyDhLkPo=\n";
+
 export default {
   async fetch(
     request: Request,
@@ -57,6 +60,9 @@ export default {
             (await handleRegionMarkdown(origin, markdownMatch[1], env)) ??
             errorResponse(404, "not_found", "Unknown region.")
         );
+      }
+      if (pathname === "/.well-known/mcp-registry-auth") {
+        return new Response(MCP_REGISTRY_AUTH, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
       if (pathname === "/.well-known/mcp.json") {
         return handleWellKnownMcp(origin);

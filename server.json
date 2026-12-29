@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "org.humanweatherwellness/weather-health",
+  "title": "Human Weather Wellness Monitor",
+  "description": "How heat, smoke, dry dusty air and mosquito weather affect health in 20 cities, with sources.",
+  "version": "1.2.0",
+  "websiteUrl": "https://humanweatherwellness.org",
+  "repository": {
+    "url": "https://github.com/jdahaws/human-weather-wellness",
+    "source": "github"
+  },
+  "icons": [
+    { "src": "https://humanweatherwellness.org/favicon.svg", "mimeType": "image/svg+xml", "sizes": ["any"] }
+  ],
+  "remotes": [{ "type": "streamable-http", "url": "https://humanweatherwellness.org/mcp" }]
+}

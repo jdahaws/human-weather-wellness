@@ -133,6 +133,9 @@ describe("Human Weather Wellness Cloudflare Worker", () => {
     const wk = (await wellKnownRes.json()) as { endpoint: string; tools: string[] };
     expect(wk.endpoint).toBe("https://example.org/mcp");
     expect(wk.tools).toContain("get_regional_health_summary");
+
+    const auth = await worker.fetch(new Request("https://example.org/.well-known/mcp-registry-auth"), env);
+    expect(await auth.text()).toMatch(/^v=MCPv1; k=ed25519; p=\S{44}\n$/);
   });
 
   it("serves all 20 cities in one overview over REST and MCP", async () => {

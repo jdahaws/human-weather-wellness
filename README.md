@@ -173,6 +173,9 @@ systemctl --user list-timers hww-etl.timer
 
 6. **Redirect `www` to the main address:** the site lives at `humanweatherwellness.org` (set in `worker/wrangler.toml`). In DNS, add a proxied `AAAA` record named `www` pointing to `100::`. Then in Rules → Redirect Rules, use the "Redirect from WWW to root" template with a 301.
 
+### Updating the MCP Registry listing
+The MCP server is listed at [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io) as `org.humanweatherwellness/weather-health`, from `server.json`. To change the listing, raise `version` in `server.json`, then run `mcp-publisher login http --domain humanweatherwellness.org` with the private key in `MCP_PRIVATE_KEY`, and `mcp-publisher publish`. The matching public key is served at `/.well-known/mcp-registry-auth`. Never commit the private key.
+
 ---
 
 ## 4. Extending to Additional Regions
