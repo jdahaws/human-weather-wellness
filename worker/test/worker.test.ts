@@ -213,6 +213,72 @@ describe("Human Weather Wellness Cloudflare Worker", () => {
     );
   });
 
+  const callTool = async (name: string, args: Record<string, unknown> = {}) => {
+    const res = await worker.fetch(
+      new Request("https://example.org/mcp", {
+        method: "POST",
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+      }),
+      env
+    );
+    return ((await res.json()) as { result: { isError: boolean; structuredContent: any } }).result;
+  };
+
+  it("explains over MCP why dry, dusty air matters, wherever a score is given", async () => {
+    const why = await callTool("get_why_it_matters", { region: "sahel" });
+    const [sahel] = why.structuredContent.regions;
+    expect(sahel.summary).toContain("meningitis");
+    expect(sahel.how_weather_could_lead_to_illness[1].sources[0].url).toContain("doi.org");
+    expect((await callTool("get_why_it_matters")).structuredContent.regions).toHaveLength(4);
+    expect((await callTool("get_why_it_matters", { region: "constructor" })).isError).toBe(true);
+
+    const overview = await callTool("get_pressure_overview");
+    expect(overview.structuredContent.regions.every((r: any) => r.why_it_matters)).toBe(true);
+    const summary = await callTool("get_regional_health_summary", { region: "sahel" });
+    expect(summary.structuredContent.why_it_matters).toContain("meningitis");
+    const series = await callTool("get_city_exposure_series", { region: "sahel", city: "kano" });
+    expect(series.structuredContent.why_it_matters).toContain("meningitis");
+  });
+
+  it("compares with normal over MCP for all cities, one region or one city", async () => {
+    const all = await callTool("get_compared_to_normal");
+    expect(all.structuredContent.regions.flatMap((r: any) => r.cities)).toHaveLength(20);
+    const one = await callTool("get_compared_to_normal", { city: "niamey" });
+    expect(one.structuredContent.regions).toHaveLength(1);
+    expect(one.structuredContent.regions[0].cities[0].vs_normal.baseline_period).toBe("1991-2020");
+    expect((await callTool("get_compared_to_normal", { region: "sahel", city: "hanoi" })).isError).toBe(true);
+  });
+
+  it("gives crawlers the health explanation without JavaScript, as HTML and Markdown", async () => {
+    const html = fs.readFileSync(path.resolve(__dirname, "..", "..", "web", "index.html"), "utf-8");
+    const ASSETS = {
+      fetch: async () => new Response(html, { headers: { "Content-Type": "text/html" } }),
+    } as unknown as Fetcher;
+    const get = async (p: string, e: Env = { ...env, ASSETS }) =>
+      worker.fetch(new Request(`https://example.org${p}`), e);
+
+    const region = await (await get("/regions/sahel")).text();
+    expect(region).toMatch(/<title>[^<]*meningitis/);
+    expect(region).toMatch(/<div id="root"><main[^>]*><h1>[^<]*meningitis/);
+    expect(region).toContain('href="https://example.org/regions/sahel.md"');
+    for (const [, json] of region.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(json);
+    expect(await (await get("/regions/sahel/kano")).text()).toContain("<h2>Compared to normal</h2>");
+    expect(await (await get("/")).text()).toContain("meningitis belt, where");
+    expect(await (await get("/methodology")).text()).toContain('<div id="root"></div>');
+
+    const md = await get("/regions/sahel.md");
+    expect(md.headers.get("Content-Type")).toContain("text/markdown");
+    expect(md.headers.get("Link")).toBe('<https://example.org/regions/sahel>; rel="canonical"');
+    const text = await md.text();
+    expect(text).toContain("How the weather could lead to illness");
+    expect(text).toContain("Compared to normal: Kano, Nigeria");
+    expect((await get("/regions/nowhere.md")).status).toBe(404);
+
+    const noData = { ASSETS, DATA_BUCKET: createMockR2Bucket("/nonexistent") };
+    expect(await (await get("/regions/sahel", noData)).text()).toContain("How the weather could lead to illness");
+    expect((await get("/regions/sahel.md", noData)).status).toBe(200);
+  });
+
   it("rejects path traversal and invalid slugs", async () => {
     const badRegion = await worker.fetch(
       new Request("https://example.org/api/v1/regions/..%2Fsecret/summary"),

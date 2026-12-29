@@ -1,4 +1,4 @@
-import type { SourcedPoint, WhyItMattersContent } from "../content/whyItMatters";
+import type { SourcedPoint, WhyItMattersContent } from "../../../schemas/why-it-matters";
 
 function Refs({ point, content }: { point: SourcedPoint; content: WhyItMattersContent }) {
   return (
@@ -32,6 +32,19 @@ export function WhyItMatters({ content }: { content: WhyItMattersContent }) {
         {content.intro.text}
         <Refs point={content.intro} content={content} />
       </p>
+      {content.steps && (
+        <>
+          <h3 className="mt-5 text-sm font-bold text-[var(--color-ink)]">How the weather could lead to illness</h3>
+          <ol className="mt-2 max-w-3xl list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--color-ink)]">
+            {content.steps.map((step) => (
+              <li key={step.text}>
+                {step.text}
+                <Refs point={step} content={content} />
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
       <div className="mt-5 grid gap-6 lg:grid-cols-3">
         {columns.map(({ heading, points }) => (
           <div key={heading}>

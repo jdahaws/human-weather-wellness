@@ -1,15 +1,17 @@
 import { type PageMeta, SITE_NAME, pageMeta } from "../../schemas/page-meta";
 import type { PressurePayload } from "../../schemas/types";
 import { Env, readR2Json, r2Keys } from "./r2";
+import { articleJsonLd, pageBody } from "./why";
 
 const PAGE_RE = /^\/(?:$|methodology\/?$|privacy-policy\/?$|regions\/)/;
+const EMPTY_ROOT = '<div id="root"></div>';
 const SHARE_BLOCK_RE = /<!-- share:start -->[\s\S]*?<!-- share:end -->/;
 
 export function isPagePath(pathname: string): boolean {
   return PAGE_RE.test(pathname);
 }
 
-function esc(value: string): string {
+export function esc(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
@@ -35,8 +37,9 @@ function shareTags(origin: string, meta: PageMeta): string {
 }
 
 /**
- * Serve the site's HTML with this URL's own preview tags. Link previews on social sites and in
- * chat apps don't run JavaScript, so without this every shared link would look the same.
+ * Serve the site's HTML with this URL's own preview tags and main text. Link previews and most AI
+ * crawlers don't run JavaScript, so without this they would see the same empty page everywhere.
+ * React replaces the text when it starts.
  */
 export async function handlePage(request: Request, env: Env, assets: Fetcher): Promise<Response> {
   const url = new URL(request.url);
@@ -47,8 +50,11 @@ export async function handlePage(request: Request, env: Env, assets: Fetcher): P
   ]);
   if (asset.status !== 200 || !asset.headers.get("Content-Type")?.includes("text/html")) return asset;
 
-  const tags = shareTags(url.origin, pageMeta(url.pathname, pressure));
-  const html = (await asset.text()).replace(SHARE_BLOCK_RE, () => tags);
+  const meta = pageMeta(url.pathname, pressure);
+  const tags = shareTags(url.origin, meta) + articleJsonLd(url.origin, meta);
+  const html = (await asset.text())
+    .replace(SHARE_BLOCK_RE, () => tags)
+    .replace(EMPTY_ROOT, () => `<div id="root">${pageBody(meta.path, pressure)}</div>`);
   const headers = new Headers(asset.headers);
   headers.delete("ETag"); // it describes the file before rewriting
   headers.delete("Content-Length");

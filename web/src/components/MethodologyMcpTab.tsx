@@ -261,6 +261,8 @@ export function MethodologyMcpTab({ manifest }: MethodologyMcpTabProps) {
             <ul className="mt-2 space-y-1.5 text-xs">
               {[
                 { name: "get_pressure_overview()", desc: "All 20 cities in one call: scores, plain-language summary, temperature and humidity compared to normal" },
+                { name: "get_why_it_matters(region)", desc: "How the weather affects health, such as dry, dusty air and meningitis, with sources" },
+                { name: "get_compared_to_normal(region, city)", desc: "Temperature and humidity against the 1991–2020 average for the time of year" },
                 { name: "list_regions()", desc: "Discover all 4 active belts and 20 city slugs" },
                 { name: "get_data_freshness()", desc: "Returns manifest, feed health, and CC BY 4.0 metadata" },
                 { name: "get_regional_health_summary(region)", desc: "Current scores, tiers, drivers, and 14d outlook" },

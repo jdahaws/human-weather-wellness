@@ -6,7 +6,13 @@ export interface SourcedPoint {
 
 export interface WhyItMattersContent {
   title: string;
+  /** Page title for search results: names the health problem, not just the weather. */
+  searchTitle: string;
+  /** The link from weather to health in a sentence or two. Shown wherever a score is shown. */
+  summary: string;
   intro: SourcedPoint;
+  /** The link from weather to illness, one step at a time, where the intro alone doesn't explain it. */
+  steps?: SourcedPoint[];
   established: SourcedPoint[];
   uncertain: SourcedPoint[];
   helps: SourcedPoint[];
@@ -25,10 +31,31 @@ const AFRICA = 4;
 export const WHY_IT_MATTERS: Record<string, WhyItMattersContent> = {
   sahel: {
     title: "Why dry, dusty air matters",
+    searchTitle: "Dry, dusty Harmattan air and meningitis in the Sahel",
+    summary:
+      "Dry, dusty air matters here because these cities are in or near Africa's meningitis belt, where epidemics of this deadly infection come in the dry, dusty season. Dry, dusty air is thought to damage the lining of the nose and throat, which may let bacteria already living there reach the blood. Dust also adds to heart and lung disease.",
     intro: {
       text: "During the dry season, a wind called the Harmattan carries dry, dusty air from the Sahara across West Africa. Epidemics of meningococcal meningitis in sub-Saharan Africa are concentrated in the same season.",
       sources: [NIGER_FORECAST],
     },
+    steps: [
+      {
+        text: "The bacteria are often already there. Most bacteria that cause meningitis live in the nose and throat, and many people carry them without being ill. They spread through respiratory particles and throat secretions.",
+        sources: [WHO_MENINGITIS, NIAMEY],
+      },
+      {
+        text: "Dry, dusty air may weaken the barrier. The most common explanation is that it damages the lining of the nose and throat, letting bacteria pass into the blood. This has not been directly studied in people.",
+        sources: [NIGER_FORECAST],
+      },
+      {
+        text: "Dust may also weaken defenses. In mice carrying pneumococcus, one cause of meningitis, breathing in dust made immune cells worse at killing the bacteria, and some mice became severely ill.",
+        sources: [NIAMEY],
+      },
+      {
+        text: "The result can be deadly. Bacterial meningitis kills about 1 in 6 people who get it and leaves 1 in 5 with severe complications.",
+        sources: [WHO_MENINGITIS],
+      },
+    ],
     established: [
       {
         text: "Dust storms add to particle pollution. The World Health Organization describes them as a growing health concern, mainly for heart and lung disease.",
@@ -95,6 +122,9 @@ export const WHY_IT_MATTERS: Record<string, WhyItMattersContent> = {
   },
   "south-asia-heat": {
     title: "Why humid heat matters",
+    searchTitle: "Humid heat, wet-bulb temperature and health in South Asia",
+    summary:
+      "Humid heat matters because people cool down mainly by sweating, and damp air makes that harder. Heat stress is a leading cause of weather-related deaths, and the strain adds up when nights stay hot too.",
     intro: {
       text: "People cool down mainly by sweating, and humid air makes that harder. When days are hot, the air is damp and nights stay warm, the body gets little chance to recover.",
       sources: [0],
@@ -165,6 +195,9 @@ export const WHY_IT_MATTERS: Record<string, WhyItMattersContent> = {
   },
   "tropical-arbovirus": {
     title: "Why mosquito-friendly weather matters",
+    searchTitle: "Mosquito-friendly weather and dengue risk in Latin America and the Caribbean",
+    summary:
+      "Mosquito-friendly weather matters because Aedes mosquitoes spread dengue, Zika and chikungunya. Warmth helps these viruses spread, and rain can leave the standing water where mosquitoes breed. Good weather for mosquitoes does not by itself mean an outbreak.",
     intro: {
       text: "Dengue, Zika and chikungunya are spread by Aedes mosquitoes. Temperature affects how easily these viruses pass between mosquitoes and people, and rain can leave behind the standing water where mosquitoes breed.",
       sources: [0, 1],
@@ -231,6 +264,9 @@ export const WHY_IT_MATTERS: Record<string, WhyItMattersContent> = {
   },
   "urban-smoke-basins": {
     title: "Why smoke and trapped air matter",
+    searchTitle: "Smoke, trapped air and lung and heart health in Southeast Asia and Nepal",
+    summary:
+      "Smoke and trapped air matter because fine particles harm the heart and lungs, and still air holds them near the ground where people breathe. In Hanoi and the Kathmandu Valley, hospital admissions rose with particle pollution.",
     intro: {
       text: "Smoke becomes more harmful when it has nowhere to go. In a temperature inversion, warm air sits like a lid over cooler air and holds pollution near the ground. In Hanoi, inversions are most common from November to March. In northern Thailand, smoke from burning land peaks from late February to early April.",
       sources: [1, 2],

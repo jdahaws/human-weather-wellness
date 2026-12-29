@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { PressureCity, PressurePayload, PressureRegion } from "../../../schemas/types";
 import { TAGLINE } from "../../../schemas/page-meta";
 import { MOSQUITO_NOTE, MOSQUITO_REGION_ID } from "../../../schemas/tier-labels";
-import { WHY_IT_MATTERS } from "../content/whyItMatters";
+import { WHY_IT_MATTERS } from "../../../schemas/why-it-matters";
 import { formatShortDate, tierStyle, TIERS } from "../lib/tiers";
 import { ShareButton } from "./ShareButton";
 
@@ -93,6 +93,11 @@ function RegionCard({ region, onNavigate }: { region: PressureRegion; onNavigate
         />
       </div>
       <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-ink)]">{region.text}</p>
+      {WHY_IT_MATTERS[region.region_id] && (
+        <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+          {WHY_IT_MATTERS[region.region_id].summary}
+        </p>
+      )}
       {region.region_id === MOSQUITO_REGION_ID && (
         <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">{MOSQUITO_NOTE}</p>
       )}

@@ -22,7 +22,7 @@ import { PressureView } from "./components/PressureView";
 import { PrivacyPolicyPage } from "./components/PrivacyPolicyPage";
 import { RegionMap } from "./components/RegionMap";
 import { WhyItMatters } from "./components/WhyItMatters";
-import { WHY_IT_MATTERS } from "./content/whyItMatters";
+import { WHY_IT_MATTERS } from "../../schemas/why-it-matters";
 import { type ActiveTab, parseRoute, syncSeoHead } from "./lib/seo";
 import { tierStyle } from "./lib/tiers";
 
@@ -223,6 +223,14 @@ export default function App() {
                       </span>
                     )}
                   </div>
+                  {WHY_IT_MATTERS[activeRegionId] && (
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink)]">
+                      {WHY_IT_MATTERS[activeRegionId].summary}{" "}
+                      <a href="#why-it-matters" className="font-semibold text-[#8f3d1e] underline underline-offset-2">
+                        Evidence and sources
+                      </a>
+                    </p>
+                  )}
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
                     {summary.disclaimer}
                   </p>

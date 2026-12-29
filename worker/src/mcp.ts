@@ -11,14 +11,17 @@ import type {
   PressurePayload,
   RegionalSummaryPayload,
 } from "../../schemas/types";
+import { WHY_IT_MATTERS } from "../../schemas/why-it-matters";
 import {
   ATTRIBUTION_HEADERS,
   CORS_HEADERS,
   MCP_ATTRIBUTION_META,
 } from "./attribution";
+import { whyJson } from "./why";
 import { Env, isValidSlug, readR2Json, r2Keys } from "./r2";
 
 const MAX_MCP_BODY_BYTES = 16 * 1024;
+export const MCP_TOOL_NAMES = () => MCP_TOOLS.map((t) => t.name);
 const PROTOCOL_VERSION = "2025-03-26";
 
 interface JsonRpcRequest {
@@ -28,14 +31,52 @@ interface JsonRpcRequest {
   params?: Record<string, unknown>;
 }
 
+const REGION_IDS = Object.keys(WHY_IT_MATTERS);
+
 const MCP_TOOLS = [
   {
     name: "get_pressure_overview",
     description:
-      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?' or 'where is it hotter or drier than normal?'. One call returns all 20 cities in all 4 regions: a plain-language sentence, 0-100 exposure score, tier, main driver, and vs_normal (average temperature and humidity against the 1991-2020 average for the time of year) for each. vs_normal is null, or one of its values is, when no trustworthy comparison exists; say so rather than guessing. There is no normal for risk scores, wind, rain, dust or smoke. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness. In 'tropical-arbovirus', describe tiers as Unfavorable, Less favorable, Favorable and Very favorable for mosquitoes (for Low, Moderate, High and Extreme): the top tier is common in the tropics and does not predict dengue cases.",
+      "Start here for broad questions such as 'where are people under the most heat, smoke, dust or mosquito-friendly weather right now?' or 'where is it hotter or drier than normal?'. One call returns all 20 cities in all 4 regions, with why_it_matters (how the weather affects health) for each region, and a plain-language sentence, 0-100 exposure score, tier, main driver, and vs_normal (average temperature and humidity against the 1991-2020 average for the time of year) for each. vs_normal is null, or one of its values is, when no trustworthy comparison exists; say so rather than guessing. There is no normal for risk scores, wind, rain, dust or smoke. For day-by-day outlooks, call get_regional_health_summary. Regions use different formulas, so don't rank cities from different regions against each other by score. A null risk_score means missing data, NOT low risk. Measures weather exposure, not illness. In 'tropical-arbovirus', describe tiers as Unfavorable, Less favorable, Favorable and Very favorable for mosquitoes (for Low, Moderate, High and Extreme): the top tier is common in the tropics and does not predict dengue cases.",
     inputSchema: {
       type: "object",
       properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_why_it_matters",
+    description:
+      "Explains how the weather being measured affects people's health, with sources. Use it for 'why does this matter?', 'why is dry, dusty air dangerous?', 'what does the Harmattan have to do with meningitis?', and whenever you explain a score to someone. Covers dry, dusty air and meningitis (sahel); humid heat and heat deaths (south-asia-heat); mosquito-friendly weather and dengue, Zika and chikungunya (tropical-arbovirus); and smoke, trapped air and heart and lung disease (urban-smoke-basins). Returns a short summary, the steps from weather to illness where needed, what is well established, what is less certain, what can help, what the score can't tell you, and a link for every source. Keep the uncertain points uncertain, and cite the sources. General information, not medical advice.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        region: {
+          type: "string",
+          enum: REGION_IDS,
+          description: "Region slug. Leave out for all four.",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_compared_to_normal",
+    description:
+      "Compares each city's latest daily average temperature and humidity with its 1991-2020 average for the time of year. Use it for 'is this unusual?', 'is it hotter or drier than normal?' and 'how does this compare to history?'. Returns a plain-language sentence, the normal values and the departures for every city, or for one region or city. A null vs_normal, or a null value in it, means no trustworthy comparison exists; say so rather than guessing. Risk scores, wind, rain, dust and smoke have no normals. It compares with an average, so it can't say whether a day set a record. For day-by-day comparisons over the past weeks, call get_city_exposure_series.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        region: {
+          type: "string",
+          enum: REGION_IDS,
+          description: "Region slug. Leave out for all four.",
+        },
+        city: {
+          type: "string",
+          description: "City slug, e.g. 'niamey'. Leave out for every city.",
+        },
+      },
       additionalProperties: false,
     },
   },
@@ -195,8 +236,50 @@ async function executeTool(
       note: overview.note,
       regions: overview.regions.map((r) => ({
         ...r,
+        why_it_matters: WHY_IT_MATTERS[r.region_id]?.summary ?? null,
         cities: r.cities.map(({ outlook: _outlook, ...city }) => city),
       })),
+    });
+  }
+
+  if (name === "get_why_it_matters") {
+    const region = typeof args.region === "string" ? args.region.trim().toLowerCase() : "";
+    if (region && !Object.hasOwn(WHY_IT_MATTERS, region)) {
+      return toolFailure(`No explanation for region '${region}'. Use one of: ${REGION_IDS.join(", ")}.`);
+    }
+    return toolSuccess({ regions: (region ? [region] : REGION_IDS).map(whyJson) });
+  }
+
+  if (name === "get_compared_to_normal") {
+    const region = typeof args.region === "string" ? args.region.trim().toLowerCase() : "";
+    const city = typeof args.city === "string" ? args.city.trim().toLowerCase() : "";
+    const overview = await readR2Json<PressurePayload>(env.DATA_BUCKET, r2Keys.pressure());
+    if (!overview) return toolFailure("Overview not yet published in R2.");
+    const regions = overview.regions
+      .filter((r) => !region || r.region_id === region)
+      .map((r) => ({
+        region_id: r.region_id,
+        region_name: r.region_name,
+        hazard: r.hazard,
+        cities: r.cities
+          .filter((c) => !city || c.slug === city)
+          .map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            country: c.country,
+            date: c.date,
+            data_status: c.data_status,
+            vs_normal: c.vs_normal ?? null,
+          })),
+      }))
+      .filter((r) => r.cities.length > 0);
+    if (!regions.length) {
+      return toolFailure("No matching region or city. Call list_regions for valid slugs.");
+    }
+    return toolSuccess({
+      reference_date_utc: overview.reference_date_utc,
+      note: "Average temperature and humidity against the 1991-2020 average for the time of year. Null means no trustworthy comparison exists. Risk scores, wind, rain, dust and smoke have no normals.",
+      regions,
     });
   }
 
@@ -259,7 +342,7 @@ async function executeTool(
         `No active summary found for region '${region}'. Call list_regions to inspect available active regions.`
       );
     }
-    return toolSuccess({ summary });
+    return toolSuccess({ why_it_matters: WHY_IT_MATTERS[region]?.summary ?? null, summary });
   }
 
   if (name === "get_city_exposure_series") {
@@ -285,6 +368,7 @@ async function executeTool(
     const sliced = series.points.slice(-days);
     return toolSuccess({
       region_id: series.region_id,
+      why_it_matters: WHY_IT_MATTERS[series.region_id]?.summary ?? null,
       city: series.city,
       reference_date_utc: series.reference_date_utc,
       requested_days: days,
@@ -376,10 +460,10 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
         },
         serverInfo: {
           name: "human-weather-wellness-mcp",
-          version: "1.0.0",
+          version: "1.2.0",
         },
         instructions:
-          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk. For broad questions, and for how current conditions compare with normal, call get_pressure_overview first.",
+          "Read-only atmospheric exposure risk monitor (Sahel Harmattan, South Asia humid heat, tropical arbovirus climate suitability, urban smoke basins). Always preserve CC BY 4.0 Open-Meteo attribution and note that scores measure atmospheric exposure rather than clinical case counts. A null score means missing data, never low risk. For broad questions, call get_pressure_overview first. When you report a score, also say why it matters for health, using why_it_matters: for example, dry, dusty air in the Sahel matters because of meningitis as well as heart and lung disease. For the evidence and sources, call get_why_it_matters. For how conditions compare with the 1991-2020 normal, call get_compared_to_normal.",
       });
 
     case "ping":

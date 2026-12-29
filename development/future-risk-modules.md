@@ -86,4 +86,5 @@ Every module below follows the same non-clinical principle: **quantify outdoor a
 3. Implement `etl/src/hww_etl/indices/<module>.py`, register it in `etl/src/hww_etl/indices/registry.py`, and add a `--mock` profile in `etl/src/hww_etl/sources/mock_generator.py`.
 4. Add unit tests in `etl/tests/` and verify `uv run hww-etl validate`.
 5. Add viewport bounds to `web/src/components/RegionMap.tsx`, card/chart configuration to `CityCard.tsx` and `CityDetailPanel.tsx`, and the formula tab to `MethodologyMcpTab.tsx`.
-6. Update `KNOWN_REGIONS` in `web/src/lib/seo.ts` (Worker `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, and `/mcp` pick up the new region automatically from `v1/manifest.json`).
+6. Add a sourced explanation to `schemas/why-it-matters.ts` (used by the site, MCP and Markdown pages).
+7. Update `KNOWN_REGIONS` in `web/src/lib/seo.ts` (Worker `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, and `/mcp` pick up the new region automatically from `v1/manifest.json`).

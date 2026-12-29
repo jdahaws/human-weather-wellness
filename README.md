@@ -29,7 +29,7 @@ Cloudflare Free Tier (Single Worker + Static Assets)
   ├─ GET /api/v1/regions/:r/series/:c ── Edge cached (1h)
   ├─ GET /api/v1/regions/:r/archive/:date.csv ── Immutable cached (24h)
   ├─ POST /mcp                        ── Authless Streamable HTTP MCP (JSON-RPC 2.0)
-  └─ SEO & GEO Endpoints              ── /robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt, /.well-known/mcp.json
+  └─ SEO & GEO Endpoints              ── /robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt, /regions/:r.md, /.well-known/mcp.json
 ```
 
 ---
@@ -124,6 +124,9 @@ The normals only need recomputing if a city is added or Open-Meteo changes its f
 uv run hww-etl compute-baselines                  # all active regions
 uv run hww-etl compute-baselines --region sahel   # just one
 ```
+
+### Why it matters
+The health explanations, with a source for every claim, live in `schemas/why-it-matters.ts`. The site, the MCP tools, `/llms.txt`, the Markdown pages (`/regions/sahel.md`) and the HTML that crawlers read all use that one file. Check claims against their sources before changing them.
 
 ### Step B — Schedule Daily Runs (Recommended: `systemd` User Timer)
 A `systemd` user timer with `Persistent=true` is preferred over plain `cron` on a desktop because missed runs catch up automatically when the Ubuntu machine wakes up.

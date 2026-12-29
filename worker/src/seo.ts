@@ -4,11 +4,13 @@
  * - GET /sitemap.xml        (dynamic XML sitemap across all active regions & cities)
  * - GET /llms.txt           (llmstxt.org structured index for AI assistants & crawlers)
  * - GET /llms-full.txt      (live citation-ready Markdown digest across all 4 regions / 20 cities)
+ * - GET /regions/:id.md     (why the weather matters for health, with sources, plus current scores)
  * - GET /.well-known/mcp.json (machine-readable Remote MCP server discovery card)
  */
 
 import { MOSQUITO_NOTE, MOSQUITO_REGION_ID, tierLabel } from "../../schemas/tier-labels";
-import type { ManifestPayload, RegionalSummaryPayload } from "../../schemas/types";
+import type { ManifestPayload, PressurePayload, RegionalSummaryPayload } from "../../schemas/types";
+import { WHY_IT_MATTERS } from "../../schemas/why-it-matters";
 import {
   ATTRIBUTION_HEADERS,
   CORS_HEADERS,
@@ -16,7 +18,9 @@ import {
   NON_CLINICAL_DISCLAIMER,
   OPEN_METEO_ATTRIBUTION,
 } from "./attribution";
+import { MCP_TOOL_NAMES } from "./mcp";
 import { Env, readR2Json, r2Keys } from "./r2";
+import { whyMarkdown } from "./why";
 
 function xmlEscape(str: string): string {
   return str
@@ -137,6 +141,11 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
   for (const r of activeRegions) {
     const cityList = r.cities.map((c) => `${c.name} (${c.country})`).join(", ");
     lines.push(`- [${r.name} — ${r.index_name}](${origin}/regions/${r.id}): ${r.subtitle ?? ""}`);
+    const why = WHY_IT_MATTERS[r.id];
+    if (why) {
+      lines.push(`  - Why it matters: ${why.summary}`);
+      lines.push(`  - [${why.title}: evidence and sources](${origin}/regions/${r.id}.md)`);
+    }
     lines.push(`  - Cities: ${cityList}`);
     lines.push(`  - Summary JSON: ${origin}/api/v1/regions/${r.id}/summary`);
     if (r.latest_archive_date) {
@@ -160,7 +169,7 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
     "",
     `- **Endpoint:** \`${origin}/mcp\` (JSON-RPC 2.0 over POST)`,
     `- **Discovery Manifest:** ${origin}/.well-known/mcp.json`,
-    "- **Tools:** `get_pressure_overview()`, `list_regions()`, `get_data_freshness()`, `get_regional_health_summary(region)`, `get_city_exposure_series(region, city, days)`",
+    "- **Tools:** `get_pressure_overview()`, `get_why_it_matters(region)`, `get_compared_to_normal(region, city)`, `list_regions()`, `get_data_freshness()`, `get_regional_health_summary(region)`, `get_city_exposure_series(region, city, days)`",
     ""
   );
 
@@ -169,6 +178,24 @@ export async function handleLlmsTxt(origin: string, env: Env): Promise<Response>
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": "public, max-age=1800",
+      ...CORS_HEADERS,
+      ...ATTRIBUTION_HEADERS,
+    },
+  });
+}
+
+/** Markdown companion to a region page. Null when the region is unknown. */
+export async function handleRegionMarkdown(origin: string, regionId: string, env: Env): Promise<Response | null> {
+  if (!Object.hasOwn(WHY_IT_MATTERS, regionId)) return null;
+  const pressure = await readR2Json<PressurePayload>(env.DATA_BUCKET, r2Keys.pressure()).catch(() => null);
+  const url = `${origin}/regions/${regionId}`;
+  return new Response(whyMarkdown(origin, regionId, pressure), {
+    status: 200,
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Cache-Control": "public, max-age=1800",
+      // Search engines should list the page itself, not this copy
+      Link: `<${url}>; rel="canonical"`,
       ...CORS_HEADERS,
       ...ATTRIBUTION_HEADERS,
     },
@@ -199,11 +226,16 @@ export async function handleLlmsFullTxt(origin: string, env: Env): Promise<Respo
   for (const summary of summaries) {
     if (!summary) continue;
     const overview = summary.regional_overview;
+    const why = WHY_IT_MATTERS[summary.region_id];
     lines.push(`## ${summary.region_name} (\`${summary.region_id}\`) — ${summary.index_name}`);
     lines.push(
       `Reference Date: ${summary.reference_date_utc} UTC | Regional Mean: **${overview.mean_score === null ? "No data" : `${overview.mean_score}/100 (${overview.dominant_tier && tierLabel(summary.region_id, overview.dominant_tier)})`}** | Peak: **${overview.max_score === null ? "No data" : `${overview.highest_risk_city} (${overview.max_score})`}** | ${summary.region_id === MOSQUITO_REGION_ID ? "Favorable or Very favorable" : "High/Extreme"} Cities: ${overview.active_alerts_count}/${summary.cities.length}`
     );
     lines.push("");
+    if (why) {
+      lines.push(`**Why it matters:** ${why.summary} [Evidence and sources](${origin}/regions/${summary.region_id}.md)`);
+      lines.push("");
+    }
     lines.push("| City | Country | Score (0-100) | Tier | Primary Driver | Trend (points vs. today) | API Series |");
     lines.push("| :--- | :--- | :---: | :---: | :--- | :--- | :--- |");
     for (const c of summary.cities) {
@@ -245,7 +277,7 @@ export async function handleLlmsFullTxt(origin: string, env: Env): Promise<Respo
 export function handleWellKnownMcp(origin: string): Response {
   const payload = {
     name: "human-weather-wellness-mcp",
-    version: "1.1.0",
+    version: "1.2.0",
     description:
       "Authless, non-commercial Streamable HTTP MCP server providing live atmospheric exposure risk summaries and 90-day city telemetry across Sahel Harmattan, South Asia Wet-Bulb Heat, Tropical Arbovirus Windows, and Urban Smoke Basins.",
     endpoint: `${origin}/mcp`,
@@ -253,13 +285,7 @@ export function handleWellKnownMcp(origin: string): Response {
     authentication: "none",
     documentation: `${origin}/methodology`,
     llms_txt: `${origin}/llms.txt`,
-    tools: [
-      "get_pressure_overview",
-      "list_regions",
-      "get_data_freshness",
-      "get_regional_health_summary",
-      "get_city_exposure_series",
-    ],
+    tools: MCP_TOOL_NAMES(),
     ...MCP_ATTRIBUTION_META,
   };
 

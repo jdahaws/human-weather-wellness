@@ -14,6 +14,7 @@ import {
 import {
   handleLlmsFullTxt,
   handleLlmsTxt,
+  handleRegionMarkdown,
   handleRobotsTxt,
   handleSitemapXml,
   handleWellKnownMcp,
@@ -46,6 +47,16 @@ export default {
       }
       if (pathname === "/llms-full.txt") {
         return withEdgeCache(request, ctx, () => handleLlmsFullTxt(origin, env));
+      }
+      const markdownMatch = pathname.match(/^\/regions\/([a-z0-9-]+)\.md$/);
+      if (markdownMatch) {
+        return withEdgeCache(
+          request,
+          ctx,
+          async () =>
+            (await handleRegionMarkdown(origin, markdownMatch[1], env)) ??
+            errorResponse(404, "not_found", "Unknown region.")
+        );
       }
       if (pathname === "/.well-known/mcp.json") {
         return handleWellKnownMcp(origin);

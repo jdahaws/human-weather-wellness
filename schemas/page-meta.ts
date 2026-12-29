@@ -1,4 +1,5 @@
 import type { PressurePayload } from "./types";
+import { WHY_IT_MATTERS } from "./why-it-matters";
 
 export const SITE_NAME = "Human Weather Wellness Monitor";
 export const TAGLINE =
@@ -45,8 +46,9 @@ export function pageMeta(pathname: string, pressure: PressurePayload | null): Pa
         }
       : {
           path: regionPath,
-          title: `${region.hazard} in ${region.place} | ${SITE_NAME}`,
-          description: `${region.text} ${NOT_ILLNESS}`,
+          title: `${WHY_IT_MATTERS[region.region_id]?.searchTitle ?? `${region.hazard} in ${region.place}`} | ${SITE_NAME}`,
+          // Why it matters comes first: search results cut descriptions short
+          description: `${WHY_IT_MATTERS[region.region_id]?.summary.split(". ")[0].replace(/\.?$/, ".") ?? ""} ${region.text} ${NOT_ILLNESS}`.trim(),
         };
   }
   // Without data we can't check the name, so keep the URL rather than call it a copy of the home page
